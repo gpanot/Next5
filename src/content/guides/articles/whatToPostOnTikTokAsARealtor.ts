@@ -11,8 +11,6 @@ export const whatToPostOnTikTokAsARealtor: Article = {
   hub: 'realtors',
   answer: 'Post property teasers, one-question explainers, neighborhood walks and behind-the-scenes clips, 2 to 3 times a week. Keep each video under 30 seconds. Before you post any unlisted home, check with your broker: a public TikTok clip is a reasonable read of "public marketing" under NAR\'s Clear Cooperation Policy, and that can start your MLS\'s one-business-day filing clock.',
   published: '2026-11-06',
-  cover: '/images/guides/what-to-post-on-tiktok-as-a-realtor.png',
-  coverAlt: 'Realtor filming a walkthrough video with her phone in a staged living room',
   blocks: [
     { type: 'p', text: 'Search "what to post on TikTok as a realtor" and every result gives you the same idea list: tours, tips, behind-the-scenes. None of them mention the one thing that is actually specific to real estate: posting about a home before it hits the MLS is not a free move, it has a rule attached to it. Here is the full content plan, plus the two things to check before you hit post.' },
     { type: 'h2', text: 'What to actually post, by category' },

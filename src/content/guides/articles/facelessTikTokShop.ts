@@ -11,8 +11,6 @@ export const facelessTikTokShop: Article = {
   hub: 'tiktok-shop',
   answer: 'You can sell on TikTok Shop without showing your face, but the format decides whether it holds up. TikTok\'s video guidance asks you to feature your face and the physical product, and names still, looping or scrolling images through a whole video as something not to do. Shoppable photo carousels have their own guidance, and it never asks for a face.',
   published: '2026-10-29',
-  cover: '/images/guides/faceless-tiktok-shop.png',
-  coverAlt: 'Seller seen from behind holding a grey ceramic mug in front of a phone on a tripod, stacked shipping boxes on the table',
   blocks: [
     { type: 'p', text: 'You have products, you have a shop, and no interest in talking to a camera. Most blog answers say the same thing: go faceless, make a slideshow of your product photos. TikTok\'s own seller documentation is more specific, and it is worth 5 minutes before you build an account on the wrong format.' },
     { type: 'h2', text: 'The short answer, and the catch' },

@@ -11,8 +11,6 @@ export const instagramReelIdeasForSmallBusiness: Article = {
   hub: 'post-ideas',
   answer: 'Film a Reel with a 1 to 2 second hook, 3 short shots, one line of on-screen text and a caption with a clear ask. Keep it 15 to 30 seconds: Instagram only recommends Reels to people who do not already follow you when they run 3 minutes or less, so shorter and tighter beats long and polished.',
   published: '2026-11-13',
-  cover: '/images/guides/instagram-reel-ideas-for-small-business.png',
-  coverAlt: 'Plant shop owner drawing on a sidewalk chalkboard sign outside her store',
   blocks: [
     { type: 'p', text: 'A photo post only shows up for people who already follow you. A Reel can show up in the Explore and Reels tab for anyone, which is why it is the one format that can get a brand-new page in front of strangers. The problem is most "Reel ideas" lists give you a vague theme like "behind the scenes" and leave you to figure out the actual shots, the hook line and the length. This page gives you 10 ideas you can film today, each with the exact line to say in the first second. If you run a local shop, clinic or trade business, pick the 2 or 3 ideas below that fit your work and ignore the rest.' },
     { type: 'h2', text: 'The Reel structure that works every time' },

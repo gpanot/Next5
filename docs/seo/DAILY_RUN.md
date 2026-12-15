@@ -81,7 +81,7 @@ audience ("tiktok memes"). Check the keyword is not already an article's `keywor
 - Write the research notes to `docs/seo/research/<slug>.md`: the query and its data, the top 5 and
   what they miss, the "People also ask" questions, and every fact you will state with its source URL.
   The reviewer checks the draft against this file.
-- No cover image: new articles ship text only since 2026-11-25 (owner's call). Leave `cover` and
+- No cover image: every article is text only (owner's call, older covers removed 2026-12-15). Leave `cover` and
   `coverAlt` out, and add nothing under `public/images/`.
 - Look for real post results in Next5 data. Never invent numbers.
 

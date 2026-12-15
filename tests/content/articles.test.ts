@@ -1,5 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_ARTICLES, articleHref } from '../../src/content/guides';
 import { BASE, QUALITY_BAR_SINCE, STATIC_LINK_TARGETS, STRICT } from '../../src/content/guides/qualityBar';
@@ -44,7 +42,6 @@ const internalLinks = (a: Article): string[] =>
   [...allText(a).join('\n').matchAll(/\]\((\/[^)\s]*)\)/g)].map((m) => m[1].split('#')[0] || '/');
 
 const ARTICLE_PATHS = new Set(ALL_ARTICLES.map(articleHref));
-const MANIFEST: Record<string, unknown> = JSON.parse(readFileSync(join(process.cwd(), 'public/images/manifest.json'), 'utf8'));
 const isIso = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
 
 describe('every article', () => {
@@ -72,20 +69,9 @@ describe('every article', () => {
         }
       });
 
-      it('has its own cover, not shared with another article (when it has one)', () => {
-        if (!a.cover) return;
-        expect(ALL_ARTICLES.filter((other) => other.cover === a.cover).map((other) => other.slug)).toEqual([a.slug]);
-      });
-
-      it('uses a real cover with alt text, a Next5 slideshow or a generated photo in the manifest (when it has one)', () => {
-        if (!a.cover) return;
-        expect(a.coverAlt?.trim()).toBeTruthy();
-        if (a.cover.startsWith('/images/')) {
-          expect(existsSync(join(process.cwd(), 'public', a.cover))).toBe(true);
-          expect(Object.keys(MANIFEST)).toContain(`public${a.cover}`);
-        } else {
-          expect(existsSync(join(process.cwd(), 'public/images/auto-slideshow', a.cover, '1.jpg'))).toBe(true);
-        }
+      it('has no cover image (all articles are text only since 2026-12-15)', () => {
+        expect(a.cover).toBeUndefined();
+        expect(a.coverAlt).toBeUndefined();
       });
 
       it('has a call to action', () => {

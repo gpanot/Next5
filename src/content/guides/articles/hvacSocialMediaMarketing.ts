@@ -11,8 +11,6 @@ export const hvacSocialMediaMarketing: Article = {
   hub: 'industry',
   answer: 'Post filter reminders, before-and-after installs, the "what that noise means" series, and one seasonal tune-up push a quarter, with a real caption, not just a photo. Skip any post that tells a homeowner how to check their own refrigerant: EPA Section 608 requires certification for that kind of work, so it belongs to your techs, not a comment section.',
   published: '2026-10-31',
-  cover: '/images/guides/hvac-social-media-marketing.png',
-  coverAlt: 'HVAC technician kneeling beside an outdoor condenser unit in a backyard, checking a gauge during a service call',
   blocks: [
     { type: 'p', text: 'Search "HVAC social media marketing" and every result hands you the same list: before-and-after photos, behind-the-scenes clips, memes, testimonials. True, but a category is not a post. You still have to open the app and write something. Here is what to actually type, a calendar built around when people search for this (spring, not July), and one popular tip you should leave out.' },
     { type: 'h2', text: 'Posts you can copy this week' },

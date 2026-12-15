@@ -11,8 +11,6 @@ export const openHouseSocialMediaPost: Article = {
   hub: 'realtors',
   answer: 'Run five posts around one open house: a Tuesday teaser, a Thursday facts post, a Saturday morning reminder, a walkthrough during the hours, and a Sunday night recap. Write every caption about the house and the street, never about who should live there, because the Fair Housing Act bans wording in a home sale ad that shows a preference about a protected class.',
   published: '2026-10-26',
-  cover: '/images/guides/open-house-social-media-post-ideas.png',
-  coverAlt: 'Real estate agent placing an OPEN HOUSE yard sign on the front lawn of a suburban home in bright daylight',
   blocks: [
     { type: 'p', text: 'One post on Saturday morning asks people to change plans they already made. Five smaller posts across the week give them time to make room for you instead. Here they are, with a caption you can copy for each.' },
     { type: 'h2', text: 'The five posts, Tuesday to Sunday' },

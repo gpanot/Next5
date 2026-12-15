@@ -11,8 +11,6 @@ export const socialMediaForCleaningBusiness: Article = {
   hub: 'industry',
   answer: 'Post before-and-after transformations, one quick tip per video, and a team shot, 3 times a week on Instagram and TikTok plus Stories. Before every post, ask the client if you can film their home and blur anything that shows their address, mail or family: that step is the one thing most cleaning-business social media guides never mention.',
   published: '2026-11-09',
-  cover: '/images/guides/social-media-for-cleaning-business.png',
-  coverAlt: 'A home service technician kneeling to work on equipment during a service call at a client home',
   blocks: [
     { type: 'p', text: 'Search "social media for cleaning business" and you get the same 60-idea list everywhere: before-and-after, behind-the-scenes, checklists, reviews. True, but none of them tell you the one thing that is different about your trade: you are filming inside someone else\'s home. Here is what to actually post, how often, and the consent step that keeps a good post from turning into a client complaint.' },
     { type: 'h2', text: 'Posts you can copy this week' },

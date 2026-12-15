@@ -10,8 +10,6 @@ export const whatToPostWhenBusinessIsSlow: Article = {
   keyword: 'what to post when business is slow',
   hub: 'post-ideas',
   published: '2026-11-25',
-  cover: '/images/guides/what-to-post-when-business-is-slow.png',
-  coverAlt: 'Candle maker filming herself pouring wax into jars with a phone on a tripod',
   answer: 'Post the things a busy week never leaves time for: answers to your most common questions, before-and-after proof from old jobs, a review turned into a post, and a behind-the-scenes look at how you work. Skip the random discount with no reason behind it. Keep posting at your normal pace so you stay visible when business picks back up.',
   blocks: [
     { type: 'p', text: 'A slow week feels like the wrong time to post, since there is nothing new to show. It is actually the best time, because it is the only week you have the spare hour to make content a busy week never allows. If you need a hook to open with, [40 TikTok hooks for small businesses](/blog/tiktok-hooks-for-small-business) has one for every idea below.' },

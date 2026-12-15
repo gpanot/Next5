@@ -11,8 +11,6 @@ export const whatToPostOnSocialMediaAsADentist: Article = {
   hub: 'industry',
   answer: 'Post oral health tips, team and office content, and patient testimonials or before-and-afters only once a patient has signed a HIPAA authorization that specifically names social media as the use. Mix those with polls and holiday posts, 3 to 5 times a week across Instagram and TikTok. The team and office content never needs consent; anything showing a real patient does.',
   published: '2026-11-16',
-  cover: '/images/guides/what-to-post-on-social-media-as-a-dentist.png',
-  coverAlt: 'An HVAC technician kneeling beside an outdoor condenser unit, checking a gauge during a service call',
   blocks: [
     { type: 'p', text: 'Search "what to post on social media as a dentist" and every result gives you the same list: tips, testimonials, before-and-afters, team photos. True, but almost none of them tell you which of those you can post today with zero risk, and which one needs a signed form first. Here is both: the posts you can film this week, and the consent step that keeps a good before-and-after from turning into a HIPAA complaint.' },
     { type: 'h2', text: 'Posts you can film this week, no consent needed' },

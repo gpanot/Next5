@@ -38,7 +38,7 @@ Score each line pass or fail. Any fail means one rewrite; a second fail means sk
 | 6 | One reader | It tries to talk to every business at once instead of the one in the keyword |
 | 7 | Not a duplicate | Another article already serves the same intent (improve that one instead) |
 | 8 | Reads like a person | Repetitive structure, padded sections, list for the sake of a list, or the same skeleton as another article |
-| 9 | No image | A new article sets `cover` or `coverAlt`, or adds an image file (articles ship text only since 2026-11-25) |
+| 9 | No image | An article sets `cover` or `coverAlt`, or adds an image file (every article is text only since 2026-12-15) |
 
 The reviewer writes its verdict in the PR description: each check with pass or fail and one line why.
 

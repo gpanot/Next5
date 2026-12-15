@@ -11,8 +11,6 @@ export const socialMediaForAutoRepairShops: Article = {
   hub: 'industry',
   answer: 'Post real repairs from your bay: the before-and-after shot from the same angle, the failed part explained in one line, and a customer pickup moment. Skip generic "tips" lists and film what you already do on a normal job. Post 3 to 4 times a week and track results by asking every new customer how they found you.',
   published: '2026-11-05',
-  cover: '/images/guides/social-media-for-auto-repair-shops.png',
-  coverAlt: 'A technician in a work uniform kneeling outdoors to repair an HVAC unit with a wrench and gauge',
   blocks: [
     { type: 'p', text: 'Most "social media for auto shops" articles hand you a list of 20 generic ideas and stop there. None of them say how to actually shoot the shot, or what to say in 15 seconds while you are holding a dead part. Here is the short version: what to film on a job you are already doing, and how to frame it.' },
     { type: 'h2', text: 'The one shot every shop should be getting: before and after' },
