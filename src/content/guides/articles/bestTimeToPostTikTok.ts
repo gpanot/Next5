@@ -39,7 +39,7 @@ export const bestTimeToPostTikTok: Article = {
     { type: 'p', text: 'Charts tell you when people are online. A test tells you when they actually watch your posts.' },
     { type: 'ol', items: [
       'Pick 3 time slots, for example 8 AM, 12 PM and 7 PM.',
-      'Post once a day for 2 weeks. Rotate the slots so each one gets 4 or 5 posts.',
+      'Post once a day for 2 weeks. Rotate the slots so each one gets 4 or 5 posts. A [weekly social media calendar](/blog/weekly-social-media-calendar) makes it easy to know what goes out each day.',
       'After each post, write down the views at 48 hours.',
       'Average the views for each slot. Keep the winner. Test a new slot against it next month.',
     ] },
