@@ -35,6 +35,7 @@ import { tiktokHooks } from './articles/tiktokHooks';
 import { tiktokSlideshowMaker } from './articles/tiktokSlideshowMaker';
 import { whatToPostOnInstagramAsANewRealtor } from './articles/whatToPostOnInstagramAsANewRealtor';
 import { whatToPostOnSocialMediaAsADentist } from './articles/whatToPostOnSocialMediaAsADentist';
+import { weeklySocialMediaCalendar } from './articles/weeklySocialMediaCalendar';
 import { whatToPostOnTikTokAsARealtor } from './articles/whatToPostOnTikTokAsARealtor';
 import { whatToPostWhenBusinessIsSlow } from './articles/whatToPostWhenBusinessIsSlow';
 import type { Article, ArticleBlock, ArticleHub, ArticleKind } from './types';
@@ -59,6 +60,7 @@ export const BLOG_POSTS: readonly Article[] = [
   howToMakeTikTokSlideshow,
   socialMediaMarketingSmallBusiness,
   socialMediaContentCalendar,
+  weeklySocialMediaCalendar,
   bestTimeToPostTikTok,
   tiktokHashtagsForBusiness,
   tiktokCommercialSounds,

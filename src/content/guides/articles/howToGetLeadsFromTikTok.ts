@@ -11,8 +11,6 @@ export const howToGetLeadsFromTikTok: Article = {
   hub: 'get-customers',
   answer: 'Switch to a free TikTok Business account so you can add a bio link with 0 followers, open your DMs to everyone, and pin a comment with your booking link under your best post. Then post the 3 formats that make strangers reach out: a price breakdown, a before-and-after, and a "DM me X" offer. Most guides online assume an ad budget; none of this costs anything.',
   published: '2026-11-11',
-  cover: '/images/guides/how-to-get-leads-from-tiktok.png',
-  coverAlt: 'Bike shop owner taking a phone photo of a repaired bicycle in his shop',
   blocks: [
     { type: 'p', text: 'You do not need to run ads to get leads from TikTok. A local plumber, salon or auto shop can get DMs and calls from free posts alone. The setup takes 10 minutes. The hard part is knowing which 3 posts actually make a stranger reach out, and that is what most guides skip.' },
     { type: 'h2', text: 'Set up your account to catch leads (free, 10 minutes)' },

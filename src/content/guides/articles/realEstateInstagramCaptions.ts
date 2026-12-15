@@ -11,8 +11,6 @@ export const realEstateInstagramCaptions: Article = {
   hub: 'realtors',
   answer: 'Use 3 lines: a hook, one real detail about the home, one clear next step. Fill it in with your own listing instead of copying a line from a 300-caption list, since every other agent in your market is pulling from the same list. Also skip words that describe who should live in the home, not the home itself: that can run into the Fair Housing Act.',
   published: '2026-11-02',
-  cover: '/images/guides/real-estate-instagram-captions.png',
-  coverAlt: 'Realtor standing by a For Sale sign, typing an Instagram caption into her phone',
   blocks: [
     { type: 'p', text: 'Search "real estate instagram captions" and you get the same thing every time: a list of 100 to 500 finished captions, grouped by mood. The problem is not that they are bad. The problem is that every agent in your market can open the same list. A caption that works is one filled in with your listing, not copied word for word from a page ranking for the same search as you.' },
     { type: 'h2', text: 'The 3-line formula' },

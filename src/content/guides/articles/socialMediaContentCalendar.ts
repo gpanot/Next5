@@ -10,8 +10,6 @@ export const socialMediaContentCalendar: Article = {
   keyword: 'social media content calendar',
   hub: 'how-to',
   published: '2026-10-18',
-  cover: '/images/guides/social-media-content-calendar.png',
-  coverAlt: 'Two cafe owners planning a month of posts on a printed calendar before opening',
   blocks: [
     { type: 'p', text: 'A social media content calendar is a list of what you will post and when. It stops the daily "what do I post today?" panic.' },
     { type: 'p', text: 'Below is a free 30-day template. It works for any small business. Copy it into a notebook, a spreadsheet or your phone notes.' },
@@ -77,7 +75,7 @@ export const socialMediaContentCalendar: Article = {
     ] },
     { type: 'cta', title: 'Get your 30 days filled for you', text: 'Next5 reads your website and fills a 30-day calendar with posts built on formats that already get views. Swipe through ideas, keep the ones you like, approve, and we post.' },
     { type: 'h2', text: 'How often should you post?' },
-    { type: 'p', text: 'One post a day is a great goal. If you can only do 3 a week, use days 1 to 30 of the template over 10 weeks. Steady wins. Read [the best time to post on TikTok](/blog/best-time-to-post-on-tiktok) to pick your time slot, or see [social media for gyms](/blog/social-media-for-gyms), [social media for hair salons](/blog/social-media-for-hair-salons) and [social media for restaurants](/blog/social-media-for-restaurants) for posting plans sized for one trade. Agents can drop a ready-made week into the template with [open house social media post ideas](/blog/open-house-social-media-post-ideas). In November and December, swap the filler days for [Christmas post ideas built on the real dates](/blog/christmas-social-media-post-ideas) and [Small Business Saturday post ideas](/blog/small-business-saturday-post-ideas).' },
+    { type: 'p', text: 'One post a day is a great goal. If you can only do 3 a week, use days 1 to 30 of the template over 10 weeks. Steady wins. If a month feels like too much, start with a [weekly social media calendar](/blog/weekly-social-media-calendar) and plan one week at a time. Read [the best time to post on TikTok](/blog/best-time-to-post-on-tiktok) to pick your time slot, or see [social media for gyms](/blog/social-media-for-gyms), [social media for hair salons](/blog/social-media-for-hair-salons) and [social media for restaurants](/blog/social-media-for-restaurants) for posting plans sized for one trade. Agents can drop a ready-made week into the template with [open house social media post ideas](/blog/open-house-social-media-post-ideas). In November and December, swap the filler days for [Christmas post ideas built on the real dates](/blog/christmas-social-media-post-ideas) and [Small Business Saturday post ideas](/blog/small-business-saturday-post-ideas).' },
   ],
   faq: [
     { q: 'What is a social media content calendar?', a: 'A plan that lists what you will post, on which app and on which day. It saves time and keeps you posting every week.' },

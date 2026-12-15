@@ -75,8 +75,8 @@ Fields to get right:
 
 - `keyword`: the exact search phrase. Must be unique across articles.
 - `seoTitle`: 65 characters max. `description`: 70 to 160 characters.
-- No `cover` and no `coverAlt`: new articles ship text only since 2026-11-25 (owner's call). Never
-  generate, copy or reuse an image. Older articles keep the cover they have.
+- No `cover` and no `coverAlt`: every article is text only (owner's call, new articles since
+  2026-11-25, all older covers removed 2026-12-15). Never generate, copy or reuse an image.
 - A short "How Next5 does this" part where it fits: how Next5 would make this kind of post for the
   reader. One section at most, after the reader already has the free answer. Never describe the
   cover as something Next5 made.

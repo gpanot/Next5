@@ -10,8 +10,6 @@ export const whatToPostWhenBusinessIsSlow: Article = {
   keyword: 'what to post when business is slow',
   hub: 'post-ideas',
   published: '2026-11-25',
-  cover: '/images/guides/what-to-post-when-business-is-slow.png',
-  coverAlt: 'Candle maker filming herself pouring wax into jars with a phone on a tripod',
   answer: 'Post the things a busy week never leaves time for: answers to your most common questions, before-and-after proof from old jobs, a review turned into a post, and a behind-the-scenes look at how you work. Skip the random discount with no reason behind it. Keep posting at your normal pace so you stay visible when business picks back up.',
   blocks: [
     { type: 'p', text: 'A slow week feels like the wrong time to post, since there is nothing new to show. It is actually the best time, because it is the only week you have the spare hour to make content a busy week never allows. If you need a hook to open with, [40 TikTok hooks for small businesses](/blog/tiktok-hooks-for-small-business) has one for every idea below.' },
@@ -25,7 +23,7 @@ export const whatToPostWhenBusinessIsSlow: Article = {
       '**Answer a comment or DM with a new post.** If three people asked the same thing last month, that is your next post, and it tells people you read your messages.',
       '**Film your setup or close.** Opening the shop, turning on the lights, locking up at night. It is boring to you and interesting to someone who has never seen the inside of your trade. If you have never filmed one, [how to make a slideshow on TikTok](/blog/how-to-make-a-slideshow-on-tiktok) walks through it in a few minutes.',
       '**Repost your best post from 3 months ago.** Most of today\'s followers never saw it the first time. Add one new line to the caption so it is not an exact repeat.',
-      '**Tease what is coming next.** A new service starting next month, your spring schedule opening up, a new flavor landing next week. A slow week is a good week to plan ahead on camera.',
+      '**Tease what is coming next.** A new service starting next month, your spring schedule opening up, a new flavor landing next week. A slow week is a good week to plan ahead on camera, and to fill a [weekly social media calendar](/blog/weekly-social-media-calendar) so posting keeps going once you are busy again.',
       '**Thank a long-time customer by name (with their OK).** A short clip or post about someone who has used you for years. It costs nothing and it is the kind of post people actually comment on.',
     ] },
     { type: 'tip', title: 'Skip the random discount', text: 'A coupon with no reason behind it ("20% off, slow week!") reads as desperate and trains customers to wait for the next one. If you do run an offer, tie it to something real: a slow Tuesday, a new service launch, a seasonal switch. Give people a reason to come in, not just a lower price.' },

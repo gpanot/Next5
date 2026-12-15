@@ -10,8 +10,6 @@ export const socialMediaMarketingSmallBusiness: Article = {
   keyword: 'social media marketing for small business',
   hub: 'get-customers',
   published: '2026-10-18',
-  cover: '/images/guides/social-media-marketing-for-small-business.png',
-  coverAlt: 'Bike shop owner taking a phone photo of a repaired bicycle in his shop',
   blocks: [
     { type: 'p', text: 'You run a business. You do not have time to be a full-time content creator. Good news: you do not need to be. Social media marketing for a small business can be simple.' },
     { type: 'p', text: 'This plan has 5 steps. You can start today.' },
@@ -46,7 +44,7 @@ export const socialMediaMarketingSmallBusiness: Article = {
     { type: 'h2', text: 'Step 4: Post every day for 30 days' },
     { type: 'p', text: 'Posting often matters more than posting perfect. Each post is a new chance to reach people. One post a day for 30 days teaches you more than 4 perfect posts a month.' },
     { type: 'p', text: 'The trick is to plan the month in one sitting. Use our [free 30-day social media content calendar](/blog/social-media-content-calendar) to do it in under an hour.' },
-    { type: 'tip', title: 'Batch it', text: 'Make a week of posts in one sitting. Then schedule them. Doing it day by day is how most people quit by week two.' },
+    { type: 'tip', title: 'Batch it', text: 'Make a week of posts in one sitting. Then schedule them. Doing it day by day is how most people quit by week two. A [weekly social media calendar](/blog/weekly-social-media-calendar) gives each day one job, so the batch takes about an hour.' },
     { type: 'h2', text: 'Step 5: Check your numbers every week' },
     { type: 'p', text: 'Once a week, look at your posts. Which ones got the most views, saves and comments? Make more posts like those. Stop making the ones that flop.' },
     { type: 'ul', items: [

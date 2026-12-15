@@ -11,8 +11,6 @@ export const socialMediaForRestaurants: Article = {
   hub: 'industry',
   answer: 'Shoot 3 dishes a week beside a window with the flash off, then use each photo twice: once on Instagram or TikTok, once on your Google Business Profile, where people searching "restaurants near me" see it first. On TikTok a Business Account only sees the Commercial Music Library, so plan the sound before you film.',
   published: '2026-10-25',
-  cover: '/images/guides/social-media-for-restaurants.png',
-  coverAlt: 'Cook in a white apron finishing a plate of spaghetti on the stainless steel pass of a small restaurant kitchen, daylight from a window',
   blocks: [
     { type: 'p', text: 'Your food is already the content. The problem is that it leaves the pass fast and nobody has time to style a plate. You need a routine short enough to survive a lunch rush, and a plan for where the photo goes after you take it, because for a restaurant the feed is only half the job.' },
     { type: 'h2', text: 'Shoot 3 dishes in one 10-minute pass' },

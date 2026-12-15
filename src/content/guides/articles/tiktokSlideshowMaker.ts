@@ -11,8 +11,6 @@ export const tiktokSlideshowMaker: Article = {
   hub: 'cost-alternatives',
   answer: 'TikTok already has a free slideshow tool built in (Photo Mode), so most small businesses do not need a separate app. A design app like Canva or CapCut helps with fancier text and templates. The newer AI slideshow tools mostly save you typing, for a monthly fee, and most still need you to upload the result to TikTok yourself.',
   published: '2026-11-01',
-  cover: '/images/guides/tiktok-slideshow-maker.png',
-  coverAlt: 'Flower shop owner choosing photos on a laptop for a TikTok slideshow, bouquets on the counter beside her',
   blocks: [
     { type: 'p', text: 'Search "TikTok slideshow maker" and you get a wall of apps, each one telling you it is the one you need. Some have a free plan with a cap, some charge a monthly fee. Almost none of them tell you that TikTok already has a slideshow tool built in, for free.' },
     { type: 'p', text: 'This guide covers the three real options, what each one costs, and what you still have to do yourself after you pick one.' },

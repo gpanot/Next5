@@ -11,8 +11,6 @@ export const tiktokCommercialSounds: Article = {
   hub: 'how-to',
   answer: 'A TikTok Business Account only shows the Commercial Music Library under Add sound, so the chart song you tapped is not in your list. TikTok says that library holds 1 million pre-cleared tracks. Switching back to a personal account does not fix it: TikTok\'s music terms say music from Sounds is for personal, non-commercial use.',
   published: '2026-10-28',
-  cover: '/images/guides/tiktok-commercial-sounds-library.png',
-  coverAlt: 'Barber in his shop with one earbud in, scrolling a list on his phone, clippers resting on the counter beside him',
   blocks: [
     { type: 'p', text: 'You filmed the clip, you found the sound every other video in your town is using, and it is not in your list. Nothing is broken. TikTok shows a business account a different music catalog, and the reason is licensing, not a setting you missed.' },
     { type: 'h2', text: 'What a business account actually sees' },

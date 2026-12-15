@@ -11,8 +11,6 @@ export const justListedPostIdeas: Article = {
   hub: 'realtors',
   answer: 'Post the day the MLS status flips to active, not the day after: syndication to Zillow and Realtor.com starts right away, and buyers who already follow you should see the home before it shows up in a generic search. Lead with the best room, follow a fixed shot order, fill in a 3-line caption with the price, beds, baths and one real feature, and ask for one action.',
   published: '2026-11-23',
-  cover: '/images/guides/just-listed-post-ideas.png',
-  coverAlt: 'Realtor photographing a suburban home from the front lawn, holding up his phone',
   blocks: [
     { type: 'p', text: 'A just listed post has one job: tell the people already following you before they find the home on Zillow. Most agents post a single photo with "JUST LISTED" over it and move on. That post gets scrolled past, because it has no caption formula, no shot order and no clear reason to act today. Here is a version built to fill in with your own listing.' },
     { type: 'h2', text: 'Post the day the status flips to active' },

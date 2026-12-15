@@ -11,8 +11,6 @@ export const realEstateSocialMediaStatistics: Article = {
   hub: 'realtors',
   answer: '75% of REALTORS® use social media, and 39% say it gives them the most quality leads of any technology (NAR, July 2025). But only 5% of buyers first found their agent on social (Zillow, 2025). Post to build trust before the first call.',
   published: '2026-11-02',
-  cover: '/images/guides/real-estate-social-media-statistics.png',
-  coverAlt: 'A real estate agent checks her phone on the front lawn of a house, next to a for sale sign',
   blocks: [
     { type: 'p', text: 'Most "social media statistics" pages list numbers with no source. This one does not. Every figure below names who asked, how many people they asked, and when. Use the numbers to decide where to spend your next hour, not to decorate a slide.' },
     { type: 'h2', text: 'The short version' },

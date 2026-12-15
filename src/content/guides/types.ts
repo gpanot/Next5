@@ -47,8 +47,8 @@ export type Article = {
   /**
    * The cover, 4:5, optional. Either a folder under public/images/auto-slideshow/ (a real slideshow Next5
    * made), or a generated photo path under /images/guides/ that is listed in public/images/manifest.json.
-   * Articles from the SEO run ship with no cover since 2026-11-25 (owner's call): pages, cards, the
-   * social preview and the report email then show text only.
+   * No article has a cover since 2026-12-15 (owner's call), and tests/content fails if one is set:
+   * pages, cards, the social preview and the report email show text only.
    */
   cover?: string;
   /** Required when `cover` is set. */

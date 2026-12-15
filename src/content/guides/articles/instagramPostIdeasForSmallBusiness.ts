@@ -11,8 +11,6 @@ export const instagramPostIdeasForSmallBusiness: Article = {
   hub: 'post-ideas',
   answer: 'Mix 3 post types a week: a product or job photo with a one-line caption, a behind-the-scenes shot of you working, and a customer result or review. Post 3 to 4 times a week, use carousels for multi-photo jobs (Instagram allows up to 20 photos or videos in one carousel), and always end the caption with a plain ask: call, book or visit.',
   published: '2026-11-08',
-  cover: '/images/guides/instagram-post-ideas-for-small-business.png',
-  coverAlt: 'Overhead shot of a baker piping frosting on cupcakes while a phone on a tripod records the process for a post',
   blocks: [
     { type: 'p', text: 'You run the shop, the counter, the van or the chair yourself, and Instagram is the fourth thing on today\'s list, not the first. Most "Instagram ideas" lists give you 20 or 70 categories and leave you to write the caption, pick the photo and figure out when to post. This page gives you 15 ideas, each with a caption you can fill in with your own details, so you can post in the 10 minutes you actually have.' },
     { type: 'h2', text: '15 Instagram post ideas, with a caption to copy' },

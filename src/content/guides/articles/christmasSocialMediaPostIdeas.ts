@@ -11,8 +11,6 @@ export const christmasSocialMediaPostIdeas: Article = {
   hub: 'post-ideas',
   answer: 'Build the month around four posts that do real work: a gift or booking guide, a last order date post, your holiday hours, and a thank you. Fill the gaps with behind the scenes, staff and customer posts. Small Business Saturday is November 28, 2026, and USPS advises shipping by December 17 on Ground Advantage for expected delivery by the 25th.',
   published: '2026-10-27',
-  cover: '/images/guides/christmas-social-media-post-ideas.png',
-  coverAlt: 'Shop owner photographing a Christmas-decorated shop counter with a phone, a small lit tree and wrapped gifts on the counter, daylight through the storefront window',
   blocks: [
     { type: 'p', text: 'Most Christmas post lists hand you 50 ideas and not one date. That is the wrong half of the problem. A "last chance" post sent after everyone finished shopping does nothing. Start with the dates.' },
     { type: 'h2', text: 'The 2026 dates to build the month around' },

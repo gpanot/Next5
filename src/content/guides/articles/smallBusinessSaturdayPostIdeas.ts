@@ -11,8 +11,6 @@ export const smallBusinessSaturdayPostIdeas: Article = {
   hub: 'post-ideas',
   answer: 'Post three times around the day: a countdown post the week before, a real post on November 28, 2026 itself showing you and your shop, and a thank you on Monday. Use #ShopSmall and #SmallBusinessSaturday plus your town name, not a generic hashtag alone, and talk about yourself as a local business, not a discount.',
   published: '2026-10-30',
-  cover: '/images/guides/small-business-saturday-post-ideas.png',
-  coverAlt: 'Shop owner taping a handwritten Shop Small sign to the inside of their storefront window, boxes of inventory nearby',
   blocks: [
     { type: 'p', text: 'Most lists for this day give you a strategy word ("storytelling") and two hashtags, then move on to flyers and email. None of them give you something to post. Here is a post for each day that matters, with the caption written, so you can swap in your own details and go.' },
     { type: 'h2', text: 'When is Small Business Saturday 2026' },
