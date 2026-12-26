@@ -75,7 +75,7 @@ export function ArticleSignupCta({ source }: { source?: string }) {
 
   return (
     <section aria-labelledby="article-cta" className="mt-14 rounded-3xl border border-line bg-white px-5 py-10 text-center shadow-sm md:px-10 md:py-14 dark:border-zinc-800 dark:bg-zinc-900">
-      <h2 id="article-cta" className="font-display text-[1.75rem] leading-tight font-bold tracking-tight text-balance text-ink md:text-4xl dark:text-zinc-100">
+      <h2 id="article-cta" className="scroll-mt-24 font-display text-[1.75rem] leading-tight font-bold tracking-tight text-balance text-ink md:text-4xl dark:text-zinc-100">
         Skip the work. Get the posts.
       </h2>
       <p className="mx-auto mt-3 max-w-md text-[17px] leading-relaxed text-muted dark:text-zinc-400">

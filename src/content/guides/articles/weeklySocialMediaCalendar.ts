@@ -34,7 +34,7 @@ export const weeklySocialMediaCalendar: Article = {
       ['5', 'Monday to Friday', 'Teach, prove, ask, show, sell'],
       ['7', 'Every day', 'All seven, as above'],
     ] },
-    { type: 'p', text: 'Pick the plan you can keep for 8 weeks in a row. A steady 3 a week beats a week of 7 followed by two weeks of silence. If you want a month of ideas to pull from, the [free 30-day content calendar](/blog/social-media-content-calendar) gives you 30 of them, sorted by post type.' },
+    { type: 'p', text: 'Pick the plan you can keep for 8 weeks in a row. A steady 3 a week beats a week of 7 followed by two weeks of silence. If you want a month of ideas to pull from, the [free 30-day social media planning calendar](/blog/social-media-content-calendar) gives you 30 of them, sorted by post type.' },
     { type: 'cta', title: 'Your week, made for you', text: 'Paste your website. Next5 makes a week of TikTok and Instagram slideshows and videos in your trade, built on formats that already get views. You keep the ones you like, approve them, and they go out on schedule.' },
     { type: 'h2', text: 'Make the whole week in 60 minutes' },
     { type: 'p', text: 'Do it at the same time every week. Sunday evening or Monday before you open are good slots. Set a timer.' },

@@ -38,6 +38,7 @@ const renderBlock = (block: ArticleBlock): string => {
       return `<ol>${block.items.map((step) => `<li><strong>${inline(step.title)}</strong> ${inline(step.text)}</li>`).join('')}</ol>`;
     case 'tip':
     case 'cta':
+    case 'download':
       return `<div style="${box}"><strong>${inline(block.title)}</strong><br>${inline(block.text)}</div>`;
     case 'table': {
       const head = block.head.map((h) => `<th style="${cell}">${inline(h)}</th>`).join('');

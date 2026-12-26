@@ -128,6 +128,7 @@ const blockText = (block: ArticleBlock): string => {
       return [...block.head, ...block.rows.flat()].join(' ');
     case 'tip':
     case 'cta':
+    case 'download':
       return `${block.title} ${block.text}`;
     default:
       return block.text;

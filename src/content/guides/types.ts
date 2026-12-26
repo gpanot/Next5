@@ -10,7 +10,10 @@ export type ArticleBlock =
   | { type: 'steps'; items: readonly { title: string; text: string }[] }
   | { type: 'tip'; title: string; text: string }
   | { type: 'table'; head: readonly string[]; rows: readonly (readonly string[])[] }
-  | { type: 'cta'; title: string; text: string };
+  /** Free files to download, served from public/. */
+  | { type: 'download'; title: string; text: string; files: readonly { label: string; href: string }[] }
+  /** Shows in the body only with a `button`, which jumps to the sign-up form at the end of the page. */
+  | { type: 'cta'; title: string; text: string; button?: string };
 
 export type ArticleKind = 'guide' | 'blog';
 

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALL_ARTICLES, articleHref } from '../../src/content/guides';
 import { BASE, QUALITY_BAR_SINCE, STATIC_LINK_TARGETS, STRICT } from '../../src/content/guides/qualityBar';
@@ -19,6 +20,7 @@ const blockStrings = (b: ArticleBlock): string[] => {
       return [...b.head, ...b.rows.flat()];
     case 'tip':
     case 'cta':
+    case 'download':
       return [b.title, b.text];
     default:
       return [b.text];
@@ -76,6 +78,11 @@ describe('every article', () => {
 
       it('has a call to action', () => {
         expect(a.blocks.some((b) => b.type === 'cta')).toBe(true);
+      });
+
+      it('only offers downloads that exist', () => {
+        const files = a.blocks.flatMap((b) => (b.type === 'download' ? b.files : []));
+        expect(files.filter((f) => !existsSync(`public${f.href}`))).toEqual([]);
       });
 
       it('only links to pages that exist', () => {

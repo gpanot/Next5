@@ -43,7 +43,7 @@ export const socialMediaMarketingSmallBusiness: Article = {
     { type: 'p', text: 'Need more? Read [25 low-cost marketing ideas for small businesses](/blog/marketing-ideas-for-small-business).' },
     { type: 'h2', text: 'Step 4: Post every day for 30 days' },
     { type: 'p', text: 'Posting often matters more than posting perfect. Each post is a new chance to reach people. One post a day for 30 days teaches you more than 4 perfect posts a month.' },
-    { type: 'p', text: 'The trick is to plan the month in one sitting. Use our [free 30-day social media content calendar](/blog/social-media-content-calendar) to do it in under an hour.' },
+    { type: 'p', text: 'The trick is to plan the month in one sitting. Use our [free social media planning calendar](/blog/social-media-content-calendar) to do it in under an hour.' },
     { type: 'tip', title: 'Batch it', text: 'Make a week of posts in one sitting. Then schedule them. Doing it day by day is how most people quit by week two. A [weekly social media calendar](/blog/weekly-social-media-calendar) gives each day one job, so the batch takes about an hour.' },
     { type: 'h2', text: 'Step 5: Check your numbers every week' },
     { type: 'p', text: 'Once a week, look at your posts. Which ones got the most views, saves and comments? Make more posts like those. Stop making the ones that flop.' },
