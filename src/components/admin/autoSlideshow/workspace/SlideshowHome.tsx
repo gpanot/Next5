@@ -30,13 +30,13 @@ export function SlideshowHome() {
         <SlideshowSideDecks />
         <div className="relative mx-auto flex max-w-2xl flex-col items-center pt-6 pb-4 text-center md:max-w-4xl md:py-10 lg:max-w-5xl xl:max-w-6xl">
           <div data-intro="1"><PlatformBadges /></div>
-          <h1 data-intro-split="" className="text-[2.375rem] leading-[1.05] font-extrabold tracking-tight text-balance text-ink md:text-5xl md:leading-[1.0] lg:text-[3.625rem] dark:text-zinc-100">
+          <h1 data-intro-split="" className="text-[2.375rem] leading-[1.05] font-extrabold tracking-tight text-balance text-ink md:text-5xl md:leading-[1.0] lg:text-[3.125rem] xl:text-[3.625rem] dark:text-zinc-100">
             <span className="block xl:whitespace-nowrap">
               {/* Phones: the swapping word owns line 1, so every word gives the same 3 lines. */}
               <span className="block md:inline"><RotatingWord words={['Slideshows', 'Videos', 'Shorts']} label="Slideshows, videos and shorts" /></span>{' '}
               <SplitWords text="that bring you customers." />
             </span>
-            {/* Lines never break mid-claim. Phones: one claim per line. sm to lg: two lines. lg+: one line. */}
+            {/* Lines never break mid-claim. Phones: one claim per line. sm to lg: two lines. lg+: one line, so lg needs the smaller size to fit its 960px column. */}
             <span className="mt-2 block text-blue-600 md:mt-1 lg:whitespace-nowrap dark:text-blue-400">
               <span className="block lg:inline">
                 <SplitWords className="block sm:inline" text="No filming." />{' '}
