@@ -11,14 +11,11 @@ const STUDIOS: { id: ProductLineDto; icon: typeof Camera; hint: string }[] = [
   { id: 'shop', icon: ShoppingBag, hint: 'TikTok' },
 ];
 
-/** Two studios, one account. Shows both; the one you don't have yet links to its setup. */
-/** Hidden while Shop Studio is off: one studio, nothing to switch. */
-const SHOP_STUDIO_ENABLED = false;
-
+/** Two studios, one account. Shop sign-up is closed, so only accounts that already have a shop see the switch. */
 export const StudioSwitcher = ({ compact = false }: { compact?: boolean }) => {
   const { me, product } = useWorkspace();
-  if (!SHOP_STUDIO_ENABLED) return null;
   const owned = new Set(me?.workspaces.map((w) => w.product) ?? []);
+  if (!owned.has('shop')) return null;
   return (
     <div role="tablist" aria-label="Studio" className={`grid grid-cols-2 gap-1 rounded-xl bg-app-sunken p-1 ${compact ? 'w-full' : ''}`}>
       {STUDIOS.map(({ id, icon: Icon, hint }) => {

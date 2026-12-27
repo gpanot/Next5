@@ -19,12 +19,6 @@ const TESTIMONIALS = [
     handle: '@jamestcreative',
     title: 'Brand Founder',
   },
-  {
-    quote: 'I was skeptical at first, but my engagement doubled in the first month. The photos look exactly like me, just in perfect lighting every time.',
-    name: 'Linh N.',
-    handle: '@linhn.boutique',
-    title: 'Shop Owner',
-  },
 ] as const;
 
 const Stars = () => (

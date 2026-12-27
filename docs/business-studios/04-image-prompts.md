@@ -9,8 +9,8 @@ Every photo used on the new business surfaces. **Generate before the phase that 
 3. Prompt = **STYLE block** (below) + the image prompt. Do not add text, logos or watermarks.
 4. Output: web-optimised JPEG (the skill's PNG output is fine if the skill requires it — keep the
    extension in code identical to the manifest key).
-5. Cast: adult Vietnamese / Southeast-Asian women unless stated (launch market), in
-   **internationally neutral** settings — no Saigon landmarks, no Vietnamese signage.
+5. Cast: adults who look like US customers (a mix of ethnicities), in US settings. The older prompts below
+   describe the first cast; rewrite the person before reusing one.
 6. Review every result for: extra fingers/hands, garbled text, logos, uncanny faces. Regenerate if any.
 
 ### STYLE block (prepend to every prompt)

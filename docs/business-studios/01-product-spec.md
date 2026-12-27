@@ -24,8 +24,8 @@ Read [README.md](README.md) first for the decisions (D1–D6).
 |---|---|---|---|
 | `portrait_4_5` | 4:5 | Instagram feed | IG / FB feed posts |
 | `story_9_16` | 9:16 | Stories & TikTok | IG Stories, Reels covers, TikTok |
-| `square_1_1` | 1:1 | Listing / square | Shopee, TikTok Shop main image, LinkedIn |
-| `portrait_3_4` | 3:4 | Classic portrait | Website, Zalo, print |
+| `square_1_1` | 1:1 | Listing / square | TikTok Shop main image, LinkedIn |
+| `portrait_3_4` | 3:4 | Classic portrait | Website, print |
 
 Each format is **generated natively at that ratio** (not cropped). Each format × image counts as one item (one credit).
 
@@ -33,12 +33,12 @@ Each format is **generated natively at that ratio** (not cropped). Each format �
 
 ## 2. Next5 Brand (Brand Studio)
 
-### 2.1 ICP (launch: Vietnam, English UI)
+### 2.1 ICP (United States)
 
-- **Primary:** real estate agents and brokers (môi giới), property consultants for developers.
+- **Primary:** real estate agents and brokers, property consultants for developers.
 - **Secondary:** coaches & consultants, beauty & wellness owners (spa, lash, nails, esthetics),
   fitness trainers, insurance & finance advisors.
-- **Profile:** 25–55, posts 3–5×/week on Facebook / Instagram / LinkedIn / Zalo, has paid a
+- **Profile:** 25–55, posts 3–5×/week on Facebook / Instagram / LinkedIn, has paid a
   photographer before, recycles the same photos, uncomfortable writing AI prompts.
 - **Job to be done:** "Look professional and current in every post without booking a shoot every month."
 
@@ -75,7 +75,6 @@ Each format is **generated natively at that ratio** (not cropped). Each format �
    | `behind-the-scenes` | Behind the Scenes | Phone call walking, car door (no brand logos), prepping documents, coffee on the go, laughing candid, end-of-day desk |
    | `new-year-goals` | New Year, New Goals | Planner and pen, sunrise window, confident portrait, workspace reset, toast-ready smile (no alcohol label), calendar wall |
    | `holiday-greetings` | Holiday Greetings | Warm festive living room, gift wrap (plain), cosy knit portrait, window lights bokeh, table setting, wave-to-camera |
-   | `tet-greetings` | Lunar New Year Greetings | Modern áo dài or elegant red outfit, apricot/peach blossom interior, red envelope (plain), tea table, family-home entrance, warm portrait |
    | `open-house` | Open House Weekend | Welcoming at entrance, staging a vase, guided tour gesture, garden/terrace, checklist on clipboard, relaxed portrait on steps |
 
 4. **Batch creation:** choose set → theme → image count (8 / 16 / 24 / 32) → formats
@@ -97,10 +96,10 @@ children, medical before/after, uniforms of real companies.
 
 ## 3. Next5 Shop (Shop Studio)
 
-### 3.1 ICP (launch: Vietnam, English UI)
+### 3.1 ICP (United States)
 
 - **Primary:** solo or 2–3 person clothing & accessories shops selling on TikTok Shop,
-  Instagram, Facebook, Shopee — often the owner models the clothes herself.
+  Instagram, Facebook — often the owner models the clothes herself.
 - **Profile:** 20–40, 30–300 SKUs, restocks weekly, posts daily, currently pays a model per
   set or shoots mirror photos at night, or reuses supplier photos that every competitor also uses.
 - **Job to be done:** "Every new item looks great on a person, in my shop's look, the same day it arrives."
@@ -109,7 +108,7 @@ children, medical before/after, uniforms of real companies.
 
 > **New stock this morning. On-model photos by lunch.**
 > Upload a flat-lay or hanger photo. Get it worn — by you or a Studio model — in your shop's
-> signature look, sized for TikTok Shop, Shopee and Instagram.
+> signature look, sized for TikTok Shop and Instagram.
 
 ### 3.3 Features (v1)
 
@@ -162,7 +161,7 @@ clearly adult, 22+), brand logos not present on the product, text overlays.
 
 All prices are **configuration** in `src/config/plans.ts` — values below are launch defaults.
 
-### 4.1 Plans (USD shown; charged in VND at `VND_PER_USD`, rounded up to the nearest 1,000₫)
+### 4.1 Plans (shown and charged in USD)
 
 | Plan id | Product | Price / month | Credits / month | Sets / looks | Extras |
 |---|---|---|---|---|---|
@@ -205,9 +204,7 @@ Credits are **granted monthly** on the cycle date (not all up front).
 ### 4.5 FX display rules
 
 - Everywhere in the business product: **USD only** (`$19/mo`, `$0.63 per photo`).
-- **Checkout only:** show "You'll transfer **494,000₫** (≈ $19.00 at 26,000₫/$)". Rate and
-  rounding come from config; the exact VND amount is frozen on the `Payment` row.
-- `/photos` (consumer) stays in VND — unchanged.
+- Checkout is a card payment in USD.
 
 ### 4.6 Cost guardrail (for pricing sanity, not shown to users)
 
@@ -245,7 +242,7 @@ No "revolutionary", no "AI-powered magic". Say *photos*, not *generations*; *set
 | Brand sub | Upload three selfies once. Pick your set. Get a fresh drop of professional photos every month — for listings, posts and your profile. |
 | Brand primary CTA | Start free — get 3 photos |
 | Shop H1 | **New stock this morning. On-model photos by lunch.** |
-| Shop sub | Upload a flat-lay or hanger photo. Get it worn by you or a Studio model, in your shop's look, sized for TikTok Shop, Shopee and Instagram. |
+| Shop sub | Upload a flat-lay or hanger photo. Get it worn by you or a Studio model, in your shop's look, sized for TikTok Shop and Instagram. |
 | Shop primary CTA | Try it free with one product |
 | Pricing H1 | **Simple plans. Prepaid. No surprises.** |
 | Pricing sub | Pay by bank transfer for 1, 3 or 6 months. Top up anytime. Unused photos never auto-charge you — because nothing auto-charges. |

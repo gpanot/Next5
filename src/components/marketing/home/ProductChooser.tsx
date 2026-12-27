@@ -4,13 +4,15 @@ import { HOME_CHOOSER } from '../../../content/business/home';
 import { AnimateIn } from '../../ui/AnimateIn';
 import { MarketingImage } from '../shared/MarketingImage';
 
+const OPEN_PRODUCTS = HOME_CHOOSER.products.filter((product) => product.planProduct !== 'shop');
+
 /**
- * Two plan cards. Price and what is included come from the plan config, so they always match /pricing.
+ * Plan cards for the products open to new customers (TikTok Shop is hidden). Price and what is included come from the plan config, so they always match /pricing.
  * Phones get a short side-by-side card (photo left, price right); bigger screens get the full card.
  */
 export const ProductChooser = () => (
-  <div className="grid gap-3 sm:gap-6 md:grid-cols-2">
-    {HOME_CHOOSER.products.map((product, index) => (
+  <div className="grid mx-auto max-w-xl gap-3 sm:gap-6">
+    {OPEN_PRODUCTS.map((product, index) => (
       <AnimateIn key={product.href} delay={index * 150}>
         <Link
           href={product.href}

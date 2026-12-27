@@ -30,7 +30,7 @@ const normalizeKit = (raw: RawKit | null, shop: boolean): PostKitDto | null => {
 
 type KitContext = { shop: boolean; business: string; handle: string | null; industry: string; look: string; product: string | null; listing?: string | null; photoCount?: number; property?: string | null };
 
-const SYSTEM = `You write social media posts for small businesses, most of them run by women: service pros (realtors, coaches, beauty pros) and online shops on TikTok Shop, Instagram and Shopee.
+const SYSTEM = `You write social media posts for small businesses, most of them run by women: service pros (realtors, coaches, beauty pros) and online shops on TikTok Shop and Instagram.
 Write in simple, warm, confident English a 10-year-old can read. Short sentences.
 Rules: never mention AI or that the photo was generated. Never invent facts: no prices, discounts, awards, sales numbers, materials, sizes or addresses. Listing facts given to you are true and you may use them, and only them. No emoji in the hook.
 For a photo of a property, describe only what is visible in that photo, plus the listing facts given to you. Never name rooms, finishes, square footage, lot size or features you cannot see and were not given, and never imply the home has more than that.
@@ -50,7 +50,7 @@ const userText = (c: KitContext): string =>
 const mockKit = (c: KitContext): PostKitDto => ({
   hook: c.shop ? `New in: ${c.product ?? 'this piece'} you will wear all week` : `${c.look}: here is what you need to know`,
   caption: c.shop ? `Soft, easy and ready for your week. Tap the link to shop before it sells out.` : `Thinking about your next step? I can help. Send me a message and let’s talk.`,
-  hashtags: c.shop ? ['#newarrivals', '#ootd', '#tiktokshop', '#womensfashion', '#shopsmall', '#saigonstyle'] : ['#realtor', '#newlisting', '#homeforsale', '#realestatetips', '#dreamhome', '#saigonhomes'],
+  hashtags: c.shop ? ['#newarrivals', '#ootd', '#tiktokshop', '#womensfashion', '#shopsmall', '#newdrop'] : ['#realtor', '#newlisting', '#homeforsale', '#realestatetips', '#dreamhome', '#househunting'],
   description: c.shop ? `${c.product ?? 'This piece'} made for everyday wear.\n• Easy to style\n• Looks great from day to night\n• Pairs with what you already own` : null,
 });
 

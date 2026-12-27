@@ -2,7 +2,10 @@
 
 import { Plus } from 'lucide-react';
 import { AppLink as Link } from './AppLink';
-import type { ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, type ReactNode } from 'react';
+import { studioHref } from '../../../lib/studioPaths';
+import type { ProductLineDto } from '../../../types/business/me';
 import { ErrorState } from '../../ui/ErrorState';
 import { SkeletonCard, SkeletonText } from '../../ui/Skeleton';
 import { BannerStack } from './BannerStack';
@@ -55,6 +58,13 @@ export const AppPage = ({ title, actions, children, studioSwitcher = false, prog
   </div>
 );
 
+/** Leaves a studio the account does not have for the one it does. */
+const GoToStudio = ({ studio }: { studio: ProductLineDto }) => {
+  const router = useRouter();
+  useEffect(() => router.replace(studioHref(studio)), [router, studio]);
+  return <div className="mx-auto w-full max-w-md px-5 py-24"><SkeletonText lines={3} /></div>;
+};
+
 export const AppShell = ({ children }: { children: ReactNode }) => {
   const { me, loading, error, refresh, routeStudio } = useWorkspace();
   const wrongStudio = Boolean(routeStudio && me?.workspace && me.workspace.product !== routeStudio);
@@ -68,7 +78,9 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     );
   }
   if (!me) return <div className="mx-auto max-w-md px-5 py-24"><ErrorState message={error ?? 'Could not load your workspace.'} onRetry={refresh} /></div>;
-  if (!me.workspace) return <NoWorkspace email={me.user.email} hasConsumerBookings={me.hasConsumerBookings} />;
+  if (!me.workspace) return <NoWorkspace email={me.user.email} />;
+  // Shop sign-up is closed: an account without a shop goes to the studio it has.
+  if (wrongStudio && routeStudio === 'shop') return <GoToStudio studio={me.workspace.product} />;
   if (wrongStudio && routeStudio) return <AddStudio studio={routeStudio} />;
 
   return (

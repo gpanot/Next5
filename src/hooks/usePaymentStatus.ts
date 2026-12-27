@@ -50,7 +50,7 @@ export const usePaymentStatus = (initial: PaymentDto | null) => {
       const data = await apiFetch<PaymentResponse>(`/api/app/payments/${paymentId}/simulate`, { method: 'POST' });
       setPayment(data.payment);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not simulate the transfer.');
+      setError(err instanceof ApiError ? err.message : 'Could not simulate the payment.');
     } finally {
       setSimulating(false);
     }

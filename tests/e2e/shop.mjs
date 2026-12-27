@@ -10,7 +10,7 @@ page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 const email = `e2e-shop-${Date.now()}@example.com`;
 await page.goto(`${BASE}/start/shop`);
 await page.getByLabel('Email').fill(email);
-await page.getByLabel('First name').fill('Vy');
+await page.getByLabel('First name').fill('Emma');
 await page.getByRole('button', { name: 'Fashion' }).click();
 await page.getByRole('button', { name: 'Continue' }).click();
 await page.getByText('A few things before we start').waitFor();

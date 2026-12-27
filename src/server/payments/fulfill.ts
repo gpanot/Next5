@@ -12,7 +12,7 @@ import { sendOnceQuietly } from '../email/send';
 import { planActivatedEmail, paymentReceiptEmail } from '../email/templates';
 import { describePaymentItem } from './payments';
 
-/** Payments that arrive this long after the QR expired are still honoured. */
+/** Payments that arrive this long after the payment window closed are still honoured. */
 export const LATE_PAYMENT_WINDOW_MS = 72 * 60 * 60 * 1000;
 
 export type MarkPaidResult = { payment: Payment; outcome: 'paid' | 'underpaid' | 'duplicate' | 'too_late' };
@@ -37,42 +37,42 @@ const fulfilInTx = async (tx: Tx, payment: Payment, now: Date): Promise<void> =>
   // consumer_booking fulfilment moves here with the real provider (deferred — D7).
 };
 
-const markPaidInTx = async (paymentId: string, paidVnd: number, now: Date): Promise<MarkPaidResult> =>
+const markPaidInTx = async (paymentId: string, paidUsdCents: number, now: Date): Promise<MarkPaidResult> =>
   withSerializable(async (tx) => {
     const payment = await tx.payment.findUnique({ where: { id: paymentId } });
     if (!payment) throw new HttpError(404, 'payment_not_found', 'Payment not found.');
 
     if (payment.state === 'paid' || payment.fulfilledAt) return { payment, outcome: 'duplicate' };
-    // Requests are activated by an admin; card payments are already captured by Stripe — both skip the transfer checks.
+    // Requests are activated by an admin; card payments are already captured by Stripe — both skip the amount and expiry checks.
     const isRequest = payment.provider === 'request' || payment.provider === 'stripe';
     if (!isRequest && payment.expiresAt.getTime() + LATE_PAYMENT_WINDOW_MS < now.getTime()) {
       const expired = await tx.payment.update({ where: { id: payment.id }, data: { state: 'expired' } });
       return { payment: expired, outcome: 'too_late' };
     }
-    if (!isRequest && paidVnd < payment.amountVnd) {
-      const underpaid = await tx.payment.update({ where: { id: payment.id }, data: { state: 'underpaid', paidVnd } });
+    if (!isRequest && paidUsdCents < (payment.amountUsdCents ?? 0)) {
+      const underpaid = await tx.payment.update({ where: { id: payment.id }, data: { state: 'underpaid' } });
       return { payment: underpaid, outcome: 'underpaid' };
     }
 
     await fulfilInTx(tx, payment, now);
     const paid = await tx.payment.update({
       where: { id: payment.id },
-      data: { state: 'paid', paidVnd, paidAt: now, fulfilledAt: now },
+      data: { state: 'paid', paidAt: now, fulfilledAt: now },
     });
     return { payment: paid, outcome: 'paid' };
   });
 
 /**
- * Records a received transfer against a payment and fulfils it exactly once, then emails a receipt.
- * Used by the Stripe webhook / return page, the mock "simulate transfer" action and admin "Mark paid".
+ * Records a received payment (USD cents) and fulfils it exactly once, then emails a receipt.
+ * Used by the Stripe webhook / return page, the mock "Simulate payment" action and admin "Mark paid".
  */
-export const markPaidAndFulfil = async (paymentId: string, paidVnd: number, now = new Date()): Promise<MarkPaidResult> => {
-  const result = await markPaidInTx(paymentId, paidVnd, now);
+export const markPaidAndFulfil = async (paymentId: string, paidUsdCents: number, now = new Date()): Promise<MarkPaidResult> => {
+  const result = await markPaidInTx(paymentId, paidUsdCents, now);
   if (result.outcome === 'paid') {
     const p = result.payment;
     const content = p.provider === 'request'
       ? planActivatedEmail(describePaymentItem(p))
-      : paymentReceiptEmail(describePaymentItem(p), p.amountUsdCents, p.provider === 'stripe' ? null : (p.paidVnd ?? p.amountVnd), p.reference);
+      : paymentReceiptEmail(describePaymentItem(p), p.amountUsdCents, p.reference);
     sendOnceQuietly({ userId: p.userId, workspaceId: p.workspaceId, template: p.provider === 'request' ? 'request_activated' : 'payment_receipt', dedupeKey: `receipt:${p.id}`, content });
   }
   return result;

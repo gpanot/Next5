@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { formatUsd, formatVnd } from '../../../lib/money';
+import { formatUsd } from '../../../lib/money';
 import { adminFetch, useAdminApi } from './useAdminApi';
 
-type Row = { id: string; email: string; item: string; state: string; provider: string; reference: string; amountUsdCents: number | null; amountVnd: number; paidVnd: number | null; createdAt: string; paidAt: string | null };
+type Row = { id: string; email: string; item: string; state: string; provider: string; reference: string; amountUsdCents: number | null; createdAt: string; paidAt: string | null };
+
+const usd = (cents: number | null): string => (cents === null ? '—' : formatUsd(cents, { showCents: true }));
 
 const STATES = ['', 'pending', 'paid', 'underpaid', 'expired'] as const;
 
@@ -14,7 +16,7 @@ export const PaymentsTab = ({ token }: { token: string }) => {
   const [message, setMessage] = useState<string | null>(null);
 
   const markPaid = async (row: Row) => {
-    const question = row.provider === 'request' ? `Activate ${row.item} for ${row.email}? They get an email.` : `Confirm ${formatVnd(row.amountVnd)} received for ${row.reference} (${row.email})?`;
+    const question = row.provider === 'request' ? `Activate ${row.item} for ${row.email}? They get an email.` : `Confirm ${usd(row.amountUsdCents)} received for ${row.reference} (${row.email})?`;
     if (!window.confirm(question)) return;
     try {
       const res = await adminFetch<{ outcome: string }>(token, `/api/admin/business/payments/${row.id}/mark-paid`, { method: 'POST' });
@@ -43,7 +45,7 @@ export const PaymentsTab = ({ token }: { token: string }) => {
                 <td className="px-4 py-3 text-muted">{p.createdAt.slice(0, 16).replace('T', ' ')}</td>
                 <td className="px-4 py-3">{p.email}</td>
                 <td className="px-4 py-3">{p.item}</td>
-                <td className="px-4 py-3 tabular-nums">{p.amountUsdCents !== null ? `${formatUsd(p.amountUsdCents, { showCents: true })} · ` : ''}{formatVnd(p.amountVnd)}</td>
+                <td className="px-4 py-3 tabular-nums">{usd(p.amountUsdCents)}</td>
                 <td className="px-4 py-3 font-mono text-[12px]">{p.reference}{p.provider === 'mock' ? ' · mock' : p.provider === 'request' ? ' · request' : ''}</td>
                 <td className="px-4 py-3 capitalize">{p.state}</td>
                 <td className="px-4 py-3">{(p.state === 'pending' || p.state === 'expired' || p.state === 'underpaid') && <button onClick={() => markPaid(p)} className="rounded-lg px-2 py-1 text-[12px] text-accent-strong hover:bg-surface-alt">{p.provider === 'request' ? 'Activate' : 'Mark paid'}</button>}</td>

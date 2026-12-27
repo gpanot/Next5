@@ -6,7 +6,8 @@ import { CtaLink } from '../shared/CtaLink';
 import { AudienceOnly, AudienceProvider, AudienceToggle } from './AudienceSwitch';
 import { HeroCalendar } from './HeroCalendar';
 
-const AUDIENCES: HeroAudience[] = ['realtor', 'shop'];
+/** TikTok Shop is hidden. Add 'shop' back here to show its tab, call to action and calendar. */
+const AUDIENCES: HeroAudience[] = ['realtor'];
 
 /**
  * Calendar-first hero. Copy and a buyer switch on the left, the month we fill on the right.
@@ -30,9 +31,11 @@ export const CalendarHero = () => {
             {/* Sub */}
             <p className="max-w-xl text-[17px] leading-relaxed text-app-muted sm:text-[19px] animate-hero-3">{CALENDAR_HERO.sub}</p>
             {/* Audience toggle */}
-            <div className="animate-hero-4 w-full">
-              <AudienceToggle label={CALENDAR_HERO.switchLabel} tabs={CALENDAR_HERO.tabs} />
-            </div>
+            {AUDIENCES.length > 1 && (
+              <div className="animate-hero-4 w-full">
+                <AudienceToggle label={CALENDAR_HERO.switchLabel} tabs={CALENDAR_HERO.tabs} />
+              </div>
+            )}
             {/* CTA */}
             <div className="w-full sm:w-auto animate-hero-5">
               {AUDIENCES.map((id) => (

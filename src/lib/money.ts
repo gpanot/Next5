@@ -21,21 +21,3 @@ export const formatUsd = (cents: number, opts: FormatUsdOptions = {}): string =>
     maximumFractionDigits: showCents ? 2 : 0,
   }).format(dollars);
 };
-
-/**
- * Convert USD cents to VND, rounding **up** to the nearest 1 000₫.
- * @example usdCentsToVnd(1900, 26000)  → 494_000
- * @example usdCentsToVnd(63, 26000)    → 17_000
- * @example usdCentsToVnd(13200, 26000) → 3_432_000
- */
-export const usdCentsToVnd = (cents: number, rateVndPerUsd: number): number => {
-  const raw = (cents / 100) * rateVndPerUsd;
-  return Math.ceil(raw / 1_000) * 1_000;
-};
-
-/**
- * Format a VND amount with the ₫ symbol.
- * @example formatVnd(494000) → '494,000₫'
- */
-export const formatVnd = (vnd: number): string =>
-  new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(vnd) + '₫';

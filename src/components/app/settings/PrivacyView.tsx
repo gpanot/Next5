@@ -40,7 +40,7 @@ export const PrivacyView = () => {
           <div className="flex flex-col gap-2 text-[14px] text-app-muted">
             <p className="text-[16px] font-semibold text-app-ink">How we use your photos</p>
             <p>Your selfies are stored privately and used only to create your photos. They are never used to train AI models or shared with anyone.</p>
-            <p>Every photo we create carries an embedded “AI-generated” label, as platforms and Vietnam’s AI law ask for images of real people.</p>
+            <p>Every photo we create carries an embedded “AI-generated” label, as platforms ask for images of real people.</p>
           </div>
         </CardBody>
       </Card>

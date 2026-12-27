@@ -22,7 +22,7 @@ const created = async (payment: Payment, session: Session, returnPath: unknown) 
   return NextResponse.json({ payment: toPaymentDto(payment), checkoutUrl }, { status: 201 });
 };
 
-/** POST /api/app/payments — create a subscription or top-up payment: Stripe card checkout (QR mock locally without Stripe, early-access request as last fallback). */
+/** POST /api/app/payments — create a subscription or top-up payment: Stripe card checkout (simulated payment locally without Stripe, early-access request as last fallback). */
 export const POST = authedRoute(async (req, session) => {
   await enforceRateLimit(`payment:${session.userId}`, 10, 3600);
   const body = await readJsonObject(req);

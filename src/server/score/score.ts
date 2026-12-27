@@ -10,7 +10,7 @@ const BEST_FOR = ['feed', 'story', 'listing', 'profile', 'ad'] as const;
 
 type RawScore = { criteria?: Partial<Record<ScoreCriterion, number>>; tip?: string; best_for?: string };
 
-const systemPrompt = (product: 'brand' | 'shop') => `You review photos for small business social media (${product === 'shop' ? 'online clothing and accessory shops on TikTok Shop, Shopee and Instagram' : 'service professionals like realtors, coaches and beauty pros on Instagram, Facebook and LinkedIn'}).
+const systemPrompt = (product: 'brand' | 'shop') => `You review photos for small business social media (${product === 'shop' ? 'online clothing and accessory shops on TikTok Shop and Instagram' : 'service professionals like realtors, coaches and beauty pros on Instagram, Facebook and LinkedIn'}).
 Rate the photo 0-10 on each check. Be strict: 9-10 is rare, 5 is average.
 - stop: would a thumb stop scrolling? Contrast, color, a clear focal point, emotion or energy.
 - subject: ${product === 'shop' ? 'the product is easy to see, well framed, fully shown where it matters' : 'the person is easy to see, face and eyes visible, friendly and confident'}.

@@ -5,7 +5,7 @@ import { authedRoute } from '../../../../src/server/api';
 import { requireWorkspace } from '../../../../src/server/workspaces/workspaces';
 
 const currentMonth = (date: Date): string => {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit' }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit' }).formatToParts(date);
   return `${parts.find((p) => p.type === 'year')?.value}-${parts.find((p) => p.type === 'month')?.value}`;
 };
 

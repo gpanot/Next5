@@ -9,7 +9,7 @@ const covers = (folder: string, ids: readonly string[]): Record<string, string> 
   Object.fromEntries(ids.map((id) => [id, `${US}/${folder}/${id}.png`]));
 
 const SET_COVERS = covers('brand/sets', ['modern-office', 'listing-interior', 'neighborhood-cafe', 'studio-backdrop', 'urban-outdoor', 'home-office']);
-const THEME_COVERS = covers('brand/themes', ['just-listed', 'market-update', 'client-meeting', 'behind-the-scenes', 'new-year-goals', 'holiday-greetings', 'tet-greetings', 'open-house']);
+const THEME_COVERS = covers('brand/themes', ['just-listed', 'market-update', 'client-meeting', 'behind-the-scenes', 'new-year-goals', 'holiday-greetings', 'open-house']);
 const LOOK_COVERS = covers('shop/looks', ['clean-white', 'beige-wall', 'cafe-lifestyle', 'street-urban', 'boutique-rack', 'resort']);
 
 /** Marketing cover for a Brand set template; falls back to the catalog image. */

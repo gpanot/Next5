@@ -6,7 +6,6 @@ type BusinessSurfaceProps = {
 /**
  * Root wrapper for every business-surface page/layout (/, /brand, /shop, /pricing, /app/*).
  * Sets `data-surface="business"` so scoped dark-mode tokens in globals.css apply.
- * The `/photos` and `/studio` routes must NOT use this wrapper.
  */
 export const BusinessSurface = ({ children, className = '' }: BusinessSurfaceProps) => (
   <div

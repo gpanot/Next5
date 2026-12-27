@@ -48,6 +48,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/slideshow', destination: '/', permanent: true },
+      // The old photo Studio was removed (2026-12-27). Its links and emails lead to the current product.
+      { source: '/studio', destination: '/slideshow/login', permanent: false },
+      { source: '/photos', destination: '/', permanent: false },
+      // TikTok Shop is hidden, not deleted: its landing and sign-up pages are closed. Remove these two lines to reopen.
+      { source: '/shop', destination: '/', permanent: false },
+      { source: '/start/shop', destination: '/', permanent: false },
       // The blog lives on the guides hub, like /guides#blog; posts themselves are at /blog/<slug>.
       { source: '/blog', destination: '/guides#blog', permanent: false },
       { source: '/slideshow/pricing', destination: '/pricing', permanent: true },

@@ -1,21 +1,5 @@
 // ── Admin formatting helpers ─────────────────────────────────────────────────
 
-export const ROUTE_LABELS: Record<string, string> = {
-  'golden-saigon': 'Golden Saigon',
-  'soft-girl-saigon': 'Soft Girl Saigon',
-  'night-out': 'Night Out',
-  'luxury-saigon': 'Luxury Saigon',
-  'outfit-shoot': 'Outfit Shoot',
-};
-
-export const ROUTE_ORDER = [
-  'golden-saigon',
-  'soft-girl-saigon',
-  'night-out',
-  'luxury-saigon',
-  'outfit-shoot',
-];
-
 export const PAYMENT_BADGE: Record<string, { label: string; color: string }> = {
   pending:   { label: 'Pending',   color: 'bg-amber-50  text-amber-700'  },
   paid:      { label: 'Paid',      color: 'bg-blue-50   text-blue-700'   },

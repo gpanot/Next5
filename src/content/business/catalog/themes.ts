@@ -105,22 +105,6 @@ export const THEMES: readonly ThemeSeed[] = [
     ],
   },
   {
-    id: 'tet-greetings',
-    title: 'Lunar New Year Greetings',
-    description: 'Lunar New Year wishes for your clients.',
-    coverImage: `${IMG}/tet-greetings.png`,
-    featuredMonth: '2027-02',
-    sortOrder: 7,
-    scenes: [
-      { id: 'ao-dai-portrait', label: 'Áo dài portrait', direction: 'Wearing an elegant modern red silk áo dài, graceful portrait.' },
-      { id: 'peach-blossom', label: 'Peach blossom', direction: 'Beside a vase of pink peach blossom branches in a bright modern interior.' },
-      { id: 'red-envelope', label: 'Lucky envelope', direction: 'Holding a plain red envelope with no characters, warm smile.' },
-      { id: 'tea-table', label: 'Tea table', direction: 'Pouring tea at a low wooden tea table with candied fruit tray.' },
-      { id: 'home-entrance', label: 'Welcome home', direction: 'At a home entrance decorated with apricot blossoms, welcoming.' },
-      { id: 'warm-portrait', label: 'Warm wishes', direction: 'Warm close portrait with blossom bokeh behind.' },
-    ],
-  },
-  {
     id: 'open-house',
     title: 'Open House Weekend',
     description: 'Invite buyers in with bright, happy photos.',

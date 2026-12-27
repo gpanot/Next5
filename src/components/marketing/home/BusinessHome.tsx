@@ -17,10 +17,10 @@ import { MonthGrid } from './MonthGrid';
 import { ProductChooser } from './ProductChooser';
 
 /**
- * Business home at `/`, for two buyers only: realtors and TikTok Shop sellers.
+ * Archived business home (/oldsite). TikTok Shop is hidden, so every start leads to the realtor sign-up.
  * Calendar hero (the month we fill) → real TikTok UGC videos → sample posts → before/after proof →
- * steps → plans → the ChatGPT question → promise → FAQ → two direct starts.
- * Phones get a sticky bar with both free starts.
+ * steps → plan → the ChatGPT question → promise → FAQ → free start.
+ * Phones get a sticky bar with the free start.
  */
 export const BusinessHome = () => (
   <>
@@ -30,13 +30,13 @@ export const BusinessHome = () => (
     <Section tone="sunken" eyebrow="AI headshots" title="Don't want to show your face? Create a B2B AI avatar in minutes." sub="One selfie is all it takes. Our AI generates a polished, photo-real headshot — no photoshoot, no studio, no camera."><AiAvatarSection /></Section>
     <Section tone="plain" eyebrow={HOME_PROOF.eyebrow} title={HOME_PROOF.title} sub={HOME_PROOF.sub}><HomeProof /></Section>
     <Section eyebrow="How it works" title="Set it up once. Post all month."><HomeHowItWorks /></Section>
-    <Section tone="sunken" id="studios" eyebrow={HOME_CHOOSER.eyebrow} title={HOME_CHOOSER.title}><ProductChooser /></Section>
+    <Section tone="sunken" id="studios" eyebrow={HOME_CHOOSER.eyebrow} title="For realtors"><ProductChooser /></Section>
     <Section eyebrow="The big question" title={OFFER_HOME.chatgpt.title} sub={OFFER_HOME.chatgpt.sub}><ChatGptCompare rows={OFFER_HOME.chatgpt.rows} /></Section>
     <Section tone="sunken" eyebrow="Our promise" title="You can’t lose."><PromiseBlock matchPromise={OFFER_HOME.promiseMatch} /></Section>
     <Testimonials items={HOME_TESTIMONIALS} />
     <Section tone="sunken" eyebrow="FAQ" title="Your questions, answered." align="center"><FaqAccordion items={HOME_FAQ} /></Section>
     <div className="pt-12 sm:pt-24" />
-    <FinalCtaBand title={HOME_FINAL.title} body={HOME_FINAL.body} href={HOME_FINAL.brand.href} cta={HOME_FINAL.brand.cta} secondary={{ href: HOME_FINAL.shop.href, cta: HOME_FINAL.shop.cta }} />
-    <StickyMobileCta note="Start free · 3 photos · No card" href={HOME_FINAL.brand.href} label="Realtor" secondary={{ href: HOME_FINAL.shop.href, label: 'TikTok Shop' }} />
+    <FinalCtaBand title={HOME_FINAL.title} body={HOME_FINAL.body} href={HOME_FINAL.brand.href} cta={HOME_FINAL.brand.cta} />
+    <StickyMobileCta note="Start free · 3 photos · No card" href={HOME_FINAL.brand.href} label={HOME_FINAL.brand.cta} />
   </>
 );

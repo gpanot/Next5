@@ -20,10 +20,10 @@ const model = (slug: string, name: string, age: number, ethnicity: ModelEthnicit
 });
 
 export const STUDIO_MODELS: readonly StudioModelSeed[] = [
-  model('an', 'An', 22, 'asian', 'Petite, long straight hair'),
-  model('vy', 'Vy', 26, 'asian', 'Tall and slim'),
-  model('thao', 'Thảo', 31, 'asian', 'Curvy, plus size'),
-  model('ngoc', 'Ngọc', 35, 'asian', 'Athletic build'),
+  model('an', 'Amy', 22, 'asian', 'Petite, long straight hair'),
+  model('vy', 'Vivian', 26, 'asian', 'Tall and slim'),
+  model('thao', 'Tina', 31, 'asian', 'Curvy, plus size'),
+  model('ngoc', 'Nicole', 35, 'asian', 'Athletic build'),
   model('hana', 'Hana', 28, 'asian', 'Eurasian, wavy bob'),
   model('mira', 'Mira', 42, 'asian', 'Elegant, short bob'),
   model('emma', 'Emma', 27, 'white', 'Medium build, wavy light brown hair'),

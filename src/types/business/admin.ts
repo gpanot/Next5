@@ -7,7 +7,6 @@ export type BusinessMetrics = {
   trials: number;
   paidPayments: number;
   revenueUsdCents: number;
-  revenueVnd: number;
   activePlans: Record<string, number>;
   batches: number;
   itemsReady: number;

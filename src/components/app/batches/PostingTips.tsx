@@ -11,7 +11,7 @@ export const PostingTips = ({ visibleAiTag }: { visibleAiTag: boolean }) => {
     <aside className="flex gap-3 rounded-2xl border border-app-info/30 bg-app-info/10 p-4 text-[14px] text-app-ink">
       <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-app-info" />
       <div className="flex-1">
-        <p className="font-semibold">Posting on TikTok Shop or Shopee</p>
+        <p className="font-semibold">Posting on TikTok Shop</p>
         <ul className="mt-1 list-disc space-y-0.5 pl-4 text-app-muted">
           <li>Turn on the AI-generated label when you post.</li>
           <li>Check every photo matches the real item — colour, print and length. Redo it free if not.</li>

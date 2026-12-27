@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-const PRIVATE_PATHS = ['/app', '/admin', '/api', '/start', '/dev', '/studio'];
+const PRIVATE_PATHS = ['/app', '/admin', '/api', '/start', '/dev'];
 
 /** Link preview bots may read /p/ pack links to build their share card; the pages stay noindex via their layout. */
 const PREVIEW_BOTS = ['Twitterbot', 'facebookexternalhit', 'LinkedInBot', 'Slackbot-LinkExpanding', 'Discordbot', 'TelegramBot', 'WhatsApp'];

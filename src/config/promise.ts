@@ -4,7 +4,7 @@ export const PROMISE = {
   windowDays: 30,
   /** Days between two claims for the same workspace. */
   claimCooldownDays: 30,
-  platforms: ['instagram', 'tiktok', 'facebook', 'shopee', 'other'] as const,
+  platforms: ['instagram', 'tiktok', 'facebook', 'other'] as const,
   metrics: ['likes', 'views', 'saves', 'clicks'] as const,
 };
 

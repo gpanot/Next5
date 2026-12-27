@@ -38,8 +38,7 @@ set_env() { # name value — replaces the production value
 }
 
 bold "4/6 Business environment variables"
-if confirm "Set VND_PER_USD, NEXT5_STORAGE, GENERATION_MAX_CONCURRENT, NEXT5_MOCK_PAYMENTS=false, CRON_SECRET, WAVESPEED_WEBHOOK_SECRET?"; then
-  set_env VND_PER_USD 26000
+if confirm "Set NEXT5_STORAGE, GENERATION_MAX_CONCURRENT, NEXT5_MOCK_PAYMENTS=false, CRON_SECRET, WAVESPEED_WEBHOOK_SECRET?"; then
   set_env NEXT5_STORAGE r2
   set_env GENERATION_MAX_CONCURRENT 6
   set_env NEXT5_MOCK_PAYMENTS false

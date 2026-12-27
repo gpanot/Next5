@@ -55,7 +55,7 @@ export type ExpandedBatch = {
 };
 
 const shortDate = (now: Date, withYear: boolean): string =>
-  now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'Asia/Ho_Chi_Minh' });
+  now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'America/New_York' });
 
 /** Photos of an AI influencer run on Gemini 3 Pro Image (reAPI); everything else stays on WaveSpeed. */
 const influencerModel = (influencerKey?: string): string | null => (influencerKey ? GEMINI_PRO_IMAGE : null);

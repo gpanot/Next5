@@ -3,7 +3,7 @@ import { BusinessLogo } from './MarketingHeader';
 import { TTZILLOW_PRICING } from './sitePaths';
 
 const COLUMNS = [
-  { title: 'Products', links: [{ href: '/brand', label: 'For realtors' }, { href: '/shop', label: 'For TikTok Shop' }] },
+  { title: 'Products', links: [{ href: '/brand', label: 'For realtors' }] },
   { title: 'Company', links: [{ href: TTZILLOW_PRICING, label: 'Pricing' }, { href: '/app', label: 'Log in' }, { href: 'mailto:hello@next5.studio', label: 'Contact' }] },
   { title: 'Legal', links: [{ href: '/legal/terms', label: 'Terms' }, { href: '/legal/privacy', label: 'Privacy' }, { href: '/legal/ai-and-face-data', label: 'AI & face data' }] },
 ] as const;
@@ -13,7 +13,7 @@ export const MarketingFooter = () => (
     <div className="mx-auto flex max-w-6xl flex-col gap-10 sm:flex-row sm:justify-between">
       <div className="max-w-xs">
         <BusinessLogo />
-        <p className="mt-4 text-[14px] text-app-muted">Photos and UGC videos for realtors and TikTok Shop sellers, every month, without a photoshoot.</p>
+        <p className="mt-4 text-[14px] text-app-muted">Photos and UGC videos for realtors, every month, without a photoshoot.</p>
       </div>
       <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
         {COLUMNS.map((column) => (

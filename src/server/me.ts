@@ -82,15 +82,14 @@ const computeBanners = async ({ ws, active, queued, plan, balance, now }: Banner
 /** Everything the app shell needs in one call. `product` picks the workspace when a user has both. */
 export const buildMe = async (userId: string, product?: 'brand' | 'shop', now = new Date()): Promise<MeDto> => {
   // Independent queries run together: each one is a network round trip to the database.
-  const [user, workspaces, bookings, consents] = await Promise.all([
+  const [user, workspaces, consents] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, email: true, displayName: true } }),
     prisma.workspace.findMany({ where: { ownerUserId: userId, ...studioWhere }, orderBy: { createdAt: 'asc' } }) as Promise<StudioWorkspace[]>,
-    prisma.booking.count({ where: { userId } }),
     givenConsents(userId),
   ]);
   const ws = workspaces.find((w) => w.product === product) ?? workspaces[0] ?? null;
   const emptyBalance = { total: 0, trial: 0, plan: 0, topup: 0, bonus: 0, nextExpiry: null };
-  const base = { user: { ...user, consents }, workspaces: workspaces.map((w) => ({ id: w.id, product: w.product, name: w.name })), hasConsumerBookings: bookings > 0 };
+  const base = { user: { ...user, consents }, workspaces: workspaces.map((w) => ({ id: w.id, product: w.product, name: w.name })) };
   if (!ws) return { ...base, workspace: null, subscription: null, queuedRenewal: null, plan: null, balance: emptyBalance, banners: [] };
 
   // Realtor Autopilot: failed posts give their credit back before the pill reads the balance.

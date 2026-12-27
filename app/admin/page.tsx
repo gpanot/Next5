@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react';
 import { adminTokenStore, useAdminToken } from '../../src/lib/adminToken';
 import { AdminLogin } from '../../src/components/admin/AdminLogin';
 import { BookingsTab } from '../../src/components/admin/BookingsTab';
-import { PromptsTab } from '../../src/components/admin/PromptsTab';
 import { UsersTab } from '../../src/components/admin/UsersTab';
 import { CreditsTab } from '../../src/components/admin/credits/CreditsTab';
 import { OverviewTab } from '../../src/components/admin/business/OverviewTab';
@@ -35,7 +34,7 @@ import { BRAND_NAT_STYLES_URL, BrandNatStylesTab } from '../../src/components/ad
 
 type Tab =
   | 'overview' | 'workspaces' | 'prospects' | 'payments' | 'promise' | 'qa' | 'models'
-  | 'users' | 'credits' | 'bookings' | 'prompts'
+  | 'users' | 'credits' | 'bookings'
   | 'ugc-lab' | 'ugc-clone' | 'blitz-lab' | 'blitz-slideshow' | 'gallery-faces'
   | 'templates' | 'studio' | 'hooks' | 'meta-ads' | 'slideshow-knowledge' | 'auto-slideshow' | 'shorts' | 'copy-viral' | 'my-blueprint' | 'script-generator' | 'kallaway-hooks' | 'brand-nat-styles'
   | 'assets-library';
@@ -61,7 +60,6 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
       { id: 'users',    label: 'Users',    icon: '◎' },
       { id: 'credits',  label: 'Credits',  icon: '¢' },
       { id: 'bookings', label: 'Bookings', icon: '◷' },
-      { id: 'prompts',  label: 'Prompts',  icon: '✦' },
     ],
   },
   {
@@ -281,7 +279,6 @@ export default function AdminPage() {
           {tab === 'users'            && <UsersTab             token={token} />}
           {tab === 'credits'          && <CreditsTab           token={token} />}
           {tab === 'bookings'         && <BookingsTab          token={token} />}
-          {tab === 'prompts'          && <PromptsTab           token={token} />}
           {tab === 'ugc-lab'          && <UgcLabTab            token={token} />}
           {tab === 'ugc-clone'        && <UgcCloneTab          token={token} />}
           {tab === 'blitz-lab'        && <BlitzLabTab          token={token} />}

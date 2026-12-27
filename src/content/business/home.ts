@@ -114,18 +114,17 @@ export const HOME_CALENDAR = {
 };
 
 export const HOME_STEPS = [
-  { title: 'Send your photos', body: 'Realtors send 3 selfies. Sellers paste their shop link.' },
+  { title: 'Send your photos', body: 'Send 3 selfies.' },
   { title: 'Pick a look', body: 'Pick a place and a style. It stays the same every month.' },
   { title: 'Post all month', body: 'Your photos land on your calendar. Our team sends your videos.' },
 ];
 
 const brand = STARTER.brand;
-const shop = STARTER.shop;
 
 export const HOME_FAQ: FaqItem[] = [
-  { q: 'Who is Next5 for?', a: 'Two groups. Realtors who need new photos and videos of themselves. And TikTok Shop sellers who need photos and videos of their products.' },
+  { q: 'Who is Next5 for?', a: 'Realtors who need new photos and videos of themselves.' },
   { q: 'What are UGC videos?', a: `Short videos for TikTok, Reels and Shorts. They look like videos people film on their phones. Your plan gives you a number of videos each month, and top-ups cost $1.50 per video.` },
-  { q: 'How much does it cost?', a: `Realtors start at ${brand.price} a month for ${includesLine('brand')}. TikTok Shop starts at ${shop.price} a month for ${includesLine('shop')}. Your first 3 photos are free. Videos come with a paid plan.` },
+  { q: 'How much does it cost?', a: `Realtors start at ${brand.price} a month for ${includesLine('brand')}. Your first 3 photos are free. Videos come with a paid plan.` },
   { q: 'Will it look like me, or like my product?', a: 'Yes. We use your selfies or your product photo every time. If a photo looks wrong, we redo it for free. You get 2 free redos per photo.' },
   { q: 'Can’t I just use ChatGPT?', a: 'You can make one photo. But your face or product changes each time. You still write every post. And it will not make your videos. Next5 does all of that for you.' },
   { q: 'How do I pay?', a: 'Pay monthly, or pay once a year and save 10%. Nothing renews on its own. We remind you before your plan ends.' },
@@ -155,7 +154,7 @@ export type HeroCalendarContent = {
 
 /** Calendar-first hero: the month we fill for you is the picture. One switch for the two buyers. */
 export const CALENDAR_HERO = {
-  badge: 'For realtors and TikTok Shop sellers',
+  badge: 'For realtors',
   title: 'A month of posts. On your calendar. Done for you.',
   sub: 'New photos and UGC videos, placed on the days you post. The hook, caption and hashtags are written too.',
   switchLabel: 'I am a',

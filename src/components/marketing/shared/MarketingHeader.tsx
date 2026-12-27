@@ -10,12 +10,10 @@ import { TTZILLOW_HOME, TTZILLOW_PRICING } from './sitePaths';
 
 const LINKS = [
   { href: '/brand', label: 'For realtors' },
-  { href: '/shop', label: 'For TikTok Shop' },
   { href: TTZILLOW_PRICING, label: 'Pricing' },
 ] as const;
 
 const ctaFor = (pathname: string): { href: string; label: string } => {
-  if (pathname.startsWith('/shop')) return { href: '/start/shop', label: 'Try it free' };
   if (pathname.startsWith('/brand')) return { href: '/start/brand', label: 'Start free' };
   return pathname === TTZILLOW_HOME ? { href: `${TTZILLOW_HOME}#start`, label: 'Try it free' } : { href: '/start/brand', label: 'Get started' };
 };

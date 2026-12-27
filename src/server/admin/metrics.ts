@@ -21,7 +21,7 @@ export const businessMetrics = async (days: number, now = new Date()): Promise<B
     prisma.workspace.count({ where: { product: 'shop', createdAt: { gte: from } } }),
     prisma.workspace.count({ where: { onboardingCompletedAt: { gte: from } } }),
     prisma.workspace.count({ where: { trialUsedAt: { gte: from } } }),
-    prisma.payment.aggregate({ where: { state: 'paid', paidAt: { gte: from } }, _count: true, _sum: { amountUsdCents: true, paidVnd: true } }),
+    prisma.payment.aggregate({ where: { state: 'paid', paidAt: { gte: from } }, _count: true, _sum: { amountUsdCents: true } }),
     prisma.subscription.groupBy({ by: ['planId'], where: { status: 'active', endsAt: { gt: now } }, _count: { _all: true } }),
   ]);
   const [batches, ready, failed, redos, cost, paidWorkspaces] = await Promise.all([
@@ -43,7 +43,6 @@ export const businessMetrics = async (days: number, now = new Date()): Promise<B
     trials,
     paidPayments: paid._count,
     revenueUsdCents: paid._sum.amountUsdCents ?? 0,
-    revenueVnd: paid._sum.paidVnd ?? 0,
     activePlans: count(active.map((a) => ({ key: a.planId, n: a._count._all }))),
     batches,
     itemsReady: ready,

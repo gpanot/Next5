@@ -111,5 +111,4 @@ export type MeDto = {
   plan: { id: string; name: string; highRes: boolean; postKit: boolean; allStudioModels: boolean } | null;
   balance: { total: number; trial: number; plan: number; topup: number; bonus: number; nextExpiry: { at: string; credits: number } | null };
   banners: BannerDto[];
-  hasConsumerBookings: boolean;
 };

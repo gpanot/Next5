@@ -12,7 +12,7 @@ business surfaces only (`/`, `/brand`, `/shop`, `/pricing`, `/start/*`, `/app/*`
 | Area | Rule |
 |---|---|
 | Language | American English, sentence case headings ("Build your set"), no ALL-CAPS headings. `label-caps` only for small eyebrows and badges. |
-| Money | `$19/mo`, `$0.63 per photo`, `Save 20%`. VND appears only inside the checkout sheet. |
+| Money | `$19/mo`, `$0.63 per photo`, `Save 20%`. Always USD. |
 | Dates | `Sep 14, 2026`; relative for recent items ("2 min ago"). |
 | Pricing page | Side-by-side plan cards with a **term toggle** (1 mo · 3 mo · 6 mo), a feature comparison table, and an FAQ. One plan marked *Most popular*. |
 | CTAs | Verb-first and specific: "Start free — get 3 photos", "Generate 16 photos", "Renew for $19". Primary CTA repeated in hero, mid-page and footer. |
@@ -387,7 +387,7 @@ Current plan  Brand Pro · 3 months · Sep 14 → Dec 14, 2026   Next credits: O
 [Renew / extend]  [Change plan]
 Credits: 54 available (plan 44 · top-up 10) · next expiry Oct 14 (44)
 Top-ups: 20 · $6 [Buy]  60 · $15 [Buy]  150 · $32 [Buy]
-Payments table: Date · Item · USD · VND · Status badge · Reference
+Payments table: Date · Item · USD · Status badge · Reference
 Pending payment row → [Resume] reopens CheckoutSheet
 ```
 

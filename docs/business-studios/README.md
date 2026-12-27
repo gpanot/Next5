@@ -2,13 +2,15 @@
 
 **Status:** Approved for build · **Written:** 2026-09-13 · **Owner:** Guillaume
 
-This folder is the complete plan for adding two B2B products to Next5, launched in
-Vietnam first, designed as a US-style product.
+This folder is the complete plan for adding two B2B products to Next5, for the US market.
+
+> **Market: United States only.** Vietnam is no longer a target (confirmed 2026-12-27). Prices and charges are in USD, by card
+> (Stripe). Anything below or in the phase files about VND, SePay, bank-transfer QR, Zalo, Shopee or a Vietnam launch is history: do not build it.
 
 | Product | Customer | Job | Route |
 |---|---|---|---|
 | **Next5 Brand** (Brand Studio) | Realtors, coaches, beauty & wellness pros, finance/insurance advisors — people whose face *is* the business | A fresh month of on-brand photos of themselves for social, listings and website | `/brand` → `/app` |
-| **Next5 Shop** (Shop Studio) | TikTok Shop / Instagram / Facebook / Shopee clothing & accessory sellers | On-model photos of every new product, in the shop's consistent look, in every marketplace format | `/shop` → `/app` |
+| **Next5 Shop** (Shop Studio) | TikTok Shop / Instagram / Facebook clothing & accessory sellers | On-model photos of every new product, in the shop's consistent look, in every marketplace format | `/shop` → `/app` |
 | **Next5 Photos** (existing) | Women, personal Instagram shoots | 5 directed photos per studio | moves from `/` to `/photos` |
 
 Both new products run on the **same engine**: a saved identity (her face, or a Studio
@@ -21,12 +23,12 @@ with **credits** from a prepaid plan.
 
 | # | Decision | Consequence |
 |---|---|---|
-| D1 | **English-only UI, prices shown in USD, charged in VND** by bank-transfer QR | One FX rate in config (`VND_PER_USD`). Porting to the US later = swap the payment provider only. |
-| D2 | **Consumer product moves to `/photos`** and keeps running unchanged (bilingual EN/VI, VND) | New `/` is the business homepage. Existing magic links to `/studio` keep working. |
+| D1 | **English-only UI, prices shown and charged in USD** by card (Stripe) | No FX rate, no VND. |
+| D2 | **Consumer product removed** (`/photos`, `/studio`) | `/` is the business homepage; old links redirect. |
 | D3 | **Prepaid monthly plans (1 / 3 / 6 months) + one-off credit top-ups** | No auto-charge. Credit ledger + monthly grants + renewal reminders. |
 | D4 | **Solo accounts in v1**; teams/seats later | Data model has a `Workspace` so teams can be added without migration pain. |
-| D5 | **Vietnam launch, US-ready** | Imagery cast mostly Vietnamese / Southeast-Asian women in **internationally neutral** settings — no Saigon landmarks in the new products. |
-| D6 | **Payments must be server-verified** (SePay webhook) | The current mock / client-confirmed payment is replaced — including for `/photos`. |
+| D5 | **US market only** | Copy, names, places, timezones and imagery are for US customers. |
+| D6 | **Payments must be server-verified** (Stripe webhook) | The current mock / client-confirmed payment is replaced — including for `/photos`. |
 | D7 | **(2026-09-14) Validate demand before real payments.** P2 ships a **mock provider** only | Same `Payment` rows, references, QR sheet and server-side `fulfill()`; a "Simulate transfer" action stands in for the bank. SePay webhook (P2 §2.1, §2.2 sepay.ts) and the `/photos` payment fix (§2.5) are deferred until interest is confirmed. **Amended at launch:** in production a plan choice is an *early-access request* (no bank details) that the admin activates — see P11 notes. |
 | D11–D14 | **(2026-09-15) Mulberry theme, two studios, TikTok Shop studio** | Theme Mulberry Atelier; `/app/brand` + `/app/shop`; Shop $49/$199/$399; shop import via URL scrape + Seller Center export until the TikTok Shop API is approved. Plan: `10-tiktok-shop-plan.md` (P13–P18). |
 | D10 | **(2026-09-15) Offer v2 — beat "I can do it with ChatGPT"** | Tiers Starter $29 / Growth $99 / Agency $759; Post Kit, Scroll-Stop Score and Beat-your-feed promise; "built to" claims only, verified testimonials only. See `phases/phase-12-offer.md`. |
@@ -130,7 +132,7 @@ These come from the user's global instructions, `AGENTS.md` and `docs/contributi
 |---|---|
 | Garment fidelity not good enough for Shop | SP1 gate before P8; "Doesn't match" free redo in P8; QA queue in P10 |
 | Face likeness complaints | Free regen with reason (P6), 3 identity references (P4), likeness QA (P10) |
-| Vietnam AI Law (Art. 11, in force 2026-03-01) — AI images of real people must be labeled | Embedded XMP/IPTC label on every output + optional visible mark (P6); legal review in P11 |
+| AI images of real people must be labeled | Embedded XMP/IPTC label on every output + optional visible mark (P6); legal review in P11 |
 | TikTok Shop AIGC rules (images must match the real product, AIGC label) | Compare view + seller education + visible-label toggle (P8) |
 | Face/biometric data handling | Explicit consent record, deletion in settings (P4/P5); Illinois BIPA review before any US launch (P11) |
 | Payment mismatch (wrong amount / missing memo) | Webhook matching rules + admin unmatched queue + manual confirm (P2, P10) |

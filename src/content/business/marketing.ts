@@ -87,14 +87,14 @@ export const SHOP = {
 
 export const PRICING = {
   title: 'Simple plans. Prepaid. No surprises.',
-  sub: 'Pay by bank transfer, monthly or yearly. Top up anytime. Nothing renews automatically — we remind you before your plan ends.',
+  sub: 'Pay by card, monthly or yearly. Top up anytime. Nothing renews automatically — we remind you before your plan ends.',
   billingSteps: [
-    { title: 'Scan and pay', body: 'Pay monthly or yearly by bank transfer QR. Yearly saves 10%.' },
+    { title: 'Pay by card', body: 'Pay monthly or yearly by card. Yearly saves 10%.' },
     { title: 'Videos arrive monthly', body: 'Your monthly videos land on the same day each month. Unused videos expire at the end of the month.' },
     { title: 'Renew when you want', body: 'We email you 7 days before your plan ends. Top-ups last 12 months.' },
   ],
   faq: [
-    { q: 'Why prepaid?', a: 'Bank transfer is the simplest way to pay in Vietnam, and it means you are never charged by surprise.' },
+    { q: 'Why prepaid?', a: 'So you are never charged by surprise. You pay for a month or a year, and nothing renews on its own.' },
     { q: 'What is a video credit?', a: 'One credit creates one video. Top-ups cost $1.50 per video.' },
     { q: 'Do unused videos roll over?', a: 'Monthly plan videos expire at the end of each month. Top-up videos last 12 months.' },
     { q: 'Can I change plans?', a: 'Yes. A new plan starts right away; there is no proration, and you keep this month’s remaining videos until they expire.' },

@@ -14,7 +14,7 @@ export const GET = adminRoute(async (req) => {
   return json({
     payments: rows.map((p) => ({
       id: p.id, email: p.user.email, item: describePaymentItem(p), state: p.state, provider: p.provider, reference: p.reference,
-      amountUsdCents: p.amountUsdCents, amountVnd: p.amountVnd, paidVnd: p.paidVnd, createdAt: p.createdAt.toISOString(), paidAt: p.paidAt?.toISOString() ?? null,
+      amountUsdCents: p.amountUsdCents, createdAt: p.createdAt.toISOString(), paidAt: p.paidAt?.toISOString() ?? null,
     })),
   });
 });

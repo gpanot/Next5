@@ -50,14 +50,3 @@ if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 export function isDbConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL);
 }
-
-/** Upserts a user row by email, returning the user id. */
-export async function upsertUserByEmail(email: string): Promise<string> {
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: {},
-    create: { email },
-    select: { id: true },
-  });
-  return user.id;
-}

@@ -17,9 +17,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 
-// Home: business at /, old consumer hashes forward to /photos.
-await page.goto(`${BASE}/#routes`);
-await page.waitForURL(/\/photos#routes$/, { timeout: 15000 });
+// Home: business at /.
 await page.goto(BASE);
 await page.getByRole('link', { name: 'I sell a service' }).first().waitFor();
 await page.screenshot({ path: `${OUT}/home.png` });
@@ -30,8 +28,8 @@ await page.goto(`${BASE}/app/brand/billing`);
 await page.getByRole('button', { name: /Choose a plan|Renew or change plan/ }).click();
 await page.getByRole('button', { name: /^Choose Growth$/ }).click();
 await page.getByText('Request received').waitFor({ timeout: 15000 });
-if (await page.getByText('Transfer memo').count()) throw new Error('bank details shown for a request');
-if (await page.getByRole('button', { name: /Simulate transfer/ }).count()) throw new Error('simulate shown in request mode');
+if (await page.getByText('No card is charged in test mode').count()) throw new Error('test payment shown for a request');
+if (await page.getByRole('button', { name: /Simulate payment/ }).count()) throw new Error('simulate shown in request mode');
 await page.screenshot({ path: `${OUT}/request-received.png` });
 await page.getByRole('button', { name: 'Continue' }).click();
 await page.getByText('Requested').first().waitFor();

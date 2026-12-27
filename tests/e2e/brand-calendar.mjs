@@ -40,7 +40,7 @@ page.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text(
 const email = `e2e-cal-${Date.now()}@example.com`;
 await page.goto(`${BASE}/start/brand`);
 await page.getByLabel('Email').fill(email);
-await page.getByLabel('First name').fill('Mai');
+await page.getByLabel('First name').fill('Emma');
 await page.getByRole('button', { name: 'Real estate' }).click();
 await page.getByRole('button', { name: 'Continue' }).click();
 await page.getByText('A few things before we start').waitFor();

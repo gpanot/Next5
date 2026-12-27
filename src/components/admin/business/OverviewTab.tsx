@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { BusinessMetrics } from '../../../types/business/admin';
-import { formatUsd, formatVnd } from '../../../lib/money';
+import { formatUsd } from '../../../lib/money';
 import { useAdminApi } from './useAdminApi';
 
 const Stat = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
@@ -34,7 +34,7 @@ export const OverviewTab = ({ token }: { token: string }) => {
             <Stat label="Signups" value={String(m.signups.brand + m.signups.shop)} sub={`Brand ${m.signups.brand} · Shop ${m.signups.shop}`} />
             <Stat label="Trials" value={String(m.trials)} sub={`Onboarding done ${m.onboardingCompleted}`} />
             <Stat label="Trial → paid" value={pct(m.trialToPaid)} sub="workspaces with a paid plan" />
-            <Stat label="Paid payments" value={String(m.paidPayments)} sub={`${formatUsd(m.revenueUsdCents)} · ${formatVnd(m.revenueVnd)}`} />
+            <Stat label="Paid payments" value={String(m.paidPayments)} sub={formatUsd(m.revenueUsdCents)} />
             <Stat label="Batches" value={String(m.batches)} sub={`${m.itemsReady} ready · ${m.itemsFailed} failed`} />
             <Stat label="Redo rate" value={pct(m.redoRate)} sub={Object.entries(m.redoReasons).map(([k, v]) => `${k} ${v}`).join(' · ') || 'no redos'} />
             <Stat label="Provider cost" value={`$${m.providerCostUsd.toFixed(2)}`} sub={m.revenueUsdCents ? `margin ${pct(1 - (m.providerCostUsd * 100) / m.revenueUsdCents)}` : 'no revenue yet'} />

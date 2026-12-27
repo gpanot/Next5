@@ -28,16 +28,6 @@ const MARKS: Record<PlatformId, { label: string; svg: React.ReactNode }> = {
     label: 'Facebook',
     svg: <path d="M13.4 21v-7.6H16l.4-3h-3V8.5c0-.9.3-1.5 1.6-1.5h1.6V4.3A21 21 0 0 0 14.3 4c-2.4 0-4 1.5-4 4.1v2.3H7.7v3h2.6V21h3.1Z" fill="currentColor" />,
   },
-  shopee: {
-    label: 'Shopee',
-    svg: (
-      <>
-        <path d="M5 8h14l-1 12.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8L5 8Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path d="M13.8 12.2c-.5-.5-1.1-.7-1.8-.7-1 0-1.7.5-1.7 1.2 0 1.7 3.6 1 3.6 2.8 0 .8-.8 1.4-1.9 1.4-.8 0-1.5-.3-2-.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      </>
-    ),
-  },
   linkedin: {
     label: 'LinkedIn',
     svg: (

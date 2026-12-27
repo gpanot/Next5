@@ -25,7 +25,7 @@
 |---|---|
 | **Brand name** | NEXT5 Photos |
 | **Tagline** | "Your next 5 Instagram photos" |
-| **Market** | Saigon (Ho Chi Minh City), Vietnam |
+| **Market** | United States |
 | **Audience** | Women 22–38, travel & lifestyle |
 | **Tone** | Warm, premium, effortless, approachable |
 | **Visual mood** | Film-inspired, warm neutrals, editorial calm |

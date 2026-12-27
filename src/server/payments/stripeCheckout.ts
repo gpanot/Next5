@@ -69,7 +69,7 @@ export const fulfillAppCheckoutSession = async (session: Stripe.Checkout.Session
     console.error(`[payments] amount mismatch on ${payment.id}: paid ${session.amount_total} ${session.currency}, expected ${payment.amountUsdCents} usd`);
     return;
   }
-  await markPaidAndFulfil(payment.id, payment.amountVnd);
+  await markPaidAndFulfil(payment.id, payment.amountUsdCents ?? 0);
 };
 
 /** Return page fallback: the session must belong to the caller and to this payment. */

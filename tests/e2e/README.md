@@ -26,7 +26,9 @@ Mock-mode browser runs of the business product. They use the locally installed G
    E2E_ADMIN_SECRET=… node tests/e2e/admin-model-test.mjs  # admin model bench: every WaveSpeed model in the picker, a real run of the two cheapest (about $0.02), one result card each
    node tests/e2e/shop-models.mjs    # Studio models for all 5 markets and the market filter (needs a seeded database)
    ```
+   Shop onboarding (`/start/shop`) is closed to the public, so `shop*.mjs` and `studios.mjs` cannot pass and `npm run test:e2e`
+   leaves them out. Accounts that already own a shop still open `/app/shop`.
+
    Onboarding creates accounts from your IP; the account rate limit is 5 per hour.
 4. Early-access checkout (the production default while payments are not live): restart the server with
-   `NEXT5_MOCK_PAYMENTS=false` and run `npm run test:e2e:early` — checks `/` is the business home, `/#routes` forwards to
-   `/photos`, a plan choice records a request (no bank details, no simulate button) and admin activation turns it on.
+   `NEXT5_MOCK_PAYMENTS=false` and run `npm run test:e2e:early` — checks `/` is the business home, a plan choice records a request (no test payment, no simulate button) and admin activation turns it on.

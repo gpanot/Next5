@@ -6,14 +6,13 @@ import { getTermSavingsUsdCents, isPlanId, isTermMonths, TOPUPS, isTopupId } fro
 import { useCheckoutReturn } from '../../hooks/useCheckoutReturn';
 import { usePaymentStatus } from '../../hooks/usePaymentStatus';
 import { ApiError, apiFetch } from '../../lib/apiClient';
-import { formatVnd } from '../../lib/money';
 import type { CreatePaymentBody, CreatePaymentResponse, PaymentDto } from '../../types/business/payments';
 import { AppButton } from '../ui/AppButton';
 import { ErrorState } from '../ui/ErrorState';
 import { Sheet } from '../ui/Sheet';
 import { SkeletonText } from '../ui/Skeleton';
 import { CardCheckout } from './CardCheckout';
-import { CheckoutSummary, PaidStatus, QrAndBank, RequestReceived, WaitingStatus } from './CheckoutParts';
+import { CheckoutSummary, PaidStatus, RequestReceived, WaitingStatus } from './CheckoutParts';
 
 export type CheckoutRequest = CreatePaymentBody;
 
@@ -23,7 +22,7 @@ type CheckoutSheetProps = {
   existingPayment?: PaymentDto | null;
   onClose: () => void;
   onPaid?: (payment: PaymentDto) => void;
-  /** Fires once when an early-access request (no transfer) has been recorded. */
+  /** Fires once when an early-access request has been recorded. */
   onRequested?: (payment: PaymentDto) => void;
 };
 
@@ -142,8 +141,7 @@ const CheckoutBody = ({ payment, createError, statusError, savingsCents, simulat
     );
   }
   if (payment.state === 'underpaid') {
-    const missing = payment.amountVnd - (payment.paidVnd ?? 0);
-    return <ErrorState message={`We received ${formatVnd(payment.paidVnd ?? 0)} — ${formatVnd(missing)} is missing. Contact us and we'll sort it out.`} supportHref="mailto:hello@next5.studio" />;
+    return <ErrorState message="We received less than the amount due. Contact us and we'll sort it out." supportHref="mailto:hello@next5.studio" />;
   }
   if (payment.isCard && payment.state === 'pending') {
     return (
@@ -169,18 +167,17 @@ const CheckoutBody = ({ payment, createError, statusError, savingsCents, simulat
     return <ErrorState message="This checkout has expired. Start a new one — you were not charged." onRetry={onRetry} />;
   }
   if (payment.state === 'expired') {
-    return <ErrorState message="This QR code has expired. Already transferred? It will still be matched automatically within 72 hours." onRetry={onRetry} />;
+    return <ErrorState message="This payment has expired. Start a new one." onRetry={onRetry} />;
   }
 
   return (
     <>
       <CheckoutSummary payment={payment} savingsCents={savingsCents} />
-      <QrAndBank payment={payment} />
       <WaitingStatus payment={payment} />
       {statusError && <p className="text-[13px] text-app-danger">{statusError}</p>}
       {payment.canSimulate && (
         <AppButton variant="secondary" fullWidth loading={simulating} onClick={onSimulate}>
-          Simulate transfer (test mode)
+          Simulate payment (test mode)
         </AppButton>
       )}
     </>

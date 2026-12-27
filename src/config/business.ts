@@ -11,13 +11,6 @@ export const TRIAL_CREDITS = 3;
 export const FREE_REDOS_PER_ITEM = 2;
 export const MAX_BATCH_ITEMS = 200;
 
-/**
- * FX rate used to convert USD prices to VND.
- * Set VND_PER_USD in your environment; defaults to 26 000.
- * Client components must NOT read this directly — get it from API responses.
- */
-export const VND_PER_USD: number = Number(process.env.VND_PER_USD ?? 26_000);
-
 /** nano-banana-2/edit accepts up to 14 reference images; we send at most 5 to limit drift. */
 export const MAX_REFERENCE_IMAGES = 5;
 

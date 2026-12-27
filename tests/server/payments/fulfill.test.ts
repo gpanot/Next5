@@ -3,7 +3,7 @@ import { prisma } from '../../../src/lib/db';
 import { getBalance } from '../../../src/server/credits/ledger';
 import { markPaidAndFulfil, LATE_PAYMENT_WINDOW_MS } from '../../../src/server/payments/fulfill';
 import { createSubscriptionPayment, createTopupPayment, getPaymentForUser, describePaymentItem } from '../../../src/server/payments/payments';
-import { createReference, extractReference } from '../../../src/server/payments/reference';
+import { createReference } from '../../../src/server/payments/reference';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
 beforeEach(resetBusinessTables);
@@ -14,22 +14,16 @@ describe('references', () => {
     const ref = createReference();
     expect(ref).toMatch(/^N5[A-HJ-NP-Z2-9]{8}$/);
   });
-
-  it('finds a reference in messy bank memo text', () => {
-    expect(extractReference('CT tu 0123 n5 k7qx-2m9a thanh toan')).toBe('N5K7QX2M9A');
-    expect(extractReference('no reference here')).toBeNull();
-  });
 });
 
 describe('subscription payments', () => {
-  it('prices in USD, freezes VND, and activates with credits when paid', async () => {
+  it('prices in USD and activates with credits when paid', async () => {
     const ws = await createTestWorkspace('brand');
     const payment = await createSubscriptionPayment({ userId: ws.ownerUserId, workspaceId: ws.id }, { planId: 'brand_pro', termMonths: 12 });
-    expect(payment.amountUsdCents).toBe(94_800);
-    expect(payment.amountVnd).toBe(24_648_000);
+    expect(payment.amountUsdCents).toBe(106_800);
     expect(describePaymentItem(payment)).toBe('Brand Growth · Yearly');
 
-    const result = await markPaidAndFulfil(payment.id, payment.amountVnd);
+    const result = await markPaidAndFulfil(payment.id, payment.amountUsdCents!);
     expect(result.outcome).toBe('paid');
     const sub = await prisma.subscription.findFirstOrThrow({ where: { paymentId: payment.id } });
     expect(sub.status).toBe('active');
@@ -39,29 +33,29 @@ describe('subscription payments', () => {
   it('fulfils exactly once', async () => {
     const ws = await createTestWorkspace('brand');
     const payment = await createSubscriptionPayment({ userId: ws.ownerUserId, workspaceId: ws.id }, { planId: 'brand_starter', termMonths: 1 });
-    await markPaidAndFulfil(payment.id, payment.amountVnd);
-    const again = await markPaidAndFulfil(payment.id, payment.amountVnd);
+    await markPaidAndFulfil(payment.id, payment.amountUsdCents!);
+    const again = await markPaidAndFulfil(payment.id, payment.amountUsdCents!);
     expect(again.outcome).toBe('duplicate');
     expect((await getBalance(ws.id)).total).toBe(30);
   });
 
-  it('keeps underpaid transfers out of fulfilment', async () => {
+  it('keeps underpaid payments out of fulfilment', async () => {
     const ws = await createTestWorkspace('shop');
     const payment = await createSubscriptionPayment({ userId: ws.ownerUserId, workspaceId: ws.id }, { planId: 'shop_starter', termMonths: 1 });
-    const result = await markPaidAndFulfil(payment.id, payment.amountVnd - 1_000);
+    const result = await markPaidAndFulfil(payment.id, payment.amountUsdCents! - 1);
     expect(result.outcome).toBe('underpaid');
     expect((await getBalance(ws.id)).total).toBe(0);
   });
 
-  it('honours late transfers within 72 hours, not after', async () => {
+  it('honours late payments within 72 hours, not after', async () => {
     const ws = await createTestWorkspace('shop');
     const payment = await createSubscriptionPayment({ userId: ws.ownerUserId, workspaceId: ws.id }, { planId: 'shop_starter', termMonths: 1 });
     const justInside = new Date(payment.expiresAt.getTime() + LATE_PAYMENT_WINDOW_MS - 1_000);
-    expect((await markPaidAndFulfil(payment.id, payment.amountVnd, justInside)).outcome).toBe('paid');
+    expect((await markPaidAndFulfil(payment.id, payment.amountUsdCents!, justInside)).outcome).toBe('paid');
 
     const other = await createSubscriptionPayment({ userId: ws.ownerUserId, workspaceId: ws.id }, { planId: 'shop_starter', termMonths: 1 });
     const tooLate = new Date(other.expiresAt.getTime() + LATE_PAYMENT_WINDOW_MS + 1_000);
-    expect((await markPaidAndFulfil(other.id, other.amountVnd, tooLate)).outcome).toBe('too_late');
+    expect((await markPaidAndFulfil(other.id, other.amountUsdCents!, tooLate)).outcome).toBe('too_late');
   });
 });
 
@@ -70,7 +64,7 @@ describe('top-up payments', () => {
     const ws = await createTestWorkspace('shop');
     const payment = await createTopupPayment({ userId: ws.ownerUserId, workspaceId: ws.id }, 'topup_30');
     const paidAt = new Date('2026-09-14T00:00:00Z');
-    await markPaidAndFulfil(payment.id, payment.amountVnd, new Date(payment.expiresAt.getTime() - 60_000));
+    await markPaidAndFulfil(payment.id, payment.amountUsdCents!, new Date(payment.expiresAt.getTime() - 60_000));
     const balance = await getBalance(ws.id, paidAt);
     expect(balance.byBucket.topup).toBe(30);
     expect(balance.nextExpiry?.credits).toBe(30);
@@ -98,7 +92,7 @@ describe('early-access requests (production without simulated payments)', () => 
       expect(payment.expiresAt.getTime() - Date.now()).toBeGreaterThan(29 * 24 * 60 * 60 * 1000);
 
       const later = new Date(payment.expiresAt.getTime() + LATE_PAYMENT_WINDOW_MS + 60_000);
-      const result = await markPaidAndFulfil(payment.id, payment.amountVnd, later);
+      const result = await markPaidAndFulfil(payment.id, payment.amountUsdCents!, later);
       expect(result.outcome).toBe('paid');
       expect((await getBalance(ws.id, later)).total).toBe(120);
     } finally {

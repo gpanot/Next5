@@ -2,7 +2,7 @@
  * POST /api/auth/studio/magic
  *
  * Sends a magic-link email to the given address.
- * The link points to /studio?token=<jwt> and expires in 15 minutes.
+ * The link points to /slideshow/login or /app with ?token=<jwt> and expires in 15 minutes.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma, isDbConfigured } from '../../../../../src/lib/db';
@@ -24,7 +24,7 @@ const signupExempt = (email: string): boolean =>
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, name, destination, returnTo } = (await req.json()) as { email?: string; name?: string; destination?: 'app' | 'studio' | 'slideshow'; returnTo?: unknown };
+    const { email, name, destination, returnTo } = (await req.json()) as { email?: string; name?: string; destination?: 'app' | 'slideshow'; returnTo?: unknown };
     const trimmed = email?.trim().toLowerCase() ?? '';
     const displayName = typeof name === 'string' ? name.trim().replace(/\s+/g, ' ').slice(0, 80) : '';
 
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
 
     const token = signMagicToken(trimmed, displayName || undefined);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
-    const path = destination === 'app' ? '/app' : destination === 'slideshow' ? '/slideshow/login' : '/studio';
+    const path = destination === 'app' ? '/app' : '/slideshow/login';
     // Connecting Claude or claiming a Prospect Pack: the link lands back on that page with its query (those paths only).
     const back = isReturnPath(returnTo) ? returnTo : null;
     const link = back ? `${appUrl}${back}&token=${token}` : `${appUrl}${path}?token=${token}`;

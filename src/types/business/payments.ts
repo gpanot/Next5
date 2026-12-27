@@ -9,21 +9,14 @@ export type PaymentDto = {
   itemLabel: string;
   reference: string;
   amountUsdCents: number | null;
-  amountVnd: number;
-  paidVnd: number | null;
-  fxVndPerUsd: number | null;
   expiresAt: string;
   paidAt: string | null;
   createdAt: string;
-  /** VietQR image from the real provider; null → render the placeholder QR from `reference`. */
-  qrImageUrl: string | null;
-  /** Null for early-access requests (no transfer yet). */
-  bank: { bank: string; accountNumber: string; accountName: string } | null;
-  /** Early-access request: no transfer; an admin activates it and the customer gets an email. */
+  /** Early-access request: nothing to pay yet; an admin activates it and the customer gets an email. */
   isRequest: boolean;
-  /** Card payment through Stripe Checkout (USD): the sheet sends the browser to Stripe instead of a QR. */
+  /** Card payment through Stripe Checkout (USD): the sheet sends the browser to Stripe instead of showing a payment step. */
   isCard: boolean;
-  /** True while payments are simulated (decision D7) — the sheet shows "Simulate transfer". */
+  /** True while payments are simulated (decision D7) — the sheet shows "Simulate payment". */
   canSimulate: boolean;
 };
 

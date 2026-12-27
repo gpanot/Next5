@@ -1,5 +1,5 @@
 import { formatShortDate } from '../../../lib/dates';
-import { formatUsd, formatVnd } from '../../../lib/money';
+import { formatUsd } from '../../../lib/money';
 import type { PaymentDto } from '../../../types/business/payments';
 import { AppButton } from '../../ui/AppButton';
 import { Badge, type BadgeTone } from '../../ui/Badge';
@@ -21,8 +21,8 @@ export const PaymentsTable = ({ payments, onResume }: { payments: PaymentDto[]; 
         <span className="text-[13px] text-app-muted sm:order-none">{formatShortDate(p.createdAt)}</span>
         <span className="order-first col-span-2 text-[14px] font-medium text-app-ink sm:order-none sm:col-span-1">{p.itemLabel}</span>
         <span className="text-[13px] tabular-nums text-app-ink">
-          {p.amountUsdCents !== null ? formatUsd(p.amountUsdCents, { showCents: true }) : formatVnd(p.amountVnd)}
-          <span className="block text-[11px] text-app-muted">{p.isCard ? `Card · ${p.reference}` : `${formatVnd(p.amountVnd)} · ${p.reference}`}</span>
+          {p.amountUsdCents !== null ? formatUsd(p.amountUsdCents, { showCents: true }) : '—'}
+          <span className="block text-[11px] text-app-muted">{p.isCard ? `Card · ${p.reference}` : p.reference}</span>
         </span>
         <span><Badge tone={TONE[p.state]}>{labelFor(p)}</Badge></span>
         <span className="text-right">{p.state === 'pending' && !p.isRequest && <AppButton size="sm" variant="secondary" onClick={() => onResume(p)}>{p.isCard ? 'Pay' : 'Resume'}</AppButton>}</span>

@@ -2,9 +2,7 @@
 // Spec: docs/business-studios/02-architecture.md §7 (mock provider — decision D7).
 
 import { Prisma, type Payment } from '@prisma/client';
-import { VND_PER_USD } from '../../config/business';
 import { PLANS, TOPUPS, getTermPriceUsdCents, termLabel, type PlanId, type TermMonths, type TopupId } from '../../config/plans';
-import { usdCentsToVnd } from '../../lib/money';
 import { prisma } from '../../lib/db';
 import { withSerializable } from '../db/transaction';
 import { HttpError } from '../http';
@@ -18,7 +16,7 @@ type Owner = { userId: string; workspaceId: string };
 
 const createPaymentRow = async (
   tx: Prisma.TransactionClient,
-  data: Omit<Prisma.PaymentUncheckedCreateInput, 'reference' | 'expiresAt' | 'provider'>,
+  data: Omit<Prisma.PaymentUncheckedCreateInput, 'reference' | 'expiresAt' | 'provider' | 'amountVnd'>,
 ): Promise<Payment> => {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const reference = createReference();
@@ -26,7 +24,8 @@ const createPaymentRow = async (
     if (taken) continue;
     const provider = currentPaymentProvider();
     const ttl = provider === 'request' ? REQUEST_TTL_MS : provider === 'stripe' ? CARD_TTL_MS : PAYMENT_TTL_MS;
-    return tx.payment.create({ data: { ...data, reference, provider, expiresAt: new Date(Date.now() + ttl) } });
+    // amount_vnd is a legacy NOT NULL column: payments are in USD only (amountUsdCents).
+    return tx.payment.create({ data: { ...data, amountVnd: 0, reference, provider, expiresAt: new Date(Date.now() + ttl) } });
   }
   throw new Error('Could not allocate a unique payment reference');
 };
@@ -44,8 +43,6 @@ export const createSubscriptionPayment = async (
       purpose: 'subscription',
       itemId: `${input.planId}:${input.termMonths}`,
       amountUsdCents,
-      amountVnd: usdCentsToVnd(amountUsdCents, VND_PER_USD),
-      fxVndPerUsd: VND_PER_USD,
     });
     await tx.subscription.update({ where: { id: sub.id }, data: { paymentId: payment.id } });
     return payment;
@@ -59,12 +56,10 @@ export const createTopupPayment = async (owner: Owner, topupId: TopupId): Promis
       purpose: 'topup',
       itemId: topupId,
       amountUsdCents: TOPUPS[topupId].usdCents,
-      amountVnd: usdCentsToVnd(TOPUPS[topupId].usdCents, VND_PER_USD),
-      fxVndPerUsd: VND_PER_USD,
     }),
   );
 
-/** Loads a payment the user owns; marks it expired when its QR window has passed. */
+/** Loads a payment the user owns; marks it expired when its payment window has passed. */
 export const getPaymentForUser = async (paymentId: string, userId: string, now = new Date()): Promise<Payment> => {
   const payment = await prisma.payment.findFirst({ where: { id: paymentId, userId } });
   if (!payment) throw new HttpError(404, 'payment_not_found', 'Payment not found.');

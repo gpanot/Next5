@@ -52,8 +52,8 @@ await page.waitForFunction(() => document.querySelectorAll('img[alt="Your free p
 await page.getByRole('button', { name: 'Continue' }).click();
 await page.getByText('Keep creating every month').waitFor({ timeout: 20000 });
 await page.getByRole('button', { name: 'Choose Growth' }).click();
-await page.getByText('Transfer memo').waitFor();
-await page.getByRole('button', { name: /Simulate transfer/ }).click();
+await page.getByText('No card is charged in test mode').waitFor();
+await page.getByRole('button', { name: /Simulate payment/ }).click();
 await page.getByText('Payment received').waitFor({ timeout: 20000 });
 await page.getByRole('button', { name: 'Continue' }).click();
 await page.waitForURL(/\/app\/shop/, { timeout: 20000 });

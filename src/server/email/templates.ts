@@ -1,7 +1,7 @@
 // server-only — never import from a 'use client' file.
 
 import { formatShortDate } from '../../lib/dates';
-import { formatUsd, formatVnd } from '../../lib/money';
+import { formatUsd } from '../../lib/money';
 import { appUrl, type EmailContent } from './layout';
 
 export const welcomeEmail = (firstName: string | null, product: 'brand' | 'shop'): EmailContent => ({
@@ -18,11 +18,10 @@ export const trialNudgeEmail = (product: 'brand' | 'shop'): EmailContent => ({
   cta: { label: 'Pick a plan', url: appUrl('/app/billing') },
 });
 
-/** `vnd` is null for card payments (charged in USD). */
-export const paymentReceiptEmail = (item: string, usdCents: number | null, vnd: number | null, reference: string): EmailContent => ({
+export const paymentReceiptEmail = (item: string, usdCents: number | null, reference: string): EmailContent => ({
   subject: `Receipt: ${item}`,
   heading: 'Payment received — thank you',
-  body: [`${item}`, [usdCents !== null ? formatUsd(usdCents, { showCents: true }) : null, vnd !== null ? formatVnd(vnd) : null, `reference ${reference}`].filter(Boolean).join(' · ')],
+  body: [`${item}`, [usdCents !== null ? formatUsd(usdCents, { showCents: true }) : null, `reference ${reference}`].filter(Boolean).join(' · ')],
   cta: { label: 'Go to my workspace', url: appUrl('/app') },
 });
 

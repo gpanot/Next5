@@ -16,7 +16,7 @@ const step = (msg) => console.log('✓', msg);
 // Sign up far enough to reach the model step.
 await page.goto(`${BASE}/start/shop`);
 await page.getByLabel('Email').fill(`e2e-models-${Date.now()}@example.com`);
-await page.getByLabel('First name').fill('Mai');
+await page.getByLabel('First name').fill('Emma');
 await page.getByRole('button', { name: 'Continue' }).click();
 await page.getByText('A few things before we start').waitFor();
 await page.locator('input[type=checkbox]').nth(1).check({ force: true });

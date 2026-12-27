@@ -44,7 +44,7 @@ export const HomeProof = () => (
       </ul>
       <KitSnippet />
       <div className="flex flex-col items-start gap-2">
-        <CtaLink href="/start/shop" className="w-full sm:w-auto">{HOME_PROOF.cta}</CtaLink>
+        <CtaLink href="/start/brand" className="w-full sm:w-auto">{HOME_PROOF.cta}</CtaLink>
         <p className="text-[13px] text-app-muted">No card needed.</p>
       </div>
     </div>

@@ -34,8 +34,8 @@ const main = async (): Promise<void> => {
   if (!/@localhost[:/]/.test(url)) throw new Error('Refusing to seed: DATABASE_URL is not localhost.');
   process.env.NEXT5_STORAGE = 'local';
 
-  const user = await prisma.user.upsert({ where: { email: EMAIL }, update: {}, create: { email: EMAIL, displayName: 'Linh' } });
-  const ws = await createWorkspace({ ownerUserId: user.id, product: PRODUCT, name: PRODUCT === 'brand' ? 'Linh Realty' : 'Linh Closet', industry: PRODUCT === 'brand' ? 'realtor' : 'fashion' });
+  const user = await prisma.user.upsert({ where: { email: EMAIL }, update: {}, create: { email: EMAIL, displayName: 'Emma' } });
+  const ws = await createWorkspace({ ownerUserId: user.id, product: PRODUCT, name: PRODUCT === 'brand' ? 'Emma Realty' : 'Emma Closet', industry: PRODUCT === 'brand' ? 'realtor' : 'fashion' });
   await prisma.workspace.update({ where: { id: ws.id }, data: { onboardingStep: 6, onboardingCompletedAt: new Date() } });
 
   const face = await sharp('public/images/business/brand/sets/studio-backdrop.png').resize(768).jpeg().toBuffer();

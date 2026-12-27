@@ -15,7 +15,7 @@ const step = (msg) => console.log('✓', msg);
 
 await page.goto(`${BASE}/start/shop`);
 await page.getByLabel('Email').fill(`e2e-store-${Date.now()}@example.com`);
-await page.getByLabel('First name').fill('Vy');
+await page.getByLabel('First name').fill('Emma');
 await page.getByRole('button', { name: 'Continue' }).click();
 await page.getByText('A few things before we start').waitFor();
 for (const cb of await page.locator('input[type=checkbox]').all()) await cb.check({ force: true });

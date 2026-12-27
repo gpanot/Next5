@@ -13,7 +13,7 @@ import { Textarea } from '../../ui/Textarea';
 
 type Result = { outcome: 'won' | 'missed'; status: string };
 
-const PLATFORM_LABEL: Record<PromisePlatform, string> = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', shopee: 'Shopee', other: 'Other' };
+const PLATFORM_LABEL: Record<PromisePlatform, string> = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', other: 'Other' };
 
 /** Self-reported before/after averages. Wins become testimonial leads; misses become a free month for admin review. */
 export const PromiseClaimForm = ({ product, onDone, counted = 0, links: countedLinks = [] }: { product: 'brand' | 'shop'; onDone: (result: Result) => void; counted?: number; links?: string[] }) => {
