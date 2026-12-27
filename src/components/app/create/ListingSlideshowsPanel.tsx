@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useApi } from '../../../hooks/useApi';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
 import { useWorkspace } from '../shell/WorkspaceProvider';
+import { CARD_GRID } from './cardGrid';
 import { StartError } from './StartError';
 import { DEFAULT_SLIDE_THEME, SLIDE_THEME_INFO, type SlideTheme } from '../../../lib/slideThemes';
 import { HOME_SLIDESHOW_INFO, HOME_SLIDESHOW_KINDS, type HomeSlideshowKind, type ListingSlideshowDto, type ListingSlideshowsResponse } from '../../../types/business/listingSlideshows';
@@ -85,7 +86,7 @@ const previewOf = (show: ListingSlideshowDto): PlaybookPreview => ({ title: HOME
 /** Brand create, property mode: photo slideshows of the home in a picked theme, one card per kind. */
 export const ListingSlideshowsPanel = ({ listingId }: { listingId: string }) => {
   const url = `/api/app/listings/${listingId}/slideshows`;
-  const api = useApi<ListingSlideshowsResponse>(url);
+  const api = useApi<ListingSlideshowsResponse>(url, { cached: true });
   const [theme, setTheme] = useState<SlideTheme>(DEFAULT_SLIDE_THEME);
   const [starting, setStarting] = useState<HomeSlideshowKind[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -133,9 +134,9 @@ export const ListingSlideshowsPanel = ({ listingId }: { listingId: string }) => 
         <SlideThemePicker value={theme} onChange={setTheme} />
       </div>
       {api.loading && !api.data ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:max-w-3xl">{[0, 1, 2].map((i) => <div key={i} className="aspect-[9/16] animate-pulse rounded-xl bg-app-sunken" />)}</div>
+        <div className={CARD_GRID}>{[0, 1, 2].map((i) => <div key={i} className="aspect-[9/16] animate-pulse rounded-xl bg-app-sunken" />)}</div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:max-w-3xl">
+        <div className={CARD_GRID}>
           {HOME_SLIDESHOW_KINDS.map((k) => (
             <SlideshowCard
               key={k}

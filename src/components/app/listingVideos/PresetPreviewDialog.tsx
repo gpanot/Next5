@@ -20,10 +20,10 @@ type Props = {
 export const PresetPreviewDialog = ({ preset, name, line, onClose, onMake, making = false }: Props) => {
   const example = preset ? PRESET_EXAMPLES[preset] : null;
   return (
-    <Dialog open={Boolean(example)} onClose={onClose} title={name} description={`Example · ${line}`} className="max-w-sm">
+    <Dialog open={Boolean(example)} onClose={onClose} title={name} description={`Example · ${line}`} className={example?.wide ? 'max-w-2xl' : 'max-w-sm'}>
       {example && (
         <div className="flex flex-col gap-3">
-          <div className="mx-auto aspect-[9/16] max-h-[60dvh] overflow-hidden rounded-xl bg-black ring-1 ring-app-line">
+          <div className={`mx-auto max-h-[60dvh] overflow-hidden rounded-xl bg-black ring-1 ring-app-line ${example.wide ? 'aspect-video w-full' : 'aspect-[9/16]'}`}>
             <video key={example.video} src={example.video} poster={example.poster} controls autoPlay playsInline className="h-full w-full object-contain" />
           </div>
           {onMake && (

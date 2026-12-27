@@ -43,7 +43,7 @@ export const LibraryVideosView = () => {
 
   if (loading && !data) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
         {Array.from({ length: 4 }, (_, i) => <div key={i} className="aspect-[9/16] animate-pulse rounded-xl bg-app-sunken" />)}
       </div>
     );
@@ -55,12 +55,12 @@ export const LibraryVideosView = () => {
         illustration={<Film className="h-10 w-10" />}
         title="No videos yet"
         body="Paste a Zillow link and we make TikTok and Reels videos of the home."
-        action={{ label: 'New listing', iconLeft: <House className="h-4 w-4" />, onClick: () => router.push('/app/create') }}
+        action={{ label: 'New property', iconLeft: <House className="h-4 w-4" />, onClick: () => router.push('/app/create') }}
       />
     );
   }
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
       {videos.map((v) => <VideoTile key={v.id} video={v} />)}
     </div>
   );

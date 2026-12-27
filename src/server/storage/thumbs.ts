@@ -5,7 +5,7 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import sharp from 'sharp';
-import { putObject } from './objectStore';
+import { getObject, putObject } from './objectStore';
 
 export const THUMB_WIDTH = 360;
 
@@ -31,3 +31,18 @@ export const makeThumb = (photo: Buffer): Promise<Buffer> =>
 
 /** Stores the thumb of a photo just saved, so its first view is already fast. */
 export const storeThumb = async (key: string, photo: Buffer): Promise<void> => putObject(thumbKeyOf(key), await makeThumb(photo), 'image/jpeg');
+
+/** `storeThumb` for uploads: a thumb that fails is made again on its first view, so it must not fail the upload. */
+export const storeThumbQuietly = (key: string, photo: Buffer): Promise<void> =>
+  storeThumb(key, photo).catch((err: unknown) => console.error('[thumbs]', key, err instanceof Error ? err.message : err));
+
+/** The stored thumb of a photo; made and kept when missing. Null when the photo itself is gone. */
+export const loadThumb = async (key: string): Promise<Buffer | null> => {
+  const stored = await getObject(thumbKeyOf(key));
+  if (stored) return stored;
+  const photo = await getObject(key);
+  if (!photo) return null;
+  const thumb = await makeThumb(photo);
+  await putObject(thumbKeyOf(key), thumb, 'image/jpeg').catch(() => undefined);
+  return thumb;
+};

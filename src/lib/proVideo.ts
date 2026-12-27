@@ -1,0 +1,27 @@
+// Shared by server and client: the settings of a Pro Video (Muse Video on reAPI, made from reference photos).
+// Limits checked 2026-12-27 on reapi.ai/docs/muse-video: 1 to 9 photos, 10 s steps, 720p, always with sound.
+
+export const PRO_PRESET = 'pro';
+
+export const PRO_RATIOS = ['9:16', '16:9'] as const;
+export type ProRatio = (typeof PRO_RATIOS)[number];
+
+export const PRO_DURATIONS = [10, 20] as const;
+export type ProDuration = (typeof PRO_DURATIONS)[number];
+
+export const PRO_DEFAULT_PROMPT = 'Create a cinematic tour video with these real estate images. Each shot feels like viewing it live.';
+export const PRO_PROMPT_MAX = 2_000;
+/** Prompts she can keep, one per small tab. */
+export const PRO_PROMPT_SLOTS = 5;
+
+/** Every photo stays on screen at least this long. */
+export const MIN_SECONDS_PER_PHOTO = 2;
+/** Muse Video takes at most 9 reference photos. */
+const MODEL_MAX_PHOTOS = 9;
+export const PRO_MIN_PHOTOS = 2;
+
+/** 10 s holds 5 photos, 20 s holds 9 (the model's own limit comes before the 2 s rule). */
+export const maxProPhotos = (duration: ProDuration): number => Math.min(MODEL_MAX_PHOTOS, Math.floor(duration / MIN_SECONDS_PER_PHOTO));
+
+export const isProRatio = (v: unknown): v is ProRatio => PRO_RATIOS.includes(v as ProRatio);
+export const isProDuration = (v: unknown): v is ProDuration => PRO_DURATIONS.includes(v as ProDuration);

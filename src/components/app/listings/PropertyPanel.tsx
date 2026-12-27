@@ -19,19 +19,18 @@ type Props = {
 export const PropertyPanel = ({ listing, onRefresh, onAddFromZillow, onRemoved }: Props) => {
   if (listing.importStatus !== 'ready') {
     return (
-      <div className="rounded-2xl border border-app-line p-4">
+      <div>
         <ZillowImportStatus listing={listing} onRefresh={onRefresh} onRemoved={onRemoved} />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-app-line p-4">
+    <div className="flex flex-col gap-4">
       {listing.source === 'zillow' && <ZillowFacts listing={listing} onRefresh={onRefresh} onAddFromZillow={onAddFromZillow} />}
       <PropertyPhotos listing={listing} onRefresh={onRefresh} />
 
       {listing.source !== 'zillow' && listing.rooms.length > 0 && <HomeDetailsForm key={listing.id} listing={listing} onSaved={onRefresh} />}
-
     </div>
   );
 };

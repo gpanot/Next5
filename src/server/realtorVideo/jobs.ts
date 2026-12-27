@@ -21,6 +21,7 @@ import type { RealtorFacts, ScriptPack } from './script';
 import type { ShotPlan } from './shotPlan';
 import type { ListingVideoDto } from '../../types/business/listingVideos';
 import { videoCalendars } from '../calendar/listingSlots';
+import { isProRatio } from '../../lib/proVideo';
 
 /** The default pick when none is sent (the first two templates, as before 2026-11-12). */
 export const LISTING_VIDEO_PRESETS: RealtorPreset[] = ['editorial', 'rate'];
@@ -168,7 +169,8 @@ export const startListingVideos = async (
 
 /** The video's first photo, shown as its thumbnail so a grid never loads the videos themselves. */
 const posterOf = async (props: unknown): Promise<string | null> => {
-  const beats = (props as { beats?: unknown } | null)?.beats;
+  const { beats, photoKeys } = (props ?? {}) as { beats?: unknown; photoKeys?: string[] };
+  if (photoKeys?.[0]) return getPresignedUrl(photoKeys[0], 24 * 3600);
   const first = Array.isArray(beats) ? (beats[0] as { photo?: unknown } | undefined)?.photo : undefined;
   if (typeof first !== 'string' || first.length === 0) return null;
   return first.startsWith('r2:') ? getPresignedUrl(first.slice(3), 24 * 3600) : first;
@@ -176,9 +178,11 @@ const posterOf = async (props: unknown): Promise<string | null> => {
 
 export const toListingVideoDto = async (row: ListingVideo): Promise<ListingVideoDto> => {
   const ready = row.status === 'ready' && row.videoKey;
+  const aspect = (row.props as { aspect?: unknown } | null)?.aspect;
   return {
     id: row.id,
-    preset: row.preset as RealtorPreset,
+    preset: row.preset as ListingVideoDto['preset'],
+    aspect: isProRatio(aspect) ? aspect : '9:16',
     length: lengthOf(row),
     status: row.status as ListingVideoDto['status'],
     error: row.status === 'failed' ? 'This video could not be made. Try again.' : null,
@@ -193,7 +197,7 @@ export const toListingVideoDto = async (row: ListingVideo): Promise<ListingVideo
 /** Latest video per preset for this listing (older takes stay in the table). */
 export const listListingVideos = async (ws: Workspace, listingId: string): Promise<ListingVideoDto[]> => {
   await getListing(ws.id, listingId);
-  const rows = await prisma.listingVideo.findMany({ where: { workspaceId: ws.id, listingId }, orderBy: { createdAt: 'desc' }, take: 40 });
+  const rows = await prisma.listingVideo.findMany({ where: { workspaceId: ws.id, listingId, preset: { in: [...REALTOR_PRESETS] } }, orderBy: { createdAt: 'desc' }, take: 40 });
   const latest = REALTOR_PRESETS.map((p) => rows.find((r) => r.preset === p)).filter((r): r is ListingVideo => Boolean(r));
   if (latest.some((r) => r.status === 'queued')) wakeBlitzWorker({ throttle: true });
   const calendars = await videoCalendars(ws.id, latest.map((r) => r.id));

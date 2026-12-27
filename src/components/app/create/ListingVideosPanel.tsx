@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useApi } from '../../../hooks/useApi';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
 import { useWorkspace } from '../shell/WorkspaceProvider';
+import { CARD_GRID } from './cardGrid';
 import { StartError } from './StartError';
 import { track } from '../../../lib/analytics';
 import type { ListingVideoDto, ListingVideosResponse } from '../../../types/business/listingVideos';
@@ -17,7 +18,7 @@ import { PresetPreviewDialog } from '../listingVideos/PresetPreviewDialog';
 import { DownloadLink, VideoFrame } from '../listingVideos/VideoFrame';
 
 const POLL_MS = 5_000;
-type Preset = ListingVideoDto['preset'];
+type Preset = (typeof VIDEO_PRESETS)[number]['id'];
 
 type CardProps = {
   name: string; line: string; idle: string; worksWell: boolean; video: ListingVideoDto | undefined; starting: boolean;
@@ -64,7 +65,7 @@ const IDLE = 'Auto length · 9:16';
 
 /** Brand create, property mode: voiced videos made from the listing's Zillow photos, in any template. Length is auto: the style sets it. */
 export const ListingVideosPanel = ({ listingId }: { listingId: string }) => {
-  const api = useApi<ListingVideosResponse>(`/api/app/listings/${listingId}/videos`);
+  const api = useApi<ListingVideosResponse>(`/api/app/listings/${listingId}/videos`, { cached: true });
   const [starting, setStarting] = useState<Preset[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [noCredits, setNoCredits] = useState(false);
@@ -106,12 +107,12 @@ export const ListingVideosPanel = ({ listingId }: { listingId: string }) => {
   };
 
   if (api.loading && !api.data) {
-    return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:max-w-3xl">{[0, 1, 2].map((i) => <div key={i} className="aspect-[9/16] animate-pulse rounded-xl bg-app-sunken" />)}</div>;
+    return <div className={CARD_GRID}>{[0, 1, 2].map((i) => <div key={i} className="aspect-[9/16] animate-pulse rounded-xl bg-app-sunken" />)}</div>;
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:max-w-3xl">
+      <div className={CARD_GRID}>
         {VIDEO_PRESETS.map((p) => (
           <VideoCard
             key={p.id}

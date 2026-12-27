@@ -1,5 +1,7 @@
 // server-only — never import from a 'use client' file.
 
+import { PRO_PROMPT_SLOTS } from '../../lib/proVideo';
+
 /** R2 object keys for business studios. Keys are built only from server-generated ids. */
 
 export type ProductPhotoSide = 'front' | 'back' | 'detail';
@@ -22,3 +24,9 @@ export const modelTestKey = (runId: string, name: string): string => `admin/mode
 /** Drop box: her own photo of a listing or a room, which we place her into. */
 export const materialKey = (workspaceId: string, materialId: string): string =>
   `ws/${workspaceId}/materials/${materialId}.jpg`;
+
+/** One saved Pro Video prompt (tab 0 to 4). */
+export const proPromptKey = (workspaceId: string, slot: number): string => `ws/${workspaceId}/pro-prompts/${slot}.txt`;
+
+export const proPromptKeys = (workspaceId: string): string[] =>
+  Array.from({ length: PRO_PROMPT_SLOTS }, (_, slot) => proPromptKey(workspaceId, slot));

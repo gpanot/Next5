@@ -4,6 +4,7 @@ import type { Occasion } from '../../lib/listingOccasions';
 export type RoomDto = {
   id: string;
   label: string | null;
+  /** A 360 px preview: every screen shows these photos as small tiles. */
   url: string | null;
   used: boolean;
   fromZillow: boolean;

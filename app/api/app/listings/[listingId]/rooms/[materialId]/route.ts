@@ -2,7 +2,8 @@ import sharp from 'sharp';
 import { NextResponse } from 'next/server';
 import { authedRoute } from '../../../../../../../src/server/api';
 import { HttpError } from '../../../../../../../src/server/http';
-import { getListing, removeRoom, replaceRoom, toListingDto } from '../../../../../../../src/server/listings/listings';
+import { getListing, replaceRoom, toListingDto } from '../../../../../../../src/server/listings/listings';
+import { removeRoom } from '../../../../../../../src/server/listings/roomTrash';
 import { enforceRateLimit } from '../../../../../../../src/server/rateLimit';
 import { normalizeUpload, readForm } from '../../../../../../../src/server/storage/images';
 import { requireWorkspace } from '../../../../../../../src/server/workspaces/workspaces';
@@ -21,9 +22,10 @@ export const PUT = authedRoute(async (req, session, { params }: Ctx) => {
   return NextResponse.json({ listing: await toListingDto(await getListing(ws.id, listingId)) });
 });
 
+/** DELETE — takes the photo off the property. Its file is kept 7 days for Undo (`restore/route.ts`). */
 export const DELETE = authedRoute(async (_req, session, { params }: Ctx) => {
   const ws = await requireWorkspace(session.userId, 'brand');
   const { listingId, materialId } = await params;
-  await removeRoom(ws.id, materialId);
+  await removeRoom(ws.id, listingId, materialId);
   return NextResponse.json({ listing: await toListingDto(await getListing(ws.id, listingId)) });
 });

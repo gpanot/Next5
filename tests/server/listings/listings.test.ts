@@ -3,7 +3,8 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/lib/db';
 import { expandDraft } from '../../../src/server/generation/expand';
 import { parseDraft } from '../../../src/server/generation/draft';
-import { addRoom, archiveListing, clampVariations, createListing, getListing, listListings, removeRoom } from '../../../src/server/listings/listings';
+import { addRoom, archiveListing, clampVariations, createListing, getListing, listListings } from '../../../src/server/listings/listings';
+import { removeRoom } from '../../../src/server/listings/roomTrash';
 import { at, createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
 beforeEach(resetBusinessTables);
@@ -50,7 +51,7 @@ describe('listings', () => {
     expect((await getListing(ws.id, listing.id)).materials).toHaveLength(3);
 
     const [first] = (await getListing(ws.id, listing.id)).materials;
-    await removeRoom(ws.id, first!.id);
+    await removeRoom(ws.id, listing.id, first!.id);
     expect((await getListing(ws.id, listing.id)).materials).toHaveLength(2);
 
     await archiveListing(ws.id, listing.id);
@@ -73,7 +74,8 @@ describe('listings', () => {
 });
 
 /** A property batch as Create sends it. */
-const property = (listingId: string, over: Record<string, unknown> = {}) => ({
+const property = async (listingId: string, over: Record<string, unknown> = {}) => ({
+  photoIds: (await prisma.postMaterial.findMany({ where: { listingId, archivedAt: null }, orderBy: { createdAt: 'asc' } })).map((m) => m.id),
   kind: 'brand_property' as const, listingId, occasion: 'just_listed' as const, variations: 2,
   wardrobe: null, poseEnergy: null, formats: ['portrait_4_5' as const], highRes: false, ...over,
 });
@@ -83,7 +85,7 @@ describe('listing mode never invents a room', () => {
     const { ws } = await ready();
     const listing = await withRooms(ws, 3);
 
-    const expanded = await expandDraft(ws, property(listing.id), NOW);
+    const expanded = await expandDraft(ws, await property(listing.id), NOW);
     expect(expanded.items).toHaveLength(6); // 3 rooms × 2 looks
     expect(expanded.listingId).toBe(listing.id);
     expect(expanded.name).toContain('2720 Ashford Dr · Just listed');
@@ -103,20 +105,36 @@ describe('listing mode never invents a room', () => {
   it('refuses to run when the property has no photos', async () => {
     const { ws } = await ready();
     const listing = await createListing(ws, { label: 'Empty', attest: true, visibleAiTag: false });
-    await expect(expandDraft(ws, property(listing.id), NOW)).rejects.toMatchObject({ status: 400 });
+    await expect(expandDraft(ws, await property(listing.id), NOW)).rejects.toMatchObject({ status: 400 });
   });
 
   it('caps the looks per room even if the request asks for more', async () => {
     const { ws } = await ready();
     const listing = await withRooms(ws, 2);
-    const expanded = await expandDraft(ws, property(listing.id, { variations: 99 }), NOW);
+    const expanded = await expandDraft(ws, await property(listing.id, { variations: 99 }), NOW);
     expect(expanded.items).toHaveLength(6); // 2 rooms × 3, the cap
+  });
+
+  it('makes only the photos she picked, and refuses one that left the home', async () => {
+    const { ws } = await ready();
+    const listing = await withRooms(ws, 5);
+    const ids = (await getListing(ws.id, listing.id)).materials.map((m) => m.id);
+    const picked = [ids[3]!, ids[1]!];
+    const expanded = await expandDraft(ws, await property(listing.id, { variations: 1, photoIds: picked }), NOW);
+    expect(expanded.items.map((i) => i.materialId)).toEqual(picked);
+    await expect(expandDraft(ws, await property(listing.id, { photoIds: [ids[0]!, 'gone'] }), NOW)).rejects.toMatchObject({ code: 'photo_not_found' });
+  });
+
+  it('asks for 1 to 3 photos', () => {
+    const body = (photoIds?: string[]) => ({ kind: 'brand_property', formats: ['portrait_4_5'], listingId: 'l1', occasion: 'just_sold', photoIds });
+    expect(parseDraft(body(['a', 'b', 'c', 'c']))).toMatchObject({ photoIds: ['a', 'b', 'c'] });
+    for (const bad of [undefined, [], ['a', 'b', 'c', 'd']]) expect(() => parseDraft(body(bad))).toThrow(/Pick 1 to 3 photos/);
   });
 
   it('multiplies by formats', async () => {
     const { ws } = await ready();
     const listing = await withRooms(ws, 2);
-    const expanded = await expandDraft(ws, property(listing.id, { variations: 1, formats: ['portrait_4_5', 'square_1_1'] }), NOW);
+    const expanded = await expandDraft(ws, await property(listing.id, { variations: 1, formats: ['portrait_4_5', 'square_1_1'] }), NOW);
     expect(expanded.items).toHaveLength(4); // 2 rooms × 1 look × 2 formats
   });
 
@@ -135,7 +153,7 @@ describe('a property batch has no set and no theme', () => {
     const listing = await withRooms(ws, 1);
     await prisma.postMaterial.updateMany({ where: { listingId: listing.id }, data: { tag: 'exterior' } });
 
-    const expanded = await expandDraft(ws, property(listing.id, { occasion: 'open_house', variations: 3 }), NOW);
+    const expanded = await expandDraft(ws, await property(listing.id, { occasion: 'open_house', variations: 3 }), NOW);
     expect(expanded.setId).toBeNull();
     expect(expanded.themeId).toBeNull();
     expect(expanded.occasion).toBe('open_house');
@@ -159,7 +177,7 @@ describe('a property batch has no set and no theme', () => {
     await prisma.studioSet.updateMany({ where: { workspaceId: ws.id }, data: { brandColors: ['navy'] } });
     const listing = await withRooms(ws, 1);
 
-    const picked = await expandDraft(ws, property(listing.id, { wardrobe: 'business_formal', poseEnergy: 'confident_expert', variations: 1 }), NOW);
+    const picked = await expandDraft(ws, await property(listing.id, { wardrobe: 'business_formal', poseEnergy: 'confident_expert', variations: 1 }), NOW);
     expect(picked.items[0]!.prompt).toContain('business formal');
     expect(picked.items[0]!.prompt).toContain('calm authority');
     expect(picked.items[0]!.prompt).toContain('navy as a subtle accent in her outfit or accessories only');
@@ -170,7 +188,7 @@ describe('a property batch has no set and no theme', () => {
     const { ws } = await ready();
     await prisma.studioSet.updateMany({ where: { workspaceId: ws.id }, data: { wardrobe: 'smart_casual', poseEnergy: 'dynamic_candid' } });
     const listing = await withRooms(ws, 1);
-    const expanded = await expandDraft(ws, property(listing.id, { variations: 1 }), NOW);
+    const expanded = await expandDraft(ws, await property(listing.id, { variations: 1 }), NOW);
     expect(expanded.items[0]!.prompt).toContain('smart casual');
     expect(expanded.items[0]!.prompt).toContain('candid movement');
   });
@@ -179,25 +197,25 @@ describe('a property batch has no set and no theme', () => {
     const ws = await createTestWorkspace('brand');
     await prisma.identityReference.create({ data: { workspaceId: ws.id, kind: 'face', r2Key: 'face.jpg' } });
     const listing = await withRooms(ws, 1);
-    const expanded = await expandDraft(ws, property(listing.id, { variations: 1 }), NOW);
+    const expanded = await expandDraft(ws, await property(listing.id, { variations: 1 }), NOW);
     expect(expanded.items).toHaveLength(1);
   });
 });
 
 describe('parseDraft', () => {
   it('reads a property batch and takes the count from her photos', () => {
-    const draft = parseDraft({ kind: 'brand_property', formats: ['portrait_4_5'], listingId: 'l1', occasion: 'just_sold', variations: 3, wardrobe: 'smart_casual', poseEnergy: 'nope' });
-    expect(draft).toMatchObject({ kind: 'brand_property', listingId: 'l1', occasion: 'just_sold', variations: 3, wardrobe: 'smart_casual', poseEnergy: null });
+    const draft = parseDraft({ kind: 'brand_property', formats: ['portrait_4_5'], listingId: 'l1', photoIds: ['p1'], occasion: 'just_sold', variations: 3, wardrobe: 'smart_casual', poseEnergy: 'nope' });
+    expect(draft).toMatchObject({ kind: 'brand_property', listingId: 'l1', photoIds: ['p1'], occasion: 'just_sold', variations: 3, wardrobe: 'smart_casual', poseEnergy: null });
   });
 
   it('never assumes what is happening with a home', () => {
-    expect(() => parseDraft({ kind: 'brand_property', formats: ['portrait_4_5'], listingId: 'l1' })).toThrow(/what is happening/);
-    expect(() => parseDraft({ kind: 'brand_property', formats: ['portrait_4_5'], listingId: 'l1', occasion: 'party' })).toThrow(/what is happening/);
+    expect(() => parseDraft({ kind: 'brand_property', formats: ['portrait_4_5'], listingId: 'l1', photoIds: ['p1'] })).toThrow(/what is happening/);
+    expect(() => parseDraft({ kind: 'brand_property', formats: ['portrait_4_5'], listingId: 'l1', photoIds: ['p1'], occasion: 'party' })).toThrow(/what is happening/);
   });
 
   it('routes an older tab’s theme-with-a-listing request the same way', () => {
-    expect(() => parseDraft({ kind: 'brand_theme', setId: 's', themeId: 't', formats: ['portrait_4_5'], listingId: 'l1' })).toThrow(/what is happening/);
-    expect(parseDraft({ kind: 'brand_theme', formats: ['portrait_4_5'], listingId: 'l1', occasion: 'for_sale' })).toMatchObject({ kind: 'brand_property' });
+    expect(() => parseDraft({ kind: 'brand_theme', setId: 's', themeId: 't', formats: ['portrait_4_5'], listingId: 'l1', photoIds: ['p1'] })).toThrow(/what is happening/);
+    expect(parseDraft({ kind: 'brand_theme', formats: ['portrait_4_5'], listingId: 'l1', photoIds: ['p1'], occasion: 'for_sale' })).toMatchObject({ kind: 'brand_property' });
   });
 
   it('still requires a valid count without a property', () => {

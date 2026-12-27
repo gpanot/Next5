@@ -1,9 +1,10 @@
 'use client';
 
 import { ChevronLeft } from 'lucide-react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
 import { useApi } from '../../../hooks/useApi';
+import { useShallowPush } from '../../../hooks/useShallowPush';
 import type { ListingDto } from '../../../types/business/listings';
 import { ErrorState } from '../../ui/ErrorState';
 import { SkeletonCard } from '../../ui/Skeleton';
@@ -16,17 +17,11 @@ const LIST = 'list';
 
 /** ?listing= drives the page, so the back button and shared links land on the same property. */
 const useListingParam = () => {
-  const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
+  const push = useShallowPush();
   const set = useCallback(
-    (value: string | null) => {
-      const next = new URLSearchParams(params.toString());
-      if (value) next.set('listing', value);
-      else next.delete('listing');
-      router.push(`${pathname}?${next.toString()}`, { scroll: false });
-    },
-    [router, pathname, params],
+    (value: string | null) => push((next) => (value ? next.set('listing', value) : next.delete('listing'))),
+    [push],
   );
   return { value: params.get('listing'), set };
 };
@@ -36,13 +31,13 @@ const useListingParam = () => {
  * On a phone the list and the property are two screens; ?listing= picks which one shows.
  */
 export const PropertiesView = () => {
-  const { data, error, loading, refresh } = useApi<{ listings: ListingDto[] }>('/api/app/listings');
+  const { data, error, loading, refresh } = useApi<{ listings: ListingDto[] }>('/api/app/listings', { cached: true });
   const { value: param, set } = useListingParam();
   const listings = data?.listings ?? [];
 
   if (loading && !data) {
     return (
-      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[320px_minmax(0,1fr)]">
         <SkeletonCard />
         <div className="hidden flex-col gap-4 lg:flex"><SkeletonCard /><SkeletonCard /></div>
       </div>
@@ -61,7 +56,7 @@ export const PropertiesView = () => {
   const detailOpen = param !== LIST;
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[320px_minmax(0,1fr)]">
       <div className={`lg:sticky lg:top-20 ${detailOpen ? 'hidden lg:block' : ''}`}>
         <PropertyList listings={listings} value={picked} onPick={set} onNew={() => set(NEW)} />
       </div>
@@ -69,7 +64,7 @@ export const PropertiesView = () => {
         <button
           type="button"
           onClick={() => set(LIST)}
-          className="flex h-9 w-fit items-center gap-1 rounded-lg pr-2 text-[14px] font-medium text-app-muted transition-colors duration-200 hover:text-app-ink lg:hidden"
+          className="flex h-11 w-fit items-center gap-1 rounded-lg pr-2 text-[14px] font-medium text-app-muted transition-colors duration-200 hover:text-app-ink lg:hidden"
         >
           <ChevronLeft aria-hidden className="h-4 w-4" /> All properties
         </button>

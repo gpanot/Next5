@@ -11,7 +11,9 @@ import { prisma } from '../../lib/db';
 import { HttpError } from '../http';
 import { materialKey } from '../storage/keys';
 import { imageDataUrl } from '../ai/imageInput';
-import { deleteObject, presignObject, putObject } from '../storage/objectStore';
+import { putObject } from '../storage/objectStore';
+import { storeThumbQuietly, thumbUrl } from '../storage/thumbs';
+import { mapLimit } from './mapLimit';
 import { MAX_TAGGED, tagPhotos } from './photoTags';
 
 /** Looks she can get from one room photo. More than this and the poses start repeating. */
@@ -111,6 +113,7 @@ export const addRoom = async (
   listingId: string,
   image: Buffer,
   label: string | null,
+  createdAt = new Date(),
 ): Promise<PostMaterial> => {
   const listing = await getListing(ws.id, listingId);
   const count = await prisma.postMaterial.count({ where: { listingId: listing.id, archivedAt: null } });
@@ -118,18 +121,22 @@ export const addRoom = async (
     throw new HttpError(400, 'too_many_rooms', `A property can hold up to ${MAX_ROOMS_PER_LISTING} photos.`);
   }
   const material = await prisma.postMaterial.create({
-    data: { workspaceId: ws.id, listingId: listing.id, r2Key: 'pending', kind: 'listing', label: label?.slice(0, 120) || null },
+    data: { workspaceId: ws.id, listingId: listing.id, r2Key: 'pending', kind: 'listing', label: label?.slice(0, 120) || null, createdAt },
   });
   const key = materialKey(ws.id, material.id);
-  await putObject(key, image);
+  await Promise.all([putObject(key, image), storeThumbQuietly(key, image)]);
   return prisma.postMaterial.update({ where: { id: material.id }, data: { r2Key: key } });
 };
 
-export const removeRoom = async (workspaceId: string, materialId: string): Promise<void> => {
-  const material = await prisma.postMaterial.findFirst({ where: { id: materialId, workspaceId, archivedAt: null } });
-  if (!material) throw new HttpError(404, 'room_not_found', 'That photo is no longer on this property.');
-  await prisma.postMaterial.update({ where: { id: material.id }, data: { archivedAt: new Date() } });
-  if (material.r2Key !== 'pending') await deleteObject(material.r2Key).catch(() => undefined);
+/** Adds several photos, a few at a time. A millisecond apart per photo keeps her order on the property. */
+export const addRooms = async (ws: Workspace, listingId: string, photos: readonly { load: () => Promise<Buffer>; label: string | null }[]): Promise<void> => {
+  const listing = await getListing(ws.id, listingId);
+  const space = MAX_ROOMS_PER_LISTING - listing.materials.length;
+  if (photos.length > space) {
+    throw new HttpError(400, 'too_many_rooms', `A property can hold up to ${MAX_ROOMS_PER_LISTING} photos. You can add ${Math.max(0, space)} more.`);
+  }
+  const base = Date.now();
+  await mapLimit(photos.map((photo, i) => ({ photo, i })), 4, async ({ photo, i }) => addRoom(ws, listingId, await photo.load(), photo.label, new Date(base + i)));
 };
 
 /** "Replace with your original": same slot and key, her file instead of the Zillow copy. */
@@ -137,13 +144,19 @@ export const replaceRoom = async (workspaceId: string, listingId: string, materi
   const listing = await getListing(workspaceId, listingId);
   const material = listing.materials.find((m) => m.id === materialId && m.r2Key !== 'pending');
   if (!material) throw new HttpError(404, 'room_not_found', 'That photo is no longer on this property.');
-  await putObject(material.r2Key, image);
+  await Promise.all([putObject(material.r2Key, image), storeThumbQuietly(material.r2Key, image)]);
   await prisma.postMaterial.update({ where: { id: material.id }, data: { sourceUrl: null, width: size.width, height: size.height } });
 };
 
 /** Room photos ready to be used — anything still uploading is not. */
 export const roomsFor = (listing: ListingWithMaterials): PostMaterial[] =>
   listing.materials.filter((m) => m.r2Key !== 'pending');
+
+/**
+ * The small picture of a room photo. Thumb links are cached for a year, and a replaced photo keeps its key,
+ * so her own file gets another link than the Zillow copy it took the place of.
+ */
+const roomThumbUrl = (m: PostMaterial): string => `${thumbUrl(m.r2Key)}${m.sourceUrl ? '?v=zillow' : ''}`;
 
 type CandidateJson = { id: string; url: string; thumbUrl: string; tag: string | null };
 
@@ -178,17 +191,15 @@ export const toListingDto = async (listing: Listing & { materials?: PostMaterial
     openHouses: Array.isArray(listing.openHouses) ? (listing.openHouses as { start: string; end: string | null }[]) : [],
     occasion: listing.source === 'zillow' ? occasionForStatus(listing.status) : null,
     candidates: candidateDtos(listing, materials),
-    rooms: await Promise.all(
-      materials.map(async (m) => ({
-        id: m.id,
-        label: m.label,
-        url: await presignObject(m.r2Key),
-        used: m.usedAt !== null,
-        fromZillow: m.sourceUrl !== null,
-        lowRes: isLowRes(m.width),
-        weak: isWeakTag(m.tag),
-      })),
-    ),
+    rooms: materials.map((m) => ({
+      id: m.id,
+      label: m.label,
+      url: roomThumbUrl(m),
+      used: m.usedAt !== null,
+      fromZillow: m.sourceUrl !== null,
+      lowRes: isLowRes(m.width),
+      weak: isWeakTag(m.tag),
+    })),
   };
 };
 

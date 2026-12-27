@@ -24,16 +24,16 @@ const mmss = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/** "4:12" while counting down, then "80%" … "98%" once the 5 minutes are up. */
-export const makingLabel = (startedAt: number, now: number): string => {
-  const left = startedAt + VIDEO_MAKE_MS - now;
+/** "4:12" while counting down, then "80%" … "98%" once the time is up. */
+export const makingLabel = (startedAt: number, now: number, expectedMs = VIDEO_MAKE_MS): string => {
+  const left = startedAt + expectedMs - now;
   if (left > 0) return mmss(left);
   return `${Math.min(OVERTIME_MAX, OVERTIME_START + Math.floor(-left / OVERTIME_STEP_MS))}%`;
 };
 
-/** Countdown from approve time to the 5-minute mark, then a slow percentage. Survives leaving and coming back. */
-export const MakingTimer = ({ startedAt }: { startedAt: string }) => (
+/** Countdown from the start to the expected time (5 minutes unless given), then a slow percentage. Survives leaving and coming back. */
+export const MakingTimer = ({ startedAt, expectedMs }: { startedAt: string; expectedMs?: number }) => (
   <span className="font-mono text-[13px] font-semibold tabular-nums text-app-ink" aria-live="off">
-    {makingLabel(Date.parse(startedAt), useNow(true))}
+    {makingLabel(Date.parse(startedAt), useNow(true), expectedMs)}
   </span>
 );

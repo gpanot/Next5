@@ -4,7 +4,7 @@ import { Download, Film, Loader2, Play } from 'lucide-react';
 import { useState } from 'react';
 import type { ListingVideoDto } from '../../../types/business/listingVideos';
 import { MakingTimer } from '../autopilot/MakingTimer';
-import { STEP_LABEL, isVideoBusy } from './presets';
+import { isVideoBusy, stepLabel } from './presets';
 
 /**
  * Every poll signs a new URL for the same file. Keep the first one per video,
@@ -24,6 +24,10 @@ type FrameProps = {
   idle?: string;
   /** Show the poster with a play button; the video loads only when tapped. */
   tapToPlay?: boolean;
+  /** Give a 16:9 video a wide frame. Without it every frame is 9:16, so a mixed grid stays even. */
+  natural?: boolean;
+  /** How long this video usually takes; the countdown starts there. */
+  expectedMs?: number;
 };
 
 /** Poster with a play button. Nothing of the video downloads until the tap. */
@@ -43,21 +47,22 @@ const PosterButton = ({ posterUrl, onPlay }: { posterUrl: string | null; onPlay:
   </button>
 );
 
-/** 9:16 player, or the step it is at while being made. */
-export const VideoFrame = ({ video, idle = 'Auto length · 9:16', tapToPlay = false }: FrameProps) => {
+/** The player, or the step it is at while being made. */
+export const VideoFrame = ({ video, idle = 'Auto length · 9:16', tapToPlay = false, natural = false, expectedMs }: FrameProps) => {
   const src = useStableUrl(video?.status === 'ready' ? video.id : undefined, video?.videoUrl);
   const [playing, setPlaying] = useState(false);
+  const wide = video?.aspect === '16:9';
   return (
-    <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl bg-app-sunken ring-1 ring-app-line">
+    <div className={`relative w-full overflow-hidden rounded-xl bg-app-sunken ring-1 ring-app-line ${natural && wide ? 'aspect-video' : 'aspect-[9/16]'}`}>
       {video?.status === 'ready' && src && tapToPlay && !playing ? (
         <PosterButton posterUrl={video.posterUrl} onPlay={() => setPlaying(true)} />
       ) : video?.status === 'ready' && src ? (
-        <video src={src} controls playsInline autoPlay={playing} preload={playing ? 'auto' : 'metadata'} className="h-full w-full object-cover" />
+        <video src={src} controls playsInline autoPlay={playing} preload={playing ? 'auto' : 'metadata'} className={`h-full w-full ${wide ? 'bg-black object-contain' : 'object-cover'}`} />
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center text-app-muted">
           {video && isVideoBusy(video) ? <Loader2 aria-hidden className="h-6 w-6 animate-spin" /> : <Film aria-hidden className="h-6 w-6" />}
-          <span className="text-[12px]">{video ? STEP_LABEL[video.status] : idle}</span>
-          {video && isVideoBusy(video) && <MakingTimer startedAt={video.createdAt} />}
+          <span className="text-[12px]">{video ? stepLabel(video) : idle}</span>
+          {video && isVideoBusy(video) && <MakingTimer startedAt={video.createdAt} expectedMs={expectedMs} />}
         </div>
       )}
     </div>

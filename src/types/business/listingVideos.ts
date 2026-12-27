@@ -1,10 +1,13 @@
 import type { ItemCalendarDto } from './calendar';
+import type { ProRatio } from '../../lib/proVideo';
 import type { RealtorPreset, VideoLength } from '../../server/realtorVideo/presets';
 
 /** Brand create → listing videos (src/server/realtorVideo/jobs.ts). */
 export type ListingVideoDto = {
   id: string;
-  preset: RealtorPreset;
+  /** A template, or 'pro' for a Muse Video (src/server/proVideo/jobs.ts). */
+  preset: RealtorPreset | 'pro';
+  aspect: ProRatio;
   length: VideoLength;
   status: 'preparing' | 'queued' | 'rendering' | 'ready' | 'failed';
   error: string | null;

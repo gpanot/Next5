@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useShallowPush } from '../../hooks/useShallowPush';
 
 type Tab = { value: string; label: string };
 
@@ -15,18 +16,13 @@ type UrlTabsProps = {
 };
 
 export const UrlTabs = ({ tabs, paramKey = 'tab', defaultTab, className = '' }: UrlTabsProps) => {
-  const router      = useRouter();
-  const pathname    = usePathname();
+  const push = useShallowPush();
   const searchParams = useSearchParams();
   const active      = searchParams.get(paramKey) ?? defaultTab ?? tabs[0]?.value;
 
   const navigate = useCallback(
-    (value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set(paramKey, value);
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
-    },
-    [router, pathname, searchParams, paramKey],
+    (value: string) => push((params) => params.set(paramKey, value)),
+    [push, paramKey],
   );
 
   return <TabBar tabs={tabs} active={active} onSelect={navigate} className={className} />;

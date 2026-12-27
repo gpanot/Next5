@@ -9,7 +9,7 @@ export default function AppHomePage() {
   const { product } = useWorkspace();
   // Realtors land straight on their properties: no onboarding checklist.
   return (
-    <AppPage title="Home" studioSwitcher>
+    <AppPage title="Home" studioSwitcher wide={product === 'brand'}>
       {product === 'brand' ? <BrandListings /> : <DashboardView />}
     </AppPage>
   );

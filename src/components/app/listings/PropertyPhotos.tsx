@@ -1,9 +1,11 @@
 'use client';
 
-import { ChevronDown, Home, Plus, RefreshCw, X } from 'lucide-react';
+import { ChevronDown, Home, Plus, RefreshCw, Undo2, X } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
 import type { ListingDto, RoomDto } from '../../../types/business/listings';
+import { AppButton } from '../../ui/AppButton';
+import { useRoomRemoval } from './useRoomRemoval';
 
 type Props = { listing: ListingDto; onRefresh: () => void };
 
@@ -44,28 +46,28 @@ const PhotoTile = ({ room, busy, className, onRemove, onReplace }: TileProps) =>
       onClick={onRemove}
       disabled={busy}
       aria-label={`Remove ${room.label ?? 'photo'}`}
-      className="absolute -right-1.5 -top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-app-ink text-app-bg shadow-sm transition-transform duration-200 hover:scale-105"
+      className="absolute -right-1.5 -top-1.5 flex h-7 w-7 before:absolute before:-inset-2 before:content-[''] items-center justify-center rounded-full bg-app-ink text-app-bg shadow-sm transition-transform duration-200 hover:scale-105"
     >
       <X aria-hidden className="h-4 w-4" />
     </button>
   </li>
 );
 
-// Photos that fit in the first grid row next to the "add" tile (3 columns on phones, 5 from sm).
+// Photos that fit in the first grid row next to the "add" tile (3 columns on phones, 5 from sm, 8 from 2xl).
 const PER_ROW_MOBILE = 2;
 const PER_ROW_DESKTOP = 4;
+const PER_ROW_WIDE = 7;
 
 /** Collapsed grid: hide every photo past the first row. */
-const collapsedClass = (index: number) => (index >= PER_ROW_DESKTOP ? 'hidden' : index >= PER_ROW_MOBILE ? 'max-sm:hidden' : '');
+const collapsedClass = (index: number) => (index >= PER_ROW_WIDE ? 'hidden' : index >= PER_ROW_DESKTOP ? 'max-2xl:hidden' : index >= PER_ROW_MOBILE ? 'max-sm:hidden' : '');
 
 /** Her photos of the property as a grid, so cleaning up an imported gallery is quick: remove, replace, add. */
 export const PropertyPhotos = ({ listing, onRefresh }: Props) => {
   const [busy, setBusy] = useState<string | null>(null);
-  // Removed photos disappear at once; the server catches up behind.
-  const [removed, setRemoved] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const rooms = listing.rooms.filter((r) => !removed.includes(r.id));
+  const { hidden, removedCount, restoring, remove, undo } = useRoomRemoval({ listingId: listing.id, onRefresh, onError: setError });
+  const rooms = listing.rooms.filter((r) => !hidden.includes(r.id));
   const anyLowRes = rooms.some((r) => r.fromZillow && r.lowRes);
 
   const run = async (key: string, action: () => Promise<unknown>, failure: string) => {
@@ -78,17 +80,6 @@ export const PropertyPhotos = ({ listing, onRefresh }: Props) => {
       setError(err instanceof ApiError ? err.message : failure);
     } finally {
       setBusy(null);
-    }
-  };
-
-  const remove = async (roomId: string) => {
-    setRemoved((prev) => [...prev, roomId]);
-    try {
-      await apiFetch(`/api/app/listings/${listing.id}/rooms/${roomId}`, { method: 'DELETE' });
-      onRefresh();
-    } catch (err) {
-      setRemoved((prev) => prev.filter((id) => id !== roomId));
-      setError(err instanceof ApiError ? err.message : 'Could not remove that photo.');
     }
   };
 
@@ -109,14 +100,22 @@ export const PropertyPhotos = ({ listing, onRefresh }: Props) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-0.5">
+      <div className="sticky top-16 z-10 flex min-h-11 flex-wrap items-center justify-between gap-x-3 bg-app-panel">
         <p className="text-[13px] font-medium text-app-ink">{rooms.length} photo{rooms.length === 1 ? '' : 's'}</p>
+        <div className="flex items-center gap-2" role="status">
+          {removedCount > 0 && (
+            <>
+              <span className="text-[13px] text-app-muted">{removedCount === 1 ? 'Photo removed' : `${removedCount} photos removed`}</span>
+              <AppButton size="sm" variant="secondary" className="min-h-11" loading={restoring} iconLeft={<Undo2 aria-hidden className="h-3.5 w-3.5" />} onClick={() => void undo()}>Undo</AppButton>
+            </>
+          )}
+        </div>
       </div>
-      <ul className="grid grid-cols-3 gap-3 pr-1.5 pt-1.5 sm:grid-cols-5">
+      <ul className="grid grid-cols-3 gap-3 pr-1.5 pt-1.5 sm:grid-cols-5 2xl:grid-cols-8">
         <li>
           <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-app-line text-app-muted transition-colors duration-200 hover:bg-app-sunken">
             <Plus aria-hidden className="h-5 w-5" />
-            <span className="text-[11px]">{busy === 'add' ? 'Adding…' : 'Photo'}</span>
+            <span className="text-[11px]">{busy === 'add' ? 'Adding…' : 'Add photos'}</span>
             <input
               type="file"
               accept="image/*"
@@ -139,7 +138,7 @@ export const PropertyPhotos = ({ listing, onRefresh }: Props) => {
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className={`flex items-center gap-1 self-start text-[13px] font-medium text-app-ink underline-offset-2 transition-colors duration-200 hover:underline ${rooms.length <= PER_ROW_DESKTOP ? 'sm:hidden' : ''}`}
+          className={`flex min-h-11 items-center gap-1 self-start text-[13px] font-medium text-app-ink underline-offset-2 transition-colors duration-200 hover:underline ${rooms.length <= PER_ROW_DESKTOP ? 'sm:hidden' : rooms.length <= PER_ROW_WIDE ? '2xl:hidden' : ''}`}
         >
           {expanded ? 'Show less' : `See all ${rooms.length} photos`}
           <ChevronDown aria-hidden className={`h-4 w-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
@@ -151,7 +150,7 @@ export const PropertyPhotos = ({ listing, onRefresh }: Props) => {
           Zillow only has small copies of these photos. They work, but your photographer’s originals look sharper. Tap the arrows to replace one.
         </p>
       )}
-      {error && <p className="text-[13px] text-app-danger">{error}</p>}
+      {error && <p className="text-[13px] text-app-danger" role="alert">{error}</p>}
     </div>
   );
 };

@@ -2,7 +2,8 @@
 
 import { Plus } from 'lucide-react';
 import { AppLink as Link } from './AppLink';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { prefetchApi } from '../../../hooks/useApi';
 import { useEffect, type ReactNode } from 'react';
 import { studioHref } from '../../../lib/studioPaths';
 import type { ProductLineDto } from '../../../types/business/me';
@@ -23,7 +24,7 @@ const CreateButton = () => {
   const { product } = useWorkspace();
   return (
     <Link href="/app/create" className="hidden h-9 items-center gap-1.5 rounded-xl bg-app-cta px-3 text-[13px] font-medium text-app-cta-ink transition-opacity duration-200 hover:opacity-90 sm:flex">
-      <Plus aria-hidden className="h-4 w-4" /> {product === 'brand' ? 'New listing' : 'Create'}
+      <Plus aria-hidden className="h-4 w-4" /> {product === 'brand' ? 'New property' : 'Create'}
     </Link>
   );
 };
@@ -36,10 +37,12 @@ type PageFrameProps = {
   studioSwitcher?: boolean;
   /** A step tracker shown in the top bar (wizards). */
   progress?: ReactNode;
+  /** Use the whole pane instead of a centered column. */
+  wide?: boolean;
 };
 
 /** Page chrome inside the shell: title row, credits pill, banner, content. */
-export const AppPage = ({ title, actions, children, studioSwitcher = false, progress }: PageFrameProps) => (
+export const AppPage = ({ title, actions, children, studioSwitcher = false, progress, wide = false }: PageFrameProps) => (
   <div className="flex min-w-0 flex-1 flex-col">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-app-line bg-app-bg/90 px-5 backdrop-blur-md sm:px-8">
       <h1 className="truncate text-[20px] font-semibold text-app-ink sm:text-[22px]">{title}</h1>
@@ -50,7 +53,7 @@ export const AppPage = ({ title, actions, children, studioSwitcher = false, prog
         <CreateButton />
       </div>
     </header>
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pb-28 pt-6 sm:px-8 lg:pb-12">
+    <div className={`flex w-full flex-col gap-6 px-5 pb-28 pt-6 sm:px-8 lg:pb-12 ${wide ? '' : 'mx-auto max-w-6xl'}`}>
       {studioSwitcher && <div className="lg:hidden"><StudioSwitcher compact /></div>}
       <BannerStack />
       {children}
@@ -67,6 +70,11 @@ const GoToStudio = ({ studio }: { studio: ProductLineDto }) => {
 
 export const AppShell = ({ children }: { children: ReactNode }) => {
   const { me, loading, error, refresh, routeStudio } = useWorkspace();
+  const pathname = usePathname();
+  // A realtor's home needs her properties: ask for them now, not after her account has loaded.
+  useEffect(() => {
+    if (pathname === '/app/brand') prefetchApi('/api/app/listings');
+  }, [pathname]);
   const wrongStudio = Boolean(routeStudio && me?.workspace && me.workspace.product !== routeStudio);
 
   if ((!me || wrongStudio) && loading) {

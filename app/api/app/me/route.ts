@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { prisma } from '../../../../src/lib/db';
 import { authedRoute } from '../../../../src/server/api';
 import { buildMe } from '../../../../src/server/me';
+import { proPromptKeys } from '../../../../src/server/storage/keys';
 import { deleteObject } from '../../../../src/server/storage/objectStore';
+import { thumbKeyOf } from '../../../../src/server/storage/thumbs';
 import { isProductLine } from '../../../../src/server/workspaces/workspaces';
 
 /** GET /api/app/me?product= — user, workspace, plan, credits and banners for the app shell. */
@@ -49,7 +51,10 @@ export const DELETE = authedRoute(async (_req, session) => {
       where: { workspaceId: { in: workspaceIds } },
       select: { r2Key: true },
     });
-    await Promise.allSettled(materials.map((m) => deleteObject(m.r2Key)));
+    await Promise.allSettled(materials.flatMap((m) => [deleteObject(m.r2Key), deleteObject(thumbKeyOf(m.r2Key))]));
+
+    // ── Delete her saved Pro Video prompts ────────────────────────────────────
+    await Promise.allSettled(workspaceIds.flatMap(proPromptKeys).map(deleteObject));
 
     // ── Delete R2 objects for influencer base images ──────────────────────────
     const influencers = await prisma.influencer.findMany({

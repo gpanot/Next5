@@ -1,8 +1,9 @@
 'use client';
 
-import { History, Home, Loader2 } from 'lucide-react';
+import { History } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
+import { parseZillowUrl } from '../../../lib/listingPhotos';
 import type { ListingDto } from '../../../types/business/listings';
 import { AppButton } from '../../ui/AppButton';
 import { Checkbox } from '../../ui/Checkbox';
@@ -83,6 +84,11 @@ export const ListingPicker = ({ listings, value, onChange, onRefresh, onAdded }:
   };
 
   const createByName = async (label: string) => {
+    // A Zillow link typed as the name: import the home instead of naming it after a URL.
+    if (parseZillowUrl(label)) {
+      setUploading(false);
+      return importLink(label);
+    }
     const res = await apiFetch<{ listings: ListingDto[] }>('/api/app/listings', { method: 'POST', json: { label, attest: true, visibleAiTag: false } });
     onRefresh();
     const created = res.listings.find((l) => l.label === label);
@@ -93,28 +99,17 @@ export const ListingPicker = ({ listings, value, onChange, onRefresh, onAdded }:
   return (
     <div className="flex flex-col gap-4">
       {listings.length > 0 && !selected && (
-        <button type="button" onClick={() => setRecentsOpen(true)} className="flex h-10 w-fit items-center gap-1.5 rounded-full border border-app-line px-4 text-[13px] text-app-muted transition-colors duration-200 hover:bg-app-sunken hover:text-app-ink">
-          <History aria-hidden className="h-4 w-4" /> Your listings ({listings.length})
+        <button type="button" onClick={() => setRecentsOpen(true)} className="flex h-11 w-fit items-center gap-1.5 rounded-full border border-app-line px-4 text-[13px] text-app-muted transition-colors duration-200 hover:bg-app-sunken hover:text-app-ink lg:hidden">
+          <History aria-hidden className="h-4 w-4" /> Your properties ({listings.length})
         </button>
       )}
 
       {selected && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-app-ink">
-              {selected.importStatus === 'fetching' ? <Loader2 aria-hidden className="h-4 w-4 animate-spin text-app-muted" /> : <Home aria-hidden className="h-4 w-4 text-app-accent" />}
-              <span className="truncate">{selected.label}</span>
-            </span>
-            <button type="button" onClick={() => onChange(null)} className="text-[13px] font-medium text-app-muted transition-colors duration-200 hover:text-app-ink">
-              Add another property
-            </button>
-          </div>
-          <PropertyPanel key={selected.id} listing={selected} onRefresh={onRefresh} onAddFromZillow={() => setResume(selected)} onRemoved={() => onChange(null)} />
-        </>
+        <PropertyPanel key={selected.id} listing={selected} onRefresh={onRefresh} onAddFromZillow={() => setResume(selected)} onRemoved={() => onChange(null)} />
       )}
 
       {!selected && (
-        <div className="rounded-2xl border border-app-line bg-app-panel p-4 sm:p-5">
+        <div className="w-full max-w-2xl">
           {uploading
             ? <UploadForm onCreated={createByName} onBack={() => setUploading(false)} />
             : <ZillowLinkStep busy={busy} error={error} onSubmit={(url) => void importLink(url)} onUploadInstead={() => setUploading(true)} />}

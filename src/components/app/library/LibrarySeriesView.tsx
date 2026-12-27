@@ -125,7 +125,7 @@ export const LibrarySeriesView = () => {
 };
 
 const SeriesGrid = ({ series }: { series: LibrarySeriesDto[] }) => (
-  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
     {series.map((s) => <SeriesCard key={s.id} series={s} />)}
   </div>
 );

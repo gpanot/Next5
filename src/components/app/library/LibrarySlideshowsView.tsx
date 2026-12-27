@@ -14,7 +14,7 @@ type Slideshow = { id: string; title: string; caption: string | null; date: stri
 const dayLabel = (date: string) =>
   new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-const GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4';
+const GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6';
 
 /** Every slideshow Autopilot and her listing pages made, newest first. Tap one to read the slides and copy the caption. */
 export const LibrarySlideshowsView = () => {

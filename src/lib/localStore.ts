@@ -65,6 +65,8 @@ export const onboardingModelStore = createLocalStore('next5-onboarding-model');
 export const trialProductStore = createLocalStore('next5-trial-product');
 export const lastSetStore = createLocalStore('next5-last-set');
 export const lastInfluencerStore = createLocalStore('next5-last-influencer');
+/** Pro Videos: the saved prompt tab she used last ("0" to "4"). */
+export const lastProPromptStore = createLocalStore('next5-pro-prompt');
 export const postingTipsStore = createLocalStore('next5-posting-tips-dismissed');
 /** Step-1 details typed before an email check, so the magic link can finish setup without asking again. */
 export const onboardingDraftStore = createLocalStore('next5-onboarding-draft');

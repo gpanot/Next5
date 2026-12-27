@@ -11,6 +11,7 @@ import { apifyWebhookUrl } from '../apify/client';
 import { HttpError } from '../http';
 import { materialKey } from '../storage/keys';
 import { putObject } from '../storage/objectStore';
+import { storeThumbQuietly } from '../storage/thumbs';
 import { MAX_ROOMS_PER_LISTING, brandOnly } from './listings';
 import { mapLimit } from './mapLimit';
 import { tagPhotos } from './photoTags';
@@ -84,7 +85,7 @@ const importPhoto = async (ws: Workspace, listingId: string, candidate: ZillowCa
       },
     });
     const key = materialKey(ws.id, material.id);
-    await putObject(key, jpeg);
+    await Promise.all([putObject(key, jpeg), storeThumbQuietly(key, jpeg)]);
     await prisma.postMaterial.update({ where: { id: material.id }, data: { r2Key: key } });
     return true;
   } catch (err) {

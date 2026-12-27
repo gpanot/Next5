@@ -121,7 +121,7 @@ const GeneratedPhotosGrid = () => {
       {current.items.length === 0 ? (
         <EmptyState illustration={<Images className="h-10 w-10" />} title={favorite ? 'No favourites yet' : 'No photos yet'} body={favorite ? 'Tap the heart on photos you love to find them here.' : 'Create your first batch — it takes about 5 minutes.'} />
       ) : (
-        <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {current.items.map((item, index) => (
             <ResultTile key={item.id} item={item} alt={`${item.batchName} — photo`} selecting={selecting} selected={selected.has(item.id)} onToggleSelect={() => toggle(item.id)} onOpen={() => setOpen(item)} onFavorite={() => void favoriteItem(item)} onDownload={() => item.url && void downloadPhoto(item.batchId, item.id, `next5-${index + 1}.jpg`).catch(() => toast('Download failed', 'error'))} onRedo={() => router.push(`/app/batches/${item.batchId}`)} onArchive={() => void archiveItem(item)} />
           ))}

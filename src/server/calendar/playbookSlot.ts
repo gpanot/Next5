@@ -1,6 +1,7 @@
 // server-only — never import from a 'use client' file.
 // A calendar slot booked by a realtor playbook: what it shows (video or slides) and how far along it is.
 
+import { PRO_PRESET } from '../../lib/proVideo';
 import { getPresignedUrl } from '../../lib/r2';
 import type { PlaybookSlide } from '../../types/business/campaigns';
 import type { SlotPlaybookDto } from '../../types/business/calendar';
@@ -16,7 +17,8 @@ const statusOf = (post: NonNullable<SlotWithItem['campaignPost']>): SlotPlaybook
   return post.mediaStatus as SlotPlaybookDto['status'];
 };
 
-const presetName = (preset: string): string => PRESET_META[preset as RealtorPreset]?.name ?? 'Listing video';
+const presetName = (preset: string): string =>
+  preset === PRO_PRESET ? 'Pro Video' : (PRESET_META[preset as RealtorPreset]?.name ?? 'Listing video');
 
 /** A listing video she put on the day by hand: shown and posted like an Autopilot video. */
 const manualVideoOf = async (video: NonNullable<SlotWithItem['listingVideo']>, caption: string | null): Promise<SlotPlaybookDto> => ({

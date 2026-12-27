@@ -17,6 +17,9 @@ export const tagLabel = (tag: string | null | undefined): string | null => (isPh
 const WEAK_TAGS: readonly PhotoTag[] = ['bath', 'aerial', 'detail', 'floorplan'];
 export const isWeakTag = (tag: string | null | undefined): boolean => isPhotoTag(tag) && WEAK_TAGS.includes(tag);
 
+/** Photos of the home she can pick for one batch of photos of her in it. */
+export const MAX_PICKED_ROOMS = 3;
+
 /** Below this width a photo gives the model little detail to keep. */
 export const LOW_RES_WIDTH = 1000;
 export const isLowRes = (width: number | null | undefined): boolean => typeof width === 'number' && width < LOW_RES_WIDTH;
@@ -48,6 +51,13 @@ export const parseZillowUrl = (raw: string): ZillowLink | null => {
   const match = url.pathname.match(/^(.*?\/(\d{4,})_zpid)\/?/);
   if (!match) return null;
   return { zpid: match[2]!, url: `https://www.zillow.com${match[1]}/` };
+};
+
+/** What to call a property. Some were named with their Zillow link: show the address inside it. */
+export const listingName = (label: string): string => {
+  const slug = label.match(/zillow\.com\/homedetails\/([^/?#]+)/i)?.[1];
+  if (slug && !/_zpid$/i.test(slug)) return slug.replace(/-/g, ' ');
+  return /^https?:\/\//i.test(label) ? 'Home without a name' : label;
 };
 
 export const formatPrice = (cents: number | null | undefined): string | null =>

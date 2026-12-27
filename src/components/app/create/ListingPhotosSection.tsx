@@ -1,15 +1,14 @@
 'use client';
 
-import { ChevronDown, UserRound } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { UserRound } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import type { FormatId } from '../../../config/formats';
 import { useApi } from '../../../hooks/useApi';
-import { useEstimate } from '../../../hooks/useEstimate';
 import { track } from '../../../lib/analytics';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
 import type { Occasion } from '../../../lib/listingOccasions';
 import { lastInfluencerStore, lastSetStore } from '../../../lib/localStore';
-import type { BatchSummaryDto } from '../../../types/business/batches';
+import type { BatchEstimateDto, BatchSummaryDto } from '../../../types/business/batches';
 import type { StudioSetDto } from '../../../types/business/catalog';
 import type { ListingDto } from '../../../types/business/listings';
 import { AppLink, useAppRouter } from '../shell/AppLink';
@@ -21,9 +20,15 @@ import { CreditSummaryBar } from './CreditSummaryBar';
 import { FormatPicker } from './FormatPicker';
 import { InfluencerPicker, type FaceChoice } from './InfluencerPicker';
 import { OccasionPicker } from './OccasionPicker';
+import { RoomPicker } from './RoomPicker';
 import { StyleLine, type Style } from './StyleLine';
 
-type Props = { listing: ListingDto; step: number; initialFace: FaceChoice | null; defaultOpen: boolean };
+const SETS_PATH = '/api/app/sets?product=brand';
+const IDENTITY_PATH = '/api/app/identity?product=brand';
+/** What this tab loads besides the home, to ask for ahead (ListingCreateTabs). */
+export const PHOTOS_PATHS = [SETS_PATH, IDENTITY_PATH, '/api/app/influencers?product=brand&status=active'];
+
+type Props = { listing: ListingDto; step: number; initialFace: FaceChoice | null };
 
 /** No face yet: the photos need one, the videos do not. */
 const NoFace = () => (
@@ -51,19 +56,26 @@ const FaceRow = ({ picker, selfies }: { picker: ReactNode; selfies: Identity[] }
   </>
 );
 
+const estimateOf = (items: number, highRes: boolean, balance: number): BatchEstimateDto => {
+  const credits = items * (highRes ? 2 : 1);
+  return { items, credits, balance, canAfford: balance >= credits };
+};
+
+const hintOf = (picked: number, occasion: Occasion | null): string | undefined =>
+  picked === 0 ? 'Pick 1 to 3 photos of this home.' : occasion ? undefined : 'Pick what’s happening with this home.';
+
 /**
- * Optional, under the videos: photos of her inside this home, one per room photo.
- * Folded by default for Zillow listings, because the house is what viewers came for.
+ * The Photos tab of a property: photos of her inside this home, one per photo she picks (up to 3).
  */
-export const ListingPhotosSection = ({ listing, step, initialFace, defaultOpen }: Props) => {
+export const ListingPhotosSection = ({ listing, step, initialFace }: Props) => {
   const { me, refresh } = useWorkspace();
   const router = useAppRouter();
-  const [open, setOpen] = useState(defaultOpen);
-  const sets = useApi<{ sets: StudioSetDto[] }>('/api/app/sets?product=brand');
-  const identitiesApi = useApi<{ identities: Identity[] }>('/api/app/identity?product=brand');
+  const sets = useApi<{ sets: StudioSetDto[] }>(SETS_PATH, { cached: true });
+  const identitiesApi = useApi<{ identities: Identity[] }>(IDENTITY_PATH, { cached: true });
   const influencersApi = useInfluencers();
   const lastSet = lastSetStore.useValue();
   const lastInfluencerValue = lastInfluencerStore.useValue();
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [occasionPick, setOccasionPick] = useState<Occasion | null>(null);
   const [style, setStyle] = useState<Style>({ wardrobe: null, poseEnergy: null });
   const [faceChoice, setFaceChoice] = useState<FaceChoice | null>(initialFace);
@@ -85,18 +97,18 @@ export const ListingPhotosSection = ({ listing, step, initialFace, defaultOpen }
 
   const usualSet = (sets.data?.sets ?? []).find((s) => s.id === lastSet) ?? sets.data?.sets[0] ?? null;
   const fallback = { wardrobe: usualSet?.wardrobe ?? null, poseEnergy: usualSet?.poseEnergy ?? null };
-  const rooms = listing.rooms.length;
+  // A photo she removed from the home no longer counts.
+  const photoIds = pickedIds.filter((id) => listing.rooms.some((r) => r.id === id));
+  const picked = photoIds.length;
   const occasion = occasionPick ?? listing.occasion;
 
-  const draft = useMemo(() => {
-    if (!open || rooms === 0 || !occasion) return null;
-    return {
-      product: 'brand', kind: 'brand_property', listingId: listing.id, occasion, variations: 1,
-      wardrobe: style.wardrobe ?? fallback.wardrobe, poseEnergy: style.poseEnergy ?? fallback.poseEnergy,
-      formats, highRes, influencerId: influencerId ?? undefined, influencerPhotoId: influencerPhotoId ?? undefined,
-    };
-  }, [open, rooms, occasion, listing.id, style, fallback.wardrobe, fallback.poseEnergy, formats, highRes, influencerId, influencerPhotoId]);
-  const { estimate, error, loading } = useEstimate(draft);
+  const draft = picked === 0 || !occasion ? null : {
+    product: 'brand', kind: 'brand_property', listingId: listing.id, photoIds, occasion, variations: 1,
+    wardrobe: style.wardrobe ?? fallback.wardrobe, poseEnergy: style.poseEnergy ?? fallback.poseEnergy,
+    formats, highRes, influencerId: influencerId ?? undefined, influencerPhotoId: influencerPhotoId ?? undefined,
+  };
+  // Counted here, so the price follows every tap. The server counts and checks it again when she generates.
+  const estimate = draft && me ? estimateOf(picked * formats.length, highRes, me.balance.total) : null;
 
   const submit = async () => {
     if (!draft) return;
@@ -114,44 +126,39 @@ export const ListingPhotosSection = ({ listing, step, initialFace, defaultOpen }
     }
   };
 
-  const toggle = (
-    <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-app-line bg-app-panel p-4 text-left transition-colors duration-200 hover:bg-app-sunken">
-      <span className="min-w-0">
-        <span className="block text-[15px] font-semibold text-app-ink">Photos of you in this home</span>
-        <span className="block text-[13px] text-app-muted">Optional. One photo per room, with you in it.</span>
-      </span>
-      <ChevronDown aria-hidden className={`h-5 w-5 shrink-0 text-app-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-    </button>
-  );
-
-  if (!open) return toggle;
   const picker = influencerList.length > 0
     ? <InfluencerPicker influencers={influencerList} selfieUrl={selfieUrl} value={{ influencerId, photoId: influencerPhotoId }} onChange={setFaceChoice} />
     : null;
 
   return (
     <div className="flex flex-col gap-5">
-      {toggle}
+      <header>
+        <h2 className="text-[17px] font-semibold text-app-ink">Photos of you in this home</h2>
+        <p className="text-[13px] text-app-muted">Pick up to 3 photos of the home. We put you in them.</p>
+      </header>
       {!me?.workspace?.hasIdentity ? <NoFace /> : (
         <>
-          <CreateSection step={step} title="What’s happening?" sub="With this home, right now.">
+          <CreateSection step={step} title="Pick the photos" sub="Up to 3.">
+            <RoomPicker rooms={listing.rooms} value={photoIds} onChange={setPickedIds} />
+          </CreateSection>
+          <CreateSection step={step + 1} title="What’s happening?" sub="With this home, right now.">
             <OccasionPicker value={occasion} onChange={setOccasionPick} fromZillow={!occasionPick && Boolean(listing.occasion)} />
           </CreateSection>
-          <CreateSection step={step + 1} title="Who and how" sub="Pick who is in the photos, then the style details.">
+          <CreateSection step={step + 2} title="Who and how" sub="Pick who is in the photos, then the style details.">
             <div className="flex flex-col gap-3">
               <FaceRow picker={picker} selfies={selfies} />
               <StyleLine value={style} onChange={setStyle} fallback={fallback} />
             </div>
           </CreateSection>
-          <CreateSection step={step + 2} title="Formats" sub="Each format is created at its own shape and counts as a photo.">
+          <CreateSection step={step + 3} title="Formats" sub="Each format is created at its own shape and counts as a photo.">
             <FormatPicker value={formats} onChange={setFormats} highRes={highRes} onHighRes={setHighRes} highResAllowed={Boolean(me.plan?.highRes)} />
           </CreateSection>
           <CreditSummaryBar
-            breakdown={`${rooms} photo${rooms === 1 ? '' : 's'} × ${formats.length} format${formats.length > 1 ? 's' : ''}${highRes ? ' × 2 (high-res)' : ''}`}
+            breakdown={`${picked} photo${picked === 1 ? '' : 's'} × ${formats.length} format${formats.length > 1 ? 's' : ''}${highRes ? ' × 2 (high-res)' : ''}`}
             estimate={estimate}
-            error={submitError ?? error}
-            hint={rooms > 0 && !occasion ? 'Pick what’s happening with this home.' : undefined}
-            loading={loading}
+            error={submitError}
+            hint={hintOf(picked, occasion)}
+            loading={false}
             submitting={submitting}
             disabled={!draft}
             onSubmit={submit}

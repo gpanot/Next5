@@ -5,6 +5,7 @@ import { isPackId, type PackId } from '../../config/shots';
 import { isShopPickableModel, REAPI_MODELS, type ReapiModelId } from '../../config/reapiModels';
 import { POSE_ENERGIES, WARDROBES, type PoseEnergyId, type WardrobeId } from '../../content/business/catalog/types';
 import { isOccasion, type Occasion } from '../../lib/listingOccasions';
+import { MAX_PICKED_ROOMS } from '../../lib/listingPhotos';
 import { HttpError } from '../http';
 import type { IdentityLock } from './composer/portraitClone';
 
@@ -29,6 +30,8 @@ export type BrandPropertyDraft = {
   kind: 'brand_property';
   listingId: string;
   occasion: Occasion;
+  /** The photos of the home she picked, 1 to MAX_PICKED_ROOMS. */
+  photoIds: string[];
   /** Looks per photo (1-3). */
   variations: number;
   /** Null: her latest set's look. */
@@ -121,13 +124,21 @@ const parseId = (value: unknown, label: string): string => {
 const optionalId = <T extends string>(value: unknown, allowed: readonly { id: T }[]): T | null =>
   allowed.some((a) => a.id === value) ? (value as T) : null;
 
-/** The count comes from her photos, not a picker, and the occasion is never assumed. */
+/** Only the photos she picked are made: never the whole gallery. */
+const parsePickedRooms = (value: unknown): string[] => {
+  const ids = Array.isArray(value) ? [...new Set(value.map((id) => parseId(id, 'photo')))] : [];
+  if (ids.length === 0 || ids.length > MAX_PICKED_ROOMS) throw bad(`Pick 1 to ${MAX_PICKED_ROOMS} photos of this home.`);
+  return ids;
+};
+
+/** The count comes from the photos she picked, and the occasion is never assumed. */
 const parsePropertyDraft = (body: Record<string, unknown>, formats: FormatId[], highRes: boolean, influencerKey?: string): BrandPropertyDraft => {
   if (!isOccasion(body.occasion)) throw bad('Pick what is happening with this home.');
   return {
     kind: 'brand_property',
     listingId: parseId(body.listingId, 'property'),
     occasion: body.occasion,
+    photoIds: parsePickedRooms(body.photoIds),
     variations: Number(body.variations ?? 2),
     wardrobe: optionalId(body.wardrobe, WARDROBES),
     poseEnergy: optionalId(body.poseEnergy, POSE_ENERGIES),

@@ -6,7 +6,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { prisma } from '../../../src/lib/db';
 import { expandDraft } from '../../../src/server/generation/expand';
 import { parseDraft } from '../../../src/server/generation/draft';
-import { archiveListing, getListing, listListings, removeRoom, replaceRoom, toListingDto } from '../../../src/server/listings/listings';
+import { archiveListing, getListing, listListings, replaceRoom, toListingDto } from '../../../src/server/listings/listings';
+import { removeRoom } from '../../../src/server/listings/roomTrash';
 import { addZillowPhotos, refreshZillowImport, startZillowImport, startZillowSync } from '../../../src/server/listings/zillowImport';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
@@ -86,7 +87,7 @@ describe('Zillow import', () => {
   it('lets her remove photos and add them back from Zillow', async () => {
     const { ws, listing } = await imported();
     const property = await getListing(ws.id, listing.id);
-    for (const m of property.materials.slice(0, 3)) await removeRoom(ws.id, m.id);
+    for (const m of property.materials.slice(0, 3)) await removeRoom(ws.id, listing.id, m.id);
     const dto = await toListingDto(await getListing(ws.id, listing.id));
     expect(dto.rooms).toHaveLength(17);
     const removed = dto.candidates.filter((c) => !c.imported);
@@ -100,10 +101,10 @@ describe('Zillow import', () => {
   it('builds a listing batch only from the photos she kept', async () => {
     const { ws, listing } = await imported();
     const property = await getListing(ws.id, listing.id);
-    for (const m of property.materials.slice(2)) await removeRoom(ws.id, m.id);
+    for (const m of property.materials.slice(2)) await removeRoom(ws.id, listing.id, m.id);
     await prisma.identityReference.create({ data: { workspaceId: ws.id, kind: 'face', r2Key: 'face.jpg' } });
     // A property batch needs no set and no theme — only what is happening with the home.
-    const draft = parseDraft({ product: 'brand', kind: 'brand_property', formats: ['portrait_4_5'], listingId: listing.id, occasion: 'just_listed', variations: 2 });
+    const draft = parseDraft({ product: 'brand', kind: 'brand_property', formats: ['portrait_4_5'], listingId: listing.id, photoIds: property.materials.slice(0, 2).map((m) => m.id), occasion: 'just_listed', variations: 2 });
     const expanded = await expandDraft(ws, draft);
     expect(expanded.items).toHaveLength(4);
     expect(expanded.items.every((i) => i.materialId)).toBe(true);
@@ -112,7 +113,7 @@ describe('Zillow import', () => {
   it('refreshes status and price without adding back photos she removed', async () => {
     const { ws, listing } = await imported();
     await prisma.listing.update({ where: { id: listing.id }, data: { label: 'My listing', status: 'for_sale', priceCents: 1 } });
-    await removeRoom(ws.id, (await getListing(ws.id, listing.id)).materials[0]!.id);
+    await removeRoom(ws.id, listing.id, (await getListing(ws.id, listing.id)).materials[0]!.id);
 
     const syncing = await startZillowSync(ws, listing.id);
     expect((await toListingDto(syncing)).syncing).toBe(true);

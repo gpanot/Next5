@@ -2,13 +2,12 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { listingName } from '../../../lib/listingPhotos';
 import type { ListingDto } from '../../../types/business/listings';
 import { CreateSection } from './CreateSection';
 import type { FaceChoice } from './InfluencerPicker';
-import { ListingPhotosSection } from './ListingPhotosSection';
+import { ListingCreateTabs } from './ListingCreateTabs';
 import { ListingPicker } from './ListingPicker';
-import { ListingSlideshowsPanel } from './ListingSlideshowsPanel';
-import { ListingVideosPanel } from './ListingVideosPanel';
 
 type Props = {
   listings: ListingDto[];
@@ -19,8 +18,8 @@ type Props = {
 };
 
 /**
- * Realtors only: one property's page. The house is the star, so the videos come first;
- * photos of her inside the home are an optional extra below them.
+ * Realtors only: one property's page. The listing first, then tabs for what to make from it:
+ * videos, slideshows, or photos of her inside the home.
  * Old deep links (?theme=, ?set=) just land here; ?influencerId= preselects the face for those photos.
  */
 export const BrandCreateFlow = ({ listings, onRefresh, listingId, onSelect }: Props) => {
@@ -32,7 +31,6 @@ export const BrandCreateFlow = ({ listings, onRefresh, listingId, onSelect }: Pr
 
   // The import's own copy covers the moment before the list refreshes.
   const listing = listings.find((l) => l.id === listingId) ?? (imported?.id === listingId ? imported : null);
-  const fromZillow = listing?.source === 'zillow';
   // Videos and slideshows need the photos: wait until a Zillow import has finished.
   const ready = listing?.importStatus === 'ready';
 
@@ -44,25 +42,11 @@ export const BrandCreateFlow = ({ listings, onRefresh, listingId, onSelect }: Pr
 
   return (
     <div className="flex flex-col gap-5">
-      <CreateSection step={1} title={listing ? 'Your listing' : 'Add a property'}>
+      <CreateSection step={1} title={listing ? listingName(listing.label) : 'Add a property'}>
         <ListingPicker listings={listing ? listings : []} value={listing?.id ?? null} onChange={onSelect} onRefresh={onRefresh} onAdded={onAdded} />
       </CreateSection>
 
-      {listing && ready && (fromZillow || listing.rooms.length > 0) && (
-        <CreateSection step={2} title="Create videos of this home" sub="Pick a length, then make any style. Voice, music and captions included.">
-          <ListingVideosPanel key={listing.id} listingId={listing.id} />
-        </CreateSection>
-      )}
-
-      {listing && ready && fromZillow && (
-        <CreateSection step={3} title="Create slideshows of this home" sub="Pick a theme, then make any slideshow. Real photos, words and caption included.">
-          <ListingSlideshowsPanel key={listing.id} listingId={listing.id} />
-        </CreateSection>
-      )}
-
-      {listing && ready && fromZillow && (
-        <ListingPhotosSection key={listing.id} listing={listing} step={4} initialFace={initialFace} defaultOpen={false} />
-      )}
+      {listing && ready && <ListingCreateTabs key={listing.id} listing={listing} initialFace={initialFace} />}
     </div>
   );
 };

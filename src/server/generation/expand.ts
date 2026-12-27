@@ -219,14 +219,18 @@ const resolveStyle = async (workspace: Workspace, draft: BrandPropertyDraft) => 
 };
 
 /**
- * Property batch: every photo comes from one she gave us, looks × photos × formats.
+ * Property batch: every photo comes from one she gave us and picked, looks × picked photos × formats.
  * There is no stock location and no theme scene here by design — inventing a room, or asking
  * for a balcony her home does not have, misrepresents it (12-listing-mode-plan, 14-property-create-plan).
  */
 const expandProperty = async (workspace: Workspace, draft: BrandPropertyDraft, now: Date): Promise<ExpandedBatch> => {
   const listing = await getListing(workspace.id, draft.listingId);
-  const rooms = roomsFor(listing);
-  if (rooms.length === 0) throw new HttpError(400, 'no_rooms', 'Add at least one photo of this property first.');
+  const all = roomsFor(listing);
+  if (all.length === 0) throw new HttpError(400, 'no_rooms', 'Add at least one photo of this property first.');
+  const rooms = draft.photoIds.flatMap((id) => all.find((r) => r.id === id) ?? []);
+  if (rooms.length === 0 || rooms.length < draft.photoIds.length) {
+    throw new HttpError(400, 'photo_not_found', 'One of these photos is no longer on this property. Pick again.');
+  }
   const [identity, style] = await Promise.all([resolveBrandIdentity(workspace, draft.influencerKey), resolveStyle(workspace, draft)]);
   const looks = clampVariations(draft.variations);
 

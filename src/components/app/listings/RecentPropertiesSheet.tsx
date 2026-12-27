@@ -2,6 +2,7 @@
 
 import { Check, Home, Loader2 } from 'lucide-react';
 import { formatRelative } from '../../../lib/dates';
+import { listingName } from '../../../lib/listingPhotos';
 import type { ListingDto } from '../../../types/business/listings';
 import { Sheet } from '../../ui/Sheet';
 
@@ -45,7 +46,7 @@ export const RecentPropertiesSheet = ({ listings, value, onPick, onClose }: Prop
             >
               <Cover listing={l} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-medium text-app-ink">{l.label}</span>
+                <span className="block truncate text-[14px] font-medium text-app-ink">{listingName(l.label)}</span>
                 <span className="block truncate text-[12px] text-app-muted">
                   {[l.source === 'zillow' ? 'Zillow' : 'Your photos', l.statusLabel, detail, formatRelative(l.createdAt)].filter(Boolean).join(' · ')}
                 </span>
