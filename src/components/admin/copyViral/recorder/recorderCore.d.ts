@@ -15,6 +15,11 @@ export const store: {
 };
 
 export const pickMimeType: () => string;
+/** Phones and tablets (touch, no hover). */
+export const isMobile: () => boolean;
+export const isIOS: () => boolean;
+/** A stream MediaRecorder can record: every track live, the video track not muted. */
+export const streamHealthy: (stream: MediaStream | null) => boolean;
 
 export class Devices {
   constructor(onChange: () => void, keyPrefix?: string);
@@ -26,6 +31,8 @@ export class Devices {
   cameraId: string;
   micId: string;
   open(wide: boolean): Promise<void>;
+  /** The current stream when it can record, else a fresh one. */
+  ensure(): Promise<MediaStream | null>;
   setCamera(id: string, wide: boolean): Promise<void>;
   setMic(id: string, wide: boolean): Promise<void>;
   close(): void;
@@ -45,7 +52,8 @@ export class Recorder {
   elapsedMs: number;
   take: Take | null;
   readonly busy: boolean;
-  start(stream: MediaStream | null): void;
+  /** `ensure` returns a recordable stream at the end of the countdown, reopening the camera if needed. */
+  start(stream: MediaStream | null, ensure?: () => Promise<MediaStream | null>): void;
   stop(): void;
   discard(): void;
   warm(stream: MediaStream | null): void;
@@ -57,8 +65,9 @@ export const followPointer: (script: string[], heard: string[]) => number;
 export const followSupported: () => boolean;
 
 export class VoiceFollow {
-  constructor(onRead: (read: number) => void);
-  start(script: string[], lang?: string): void;
+  /** `onStatus` reports why nothing is heard; null once it hears again. */
+  constructor(onRead: (read: number) => void, onStatus?: (text: string | null) => void);
+  start(script: string[], lang?: string, audioTrack?: MediaStreamTrack | null): void;
   stop(): void;
   prime(lang?: string): void;
 }
