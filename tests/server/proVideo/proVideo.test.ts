@@ -87,8 +87,8 @@ describe('readMuseTask', () => {
 });
 
 describe('averageTimes', () => {
-  it('averages measured videos per length', () => {
+  it('averages measured videos per length, without the ones noticed late', () => {
     const row = (duration: number, genMs?: number) => ({ props: { duration, genMs } });
-    expect(averageTimes([row(10, 100), row(10, 200), row(10), row(20)])).toEqual({ 10: 150, 20: null });
+    expect(averageTimes([row(10, 100), row(10, 200), row(10), row(10, 26 * 60_000), row(20)])).toEqual({ 10: 150, 20: null });
   });
 });

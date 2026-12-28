@@ -19,7 +19,7 @@ import { getListing, roomsFor } from '../listings/listings';
 import { toListingVideoDto } from '../realtorVideo/jobs';
 import { downloadUrl } from '../shorts/download';
 import { getObject } from '../storage/objectStore';
-import { MUSE_VIDEO_MODEL, checkMuseVideo, submitMuseVideo } from './museVideo';
+import { MUSE_VIDEO_MODEL, checkMuseVideo, submitMuseVideo, type MuseState } from './museVideo';
 
 /** What a pro row keeps in listing_videos.props. */
 export type ProProps = StartProVideoBody & {
@@ -27,6 +27,8 @@ export type ProProps = StartProVideoBody & {
   taskId?: string;
   /** From "Make this video" to ready. Only set when someone was watching, so the average stays true. */
   genMs?: number;
+  /** When the clip was first seen finished at reAPI, before it was saved. */
+  doneAt?: string;
 };
 
 const POLL_MS = 10_000;
@@ -34,12 +36,16 @@ const POLL_MS = 10_000;
 const WATCH_MS = 270_000;
 /** One check at a time: a row checked this recently is left alone. */
 const LEASE_MS = 8_000;
+/** Time one caller gets to copy the finished clip to our storage: `updatedAt` sits in the future until then. */
+const SAVE_LEASE_MS = 4 * 60_000;
 /** Checked less than this ago: the finish time is accurate enough for the average. */
 const WATCHED_MS = 45_000;
 /** No task id after this long: the request that started it died. */
 const SUBMIT_TIMEOUT_MS = 6 * 60_000;
 const GIVE_UP_MS = 2 * 60 * 60_000;
 const AVERAGE_SAMPLE = 100;
+/** Muse takes 3 to 5 minutes. A longer time means the clip was noticed late, so it stays out of the average. */
+const MAX_MEASURED_MS = 15 * 60_000;
 
 const propsOf = (row: Pick<ListingVideo, 'props'>): ProProps => (row.props ?? {}) as unknown as ProProps;
 const asJson = (props: ProProps): Prisma.InputJsonValue => props as unknown as Prisma.InputJsonValue;
@@ -88,17 +94,48 @@ const submit = async (row: ListingVideo, photos: readonly PostMaterial[]): Promi
   await prisma.listingVideo.update({ where: { id: row.id }, data: { props: asJson({ ...props, photoKeys, taskId }), renderStartedAt: new Date() } });
 };
 
-const saveVideo = async (row: ListingVideo, videoUrl: string, costMicros: number, watched: boolean): Promise<void> => {
-  const finishedAt = new Date();
+type DoneTask = Extract<MuseState, { state: 'done' }>;
+
+/**
+ * Reserves the save for one caller: every open page checks the same video, and many copies of one clip moving at once
+ * are so slow that none gets through. Returns the row to save, or null when someone else is saving it.
+ * The making time is kept here, the first time the clip is seen finished, so a slow or repeated save never counts.
+ */
+const claimSave = async (row: ListingVideo, watched: boolean): Promise<ListingVideo | null> => {
+  const props = propsOf(row);
+  const now = new Date();
+  const seen = props.doneAt ? {} : { doneAt: now.toISOString(), ...(watched ? { genMs: now.getTime() - row.createdAt.getTime() } : {}) };
+  const next = asJson({ ...props, ...seen });
+  const { count } = await prisma.listingVideo.updateMany({
+    where: { id: row.id, status: 'preparing', updatedAt: { lte: now } },
+    data: { props: next, updatedAt: new Date(now.getTime() + SAVE_LEASE_MS) },
+  });
+  return count === 1 ? { ...row, props: next as Prisma.JsonValue } : null;
+};
+
+const saveVideo = async (row: ListingVideo, { videoUrl, costMicros }: DoneTask): Promise<void> => {
   const videoKey = await uploadToR2(`listing-videos/${row.id}/video.mp4`, await downloadUrl(videoUrl), 'video/mp4');
   if (!videoKey) throw new Error('R2 is not configured');
-  const genMs = finishedAt.getTime() - row.createdAt.getTime();
+  const { doneAt } = propsOf(row);
   const { count } = await prisma.listingVideo.updateMany({
     where: { id: row.id, status: 'preparing' },
-    data: { status: 'ready', videoKey, costUsdMicros: costMicros, renderFinishedAt: finishedAt, props: asJson({ ...propsOf(row), ...(watched ? { genMs } : {}) }) },
+    data: { status: 'ready', videoKey, costUsdMicros: costMicros, renderFinishedAt: doneAt ? new Date(doneAt) : new Date() },
   });
-  // Two checks can both see the finished clip; only the one that saved it books the cost.
+  // A save that outlived its lease can run twice; only the one that saved it books the cost.
   if (count === 1) recordCost({ provider: 'reapi', model: MUSE_VIDEO_MODEL, usdMicros: costMicros });
+};
+
+/** Saves the finished clip unless someone else is doing it. A save that breaks frees the video for the next check. */
+const finish = async (row: ListingVideo, task: DoneTask, watched: boolean): Promise<void> => {
+  const claimed = await claimSave(row, watched);
+  if (!claimed) return;
+  try {
+    await saveVideo(claimed, task);
+  } catch (err) {
+    if (Date.now() - row.createdAt.getTime() > GIVE_UP_MS) return void (await fail(row.id, err));
+    await prisma.listingVideo.updateMany({ where: { id: row.id, status: 'preparing' }, data: { updatedAt: new Date() } });
+    throw err;
+  }
 };
 
 /** Checks one video being made and saves it when done. Returns false once there is nothing left to wait for. */
@@ -118,7 +155,7 @@ const advance = async (id: string): Promise<boolean> => {
   if (claim.count === 0) return true;
 
   const task = await checkMuseVideo(taskId, duration);
-  if (task.state === 'done') await saveVideo(row, task.videoUrl, task.costMicros, sinceCheck < WATCHED_MS);
+  if (task.state === 'done') await finish(row, task, sinceCheck < WATCHED_MS);
   else if (task.state === 'failed') await fail(id, task.error);
   else if (age > GIVE_UP_MS) await fail(id, 'Muse took too long');
   else return true;
@@ -165,7 +202,7 @@ export const startProVideo = async (ws: Workspace, listingId: string, body: Reco
 /** Average making time per length over the latest measured videos, all workspaces together. */
 export const averageTimes = (rows: readonly Pick<ListingVideo, 'props'>[]): ProAverages => {
   const averageOf = (duration: number): number | null => {
-    const times = rows.map(propsOf).flatMap((p) => (p.duration === duration && typeof p.genMs === 'number' ? [p.genMs] : []));
+    const times = rows.map(propsOf).flatMap((p) => (p.duration === duration && typeof p.genMs === 'number' && p.genMs <= MAX_MEASURED_MS ? [p.genMs] : []));
     return times.length > 0 ? Math.round(times.reduce((sum, ms) => sum + ms, 0) / times.length) : null;
   };
   return Object.fromEntries(PRO_DURATIONS.map((d) => [d, averageOf(d)])) as ProAverages;

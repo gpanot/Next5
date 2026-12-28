@@ -4,12 +4,12 @@ import type { MuseState } from '../../../src/server/proVideo/museVideo';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
 const later: (() => unknown)[] = [];
-const muse = vi.hoisted(() => ({ check: vi.fn<() => Promise<MuseState>>(), cost: vi.fn() }));
+const muse = vi.hoisted(() => ({ check: vi.fn<() => Promise<MuseState>>(), cost: vi.fn(), download: vi.fn<() => Promise<Buffer>>() }));
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), after: (fn: () => unknown) => later.push(fn) }));
 vi.mock('../../../src/server/proVideo/museVideo', () => ({ MUSE_VIDEO_MODEL: 'muse-video', submitMuseVideo: vi.fn(), checkMuseVideo: muse.check }));
 // The real one writes without waiting, which can collide with the table reset of the next test.
 vi.mock('../../../src/server/costs/ledger', async (original) => ({ ...(await original<object>()), recordCost: muse.cost }));
-vi.mock('../../../src/server/shorts/download', () => ({ downloadUrl: async () => Buffer.from('mp4') }));
+vi.mock('../../../src/server/shorts/download', () => ({ downloadUrl: muse.download }));
 vi.mock('../../../src/lib/r2', async (original) => ({
   ...(await original<object>()),
   uploadToR2: async (key: string) => key,
@@ -25,6 +25,7 @@ beforeEach(async () => {
   later.length = 0;
   muse.check.mockReset();
   muse.cost.mockReset();
+  muse.download.mockReset().mockResolvedValue(Buffer.from('mp4'));
   await resetBusinessTables();
 });
 afterAll(() => prisma.$disconnect());
@@ -89,6 +90,40 @@ describe('Pro Video jobs', () => {
     expect((await listProVideos(ws, listing.id)).videos[0]?.status).toBe('failed');
     expect(await refundFailedItems(ws.id)).toBe(1);
     expect(await balance(ws.id)).toBe(before + 1);
+  });
+
+  it('copies a finished clip once, however many pages are checking it', async () => {
+    const { ws, listing } = await started(10);
+    muse.check.mockResolvedValue({ state: 'done', videoUrl: 'https://v', costMicros: 100_000 });
+    let release = (): void => undefined;
+    muse.download.mockImplementation(() => new Promise((resolve) => { release = () => resolve(Buffer.from('mp4')); }));
+    await listProVideos(ws, listing.id);
+    const saving = runLater();
+    await vi.waitFor(() => expect(muse.download).toHaveBeenCalledOnce());
+    // A minute into a slow copy, other pages check again.
+    await prisma.$executeRaw`UPDATE listing_videos SET updated_at = updated_at - interval '60 seconds'`;
+    for (let i = 0; i < 3; i++) await listProVideos(ws, listing.id);
+    await runLater();
+    expect(muse.download).toHaveBeenCalledOnce();
+    release();
+    await saving;
+    expect((await listProVideos(ws, listing.id)).videos[0]?.status).toBe('ready');
+    expect(muse.cost).toHaveBeenCalledOnce();
+  });
+
+  it('tries a broken save again and keeps the first finish time', async () => {
+    const { ws, listing } = await started(10);
+    muse.check.mockResolvedValue({ state: 'done', videoUrl: 'https://v', costMicros: 100_000 });
+    muse.download.mockRejectedValueOnce(new Error('timeout'));
+    await listProVideos(ws, listing.id);
+    await runLater();
+    // 100 s later the next page load checks again.
+    await prisma.$executeRaw`UPDATE listing_videos SET created_at = created_at - interval '100 seconds', updated_at = updated_at - interval '100 seconds'`;
+    await listProVideos(ws, listing.id);
+    await runLater();
+    const { videos, averageMs } = await listProVideos(ws, listing.id);
+    expect(videos[0]?.status).toBe('ready');
+    expect(averageMs[10]).toBeLessThan(130_000);
   });
 
   it('keeps going when a check cannot reach reAPI', async () => {
