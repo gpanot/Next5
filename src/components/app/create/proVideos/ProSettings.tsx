@@ -1,9 +1,9 @@
 'use client';
 
-import { Eye, Sparkles } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PRO_DURATIONS, PRO_RATIOS, maxProPhotos, type ProDuration, type ProRatio } from '../../../../lib/proVideo';
-import { AppButton } from '../../../ui/AppButton';
+import { SuggestButton } from './SuggestButton';
 
 type ChoiceProps = { active: boolean; onClick: () => void; children: ReactNode };
 
@@ -33,6 +33,7 @@ const RATIO_INFO: Record<ProRatio, { sub: string; shape: string }> = {
 type Props = {
   aspect: ProRatio;
   duration: ProDuration;
+  /** Once there are photo sets, the button moves next to them. */
   suggested: boolean;
   suggesting: boolean;
   onAspect: (aspect: ProRatio) => void;
@@ -68,9 +69,7 @@ export const ProSettings = ({ aspect, duration, suggested, suggesting, onAspect,
       </fieldset>
     </div>
     <div className="flex flex-wrap items-center gap-3">
-      <AppButton size="lg" variant={suggested ? 'secondary' : 'primary'} loading={suggesting} onClick={onSuggest} iconLeft={<Sparkles aria-hidden className="h-4 w-4" />}>
-        {suggesting ? 'Checking your photos…' : suggested ? 'Suggest again' : 'Suggest photos'}
-      </AppButton>
+      {!suggested && <SuggestButton suggesting={suggesting} onSuggest={onSuggest} />}
       <button
         type="button"
         onClick={onPreview}

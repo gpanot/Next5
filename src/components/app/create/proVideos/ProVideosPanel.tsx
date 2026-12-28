@@ -2,7 +2,7 @@
 
 import { Clapperboard, Clock } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
-import { PRO_MIN_PHOTOS, maxProPhotos, type ProDuration, type ProRatio } from '../../../../lib/proVideo';
+import { PRO_MIN_PHOTOS, maxProPhotos } from '../../../../lib/proVideo';
 import type { ListingDto } from '../../../../types/business/listings';
 import { AppButton } from '../../../ui/AppButton';
 import { ErrorState } from '../../../ui/ErrorState';
@@ -14,8 +14,10 @@ import { BatchCard } from './BatchCard';
 import { PromptTabs } from './PromptTabs';
 import { ProSettings } from './ProSettings';
 import { ProVideoList } from './ProVideoList';
+import { SuggestButton } from './SuggestButton';
+import { useProDraft } from './useProDraft';
 import { useProPrompts } from './useProPrompts';
-import { useProBatches, useProVideos } from './useProVideos';
+import { useProVideos } from './useProVideos';
 
 /** "about 3 min 20 s" */
 const timeLabel = (ms: number): string => {
@@ -35,12 +37,12 @@ const BatchSkeleton = () => (
 export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
   const group = useId();
   const list = useRef<HTMLDivElement>(null);
-  const [aspect, setAspect] = useState<ProRatio>('9:16');
-  const [duration, setDuration] = useState<ProDuration>(10);
   const [previewing, setPreviewing] = useState(false);
   const [addingTo, setAddingTo] = useState<number | null>(null);
   const pro = useProVideos(listing.id);
-  const sets = useProBatches(listing.id);
+  const sets = useProDraft(listing.id);
+  const { aspect, duration } = sets;
+  const suggested = sets.batches.length > 0;
   const prompts = useProPrompts();
 
   const max = maxProPhotos(duration);
@@ -61,21 +63,28 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
         <ProSettings
           aspect={aspect}
           duration={duration}
-          suggested={sets.batches.length > 0}
+          suggested={suggested}
           suggesting={sets.suggesting}
-          onAspect={setAspect}
-          onDuration={setDuration}
+          onAspect={(next) => sets.set({ aspect: next })}
+          onDuration={(next) => sets.set({ duration: next })}
           onPreview={() => setPreviewing(true)}
-          onSuggest={() => void sets.suggest(duration, aspect)}
+          onSuggest={sets.suggest}
         />
-        {sets.error && <StartError message={sets.error} noCredits={false} />}
+        {sets.error && !suggested && <StartError message={sets.error} noCredits={false} />}
       </CreateSection>
 
-      {(sets.suggesting || sets.batches.length > 0) && (
+      {(sets.suggesting || suggested) && (
         <CreateSection step={3} title="Pick your photos" sub="Choose a set. Remove or add photos before you make the video.">
+          {suggested && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <SuggestButton again suggesting={sets.suggesting} onSuggest={sets.suggest} />
+              <span className="text-[13px] text-app-muted">Want other photos? Get new sets.</span>
+            </div>
+          )}
+          {sets.error && suggested && <StartError message={sets.error} noCredits={false} />}
           {sets.suggesting ? <BatchSkeleton /> : (
             <>
-              {!sets.checked && <p className="text-[13px] text-app-muted">The AI could not check the photos this time. Start from these, or press “Suggest again”.</p>}
+              {!sets.checked && <p className="text-[13px] text-app-muted">The AI could not check the photos this time. Start from these, or press “Suggest photos”.</p>}
               <div role="radiogroup" aria-label="Photo sets" className="flex flex-col gap-3">
                 {sets.batches.map((batch, i) => (
                   <BatchCard
@@ -85,9 +94,9 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
                     max={max}
                     group={group}
                     picked={i === sets.picked}
-                    onPick={() => sets.setPicked(i)}
-                    onRemove={(id) => { sets.setPicked(i); sets.setPhotos(i, batch.photoIds.filter((p) => p !== id)); }}
-                    onAdd={() => { sets.setPicked(i); setAddingTo(i); }}
+                    onPick={() => sets.set({ picked: i })}
+                    onRemove={(id) => sets.setPhotos(i, batch.photoIds.filter((p) => p !== id))}
+                    onAdd={() => { sets.set({ picked: i }); setAddingTo(i); }}
                   />
                 ))}
               </div>

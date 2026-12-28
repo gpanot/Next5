@@ -4,6 +4,9 @@ import type { ListingVideoDto } from './listingVideos';
 /** A set of photos Gemini suggests for one Pro Video, in tour order (src/server/proVideo/batches.ts). */
 export type ProBatchDto = { title: string; reason: string; photoIds: string[] };
 
+/** Body of that call. `seen`: photo ids of the sets on her screen, so she gets other ones. */
+export type SuggestProBody = { duration: ProDuration; aspect: ProRatio; seen: string[][] };
+
 /** POST /api/app/listings/:id/pro-videos/suggest. `checked` is false when the AI could not read the photos. */
 export type ProBatchesResponse = { batches: ProBatchDto[]; checked: boolean };
 

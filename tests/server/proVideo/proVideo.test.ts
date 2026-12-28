@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { maxProPhotos } from '../../../src/lib/proVideo';
-import { readBatches } from '../../../src/server/proVideo/batches';
+import { readBatches, seenNote } from '../../../src/server/proVideo/batches';
+import { EMPTY_DRAFT, parseDraft } from '../../../src/components/app/create/proVideos/proDraft';
 import { averageTimes, parseProInput } from '../../../src/server/proVideo/jobs';
 import { readMuseTask } from '../../../src/server/proVideo/museVideo';
 
@@ -27,6 +28,28 @@ describe('readBatches', () => {
 
   it('returns at most 3 sets', () => {
     expect(readBatches({ batches: Array(5).fill({ photos: [1, 2] }) }, ids, 20)).toHaveLength(3);
+  });
+});
+
+describe('seenNote', () => {
+  it('names the sets she has by photo number and ignores unknown ids', () => {
+    expect(seenNote([['p3', 'p1', 'gone'], ['gone']], ids)).toContain('new ones: [3, 1].');
+  });
+
+  it.each([[undefined], ['x'], [[]], [[null, 4]]])('is empty without sets: %j', (seen) => {
+    expect(seenNote(seen, ids)).toBe('');
+  });
+});
+
+describe('parseDraft', () => {
+  const draft = { aspect: '16:9', duration: 20, batches: [{ title: 'Tour', reason: '', photoIds: ['p1'] }, { title: 'Best', reason: 'x', photoIds: [] }], picked: 1, checked: false };
+
+  it('gives back what was stored', () => {
+    expect(parseDraft(JSON.stringify(draft))).toEqual(draft);
+  });
+
+  it.each([[null], ['{'], ['null'], ['{"batches":[null,1],"picked":4,"duration":15}']])('falls back on junk: %s', (stored) => {
+    expect(parseDraft(stored)).toEqual(EMPTY_DRAFT);
   });
 });
 

@@ -40,6 +40,16 @@ export const readBatches = (reply: Record<string, unknown> | null, ids: readonly
   }).slice(0, MAX_BATCHES);
 };
 
+/** Tells Gemini which sets she already has, by photo number. Empty when there are none. Unknown ids are ignored. */
+export const seenNote = (seen: unknown, ids: readonly string[]): string => {
+  const sets = (Array.isArray(seen) ? seen : []).slice(0, MAX_BATCHES).flatMap((set: unknown) => {
+    const numbers = Array.isArray(set) ? [...new Set(set.map((id) => ids.indexOf(id) + 1))].filter((n) => n > 0) : [];
+    return numbers.length > 0 ? [`[${numbers.join(', ')}]`] : [];
+  });
+  if (sets.length === 0) return '';
+  return `She already has these sets and wants new ones: ${sets.join(', ')}. Suggest different sets with new ideas. Use photos outside these sets as much as the rules above allow, and never return one of these sets again.`;
+};
+
 /** When Gemini cannot answer: the first good photos, so she can still go on by hand. */
 const fallbackBatch = (rooms: readonly PostMaterial[], duration: ProDuration): ProBatchDto => {
   const good = rooms.filter((r) => !isWeakTag(r.tag));
@@ -53,13 +63,14 @@ const thumbDataUrl = async (key: string): Promise<string | null> => {
   return thumb ? `data:image/jpeg;base64,${thumb.toString('base64')}` : null;
 };
 
-export const suggestBatches = async (rooms: readonly PostMaterial[], duration: ProDuration, aspect: ProRatio): Promise<ProBatchesResponse> => {
+export const suggestBatches = async (rooms: readonly PostMaterial[], duration: ProDuration, aspect: ProRatio, seen?: unknown): Promise<ProBatchesResponse> => {
   if (rooms.length < PRO_MIN_PHOTOS) throw new HttpError(400, 'listing_no_photos', `Add at least ${PRO_MIN_PHOTOS} photos of this home first.`);
   const loaded = await mapLimit(rooms, 20, async (room) => ({ room, url: await thumbDataUrl(room.r2Key) }));
   const photos = loaded.filter((p): p is { room: PostMaterial; url: string } => p.url !== null);
+  const ids = photos.map((p) => p.room.id);
   const reply = await openRouterChat(
     [
-      { role: 'system', content: systemPrompt(duration, aspect) },
+      { role: 'system', content: [systemPrompt(duration, aspect), seenNote(seen, ids)].filter(Boolean).join('\n') },
       {
         role: 'user',
         content: photos.flatMap(({ room, url }, i) => [
@@ -70,6 +81,6 @@ export const suggestBatches = async (rooms: readonly PostMaterial[], duration: P
     ],
     { model: GEMINI_FLASH, maxTokens: 3_000, reasoning: 'low', timeoutMs: 80_000 },
   );
-  const batches = readBatches(parseJsonObject(reply), photos.map((p) => p.room.id), duration);
+  const batches = readBatches(parseJsonObject(reply), ids, duration);
   return batches.length > 0 ? { batches, checked: true } : { batches: [fallbackBatch(rooms, duration)], checked: false };
 };

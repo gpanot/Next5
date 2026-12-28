@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import { useApi } from '../../../../hooks/useApi';
 import { track } from '../../../../lib/analytics';
 import { ApiError, apiFetch } from '../../../../lib/apiClient';
-import type { ProDuration, ProRatio } from '../../../../lib/proVideo';
-import type { ProBatchDto, ProBatchesResponse, ProVideosResponse, StartProVideoBody } from '../../../../types/business/proVideos';
+import type { ProVideosResponse, StartProVideoBody } from '../../../../types/business/proVideos';
 import { announceVideosStarted, isVideoBusy } from '../../listingVideos/presets';
 import { useWorkspace } from '../../shell/WorkspaceProvider';
 
@@ -54,33 +53,4 @@ export const useProVideos = (listingId: string) => {
   };
 
   return { videos, averageMs: api.data?.averageMs ?? null, loading: api.loading && !api.data, loadError: api.error, refresh, start, starting, problem };
-};
-
-/** The suggested photo sets, and her changes to them. */
-export const useProBatches = (listingId: string) => {
-  const [batches, setBatches] = useState<ProBatchDto[]>([]);
-  const [picked, setPicked] = useState(0);
-  const [checked, setChecked] = useState(true);
-  const [suggesting, setSuggesting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const suggest = async (duration: ProDuration, aspect: ProRatio) => {
-    setSuggesting(true);
-    setError(null);
-    try {
-      const result = await apiFetch<ProBatchesResponse>(`/api/app/listings/${listingId}/pro-videos/suggest`, { method: 'POST', json: { duration, aspect } });
-      setBatches(result.batches);
-      setChecked(result.checked);
-      setPicked(0);
-    } catch (err) {
-      setError(problemOf(err, 'Could not check the photos. Try again.').message);
-    } finally {
-      setSuggesting(false);
-    }
-  };
-
-  const setPhotos = (index: number, photoIds: string[]) =>
-    setBatches((prev) => prev.map((batch, i) => (i === index ? { ...batch, photoIds } : batch)));
-
-  return { batches, picked, setPicked, checked, suggesting, error, suggest, setPhotos };
 };
