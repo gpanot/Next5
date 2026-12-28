@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckCircle2, Loader2, X } from 'lucide-react';
+import { lastToFinishLabel, useNow } from '../autopilot/MakingTimer';
 import { AppLink } from '../shell/AppLink';
 import { useWorkspace } from '../shell/WorkspaceProvider';
 import { useActiveVideos } from './useActiveVideos';
@@ -17,6 +18,7 @@ const doneLine = (ready: number, failed: number): string => {
 export const VideoProgressPill = () => {
   const { product } = useWorkspace();
   const { active, done, dismiss } = useActiveVideos(product === 'brand');
+  const now = useNow(active.length > 0);
   if (active.length === 0 && !done) return null;
 
   const labels = [...new Set(active.map((v) => v.listingLabel))];
@@ -28,7 +30,11 @@ export const VideoProgressPill = () => {
           <Loader2 aria-hidden className="h-5 w-5 shrink-0 animate-spin text-app-muted" />
           <span className="min-w-0">
             <span className="block text-[14px] font-semibold text-app-ink">Making {plural(active.length, 'video')}</span>
-            <span className="block truncate text-[12px] text-app-muted">{labels.join(', ')} · about 5 min</span>
+            <span className="flex text-[12px] text-app-muted">
+              <span className="truncate">{labels.join(', ')}</span>
+              {/* Screen readers would read every second out loud. */}
+              <span className="shrink-0 whitespace-pre tabular-nums" aria-live="off"> · {lastToFinishLabel(active, now)}</span>
+            </span>
           </span>
         </AppLink>
       )}

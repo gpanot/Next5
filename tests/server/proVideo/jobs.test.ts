@@ -17,6 +17,7 @@ vi.mock('../../../src/lib/r2', async (original) => ({
 }));
 
 const { listProVideos, startProVideo } = await import('../../../src/server/proVideo/jobs');
+const { listWorkspaceVideos } = await import('../../../src/server/realtorVideo/library');
 const { addRoom, createListing } = await import('../../../src/server/listings/listings');
 const { refundFailedItems } = await import('../../../src/server/credits/itemCharge');
 
@@ -67,6 +68,16 @@ describe('Pro Video jobs', () => {
     const { videos, averageMs } = await listProVideos(ws, listing.id);
     expect(videos[0]?.status).toBe('ready');
     expect(averageMs).toEqual({ 10: null, 20: null });
+  });
+
+  it('tells the Library and the floating box the usual time for that length', async () => {
+    const { ws, listing } = await started(10);
+    const list = () => listWorkspaceVideos(ws, { active: true, limit: 20 });
+    expect((await list())[0]?.expectedMs).toBeNull();
+    const row = (durationS: number, genMs: number) => ({ workspaceId: ws.id, listingId: listing.id, preset: 'pro', status: 'ready', durationS, props: { duration: durationS, genMs } });
+    await prisma.listingVideo.createMany({ data: [row(10, 100_000), row(10, 140_000), row(20, 400_000)] });
+    expect((await list()).map((v) => v.expectedMs)).toEqual([120_000]);
+    expect((await listWorkspaceVideos(ws, { active: false, limit: 60 })).filter((v) => v.expectedMs !== null)).toHaveLength(1);
   });
 
   it('gives the credit back when Muse fails', async () => {

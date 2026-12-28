@@ -21,8 +21,13 @@ export type ListingVideoDto = {
   calendar?: ItemCalendarDto | null;
 };
 
-/** A listing video with the home it belongs to (Library and the progress pill). */
 /** GET /api/app/listings/:id/videos. */
 export type ListingVideosResponse = { videos: ListingVideoDto[]; paid: boolean };
 
-export type WorkspaceListingVideoDto = ListingVideoDto & { listingId: string; listingLabel: string };
+/** A listing video with the home it belongs to (Library and the progress pill). */
+export type WorkspaceListingVideoDto = ListingVideoDto & {
+  listingId: string;
+  listingLabel: string;
+  /** Usual making time of a Pro Video of this length, while it is being made. Null when not measured. */
+  expectedMs: number | null;
+};

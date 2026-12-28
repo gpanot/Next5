@@ -171,14 +171,28 @@ export const averageTimes = (rows: readonly Pick<ListingVideo, 'props'>[]): ProA
   return Object.fromEntries(PRO_DURATIONS.map((d) => [d, averageOf(d)])) as ProAverages;
 };
 
+const measuredAverages = async (): Promise<ProAverages> =>
+  averageTimes(await prisma.listingVideo.findMany({ where: { preset: PRO_PRESET, status: 'ready' }, orderBy: { createdAt: 'desc' }, take: AVERAGE_SAMPLE, select: { props: true } }));
+
+/** How long each Pro Video being made in `rows` usually takes. Asks the database only when there is one. */
+export const expectedTimes = async (rows: readonly Pick<ListingVideo, 'id' | 'preset' | 'status' | 'durationS'>[]): Promise<Map<string, number>> => {
+  const busy = rows.filter((r) => r.preset === PRO_PRESET && r.status === 'preparing');
+  if (busy.length === 0) return new Map();
+  const averages = await measuredAverages();
+  return new Map(busy.flatMap(({ id, durationS }) => {
+    const ms = isProDuration(durationS) ? averages[durationS] : null;
+    return ms === null ? [] : [[id, ms] as const];
+  }));
+};
+
 export const listProVideos = async (ws: Workspace, listingId: string): Promise<ProVideosResponse> => {
   await getListing(ws.id, listingId);
-  const [rows, measured] = await Promise.all([
+  const [rows, averageMs] = await Promise.all([
     prisma.listingVideo.findMany({ where: { workspaceId: ws.id, listingId, preset: PRO_PRESET }, orderBy: { createdAt: 'desc' }, take: 30 }),
-    prisma.listingVideo.findMany({ where: { preset: PRO_PRESET, status: 'ready' }, orderBy: { createdAt: 'desc' }, take: AVERAGE_SAMPLE, select: { props: true } }),
+    measuredAverages(),
   ]);
   advanceProVideosLater(rows);
   const calendars = await videoCalendars(ws.id, rows.map((r) => r.id));
   const videos = await Promise.all(rows.map(async (r) => ({ ...(await toListingVideoDto(r)), calendar: calendars.get(r.id) ?? null, prompt: propsOf(r).prompt || null })));
-  return { videos, averageMs: averageTimes(measured) };
+  return { videos, averageMs };
 };
