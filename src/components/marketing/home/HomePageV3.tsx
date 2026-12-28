@@ -6,6 +6,7 @@
  * vanilla script in v3/script.ts. Motion (hero intro, split headings, scroll
  * reveals, phone tilt) is GSAP via <PageMotion>; smooth scroll is Lenis.
  */
+import { Schibsted_Grotesk } from 'next/font/google';
 import Script from 'next/script';
 import { MotionPrepaint } from '../../motion/MotionPrepaint';
 import { PageMotion } from '../../motion/PageMotion';
@@ -27,23 +28,19 @@ import { OfferSection } from './v3/OfferSection';
 import { GuaranteeSection, NumbersSection, FitSection } from './v3/TrustSections';
 import { FaqSection, FinalCtaSection } from './v3/ClosingSections';
 
+/** Served from our own domain, so the page does not wait for Google's servers. styles.ts reads the variable. Not preloaded: pages that link here would fetch it too. */
+const schibsted = Schibsted_Grotesk({ variable: '--font-schibsted', subsets: ['latin'], display: 'swap', preload: false });
+
 export type { Audience };
 
 export function HomePageV3({ audience = 'realtor' }: { audience?: Audience }) {
   return (
     <>
-      {/* Google Font — React 19 hoists <link> to <head> */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link
-        href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-      />
       <style dangerouslySetInnerHTML={{ __html: BASE_CSS + MOTION_CSS + ART_CSS + LISTING_CSS + OUTCOME_CSS }} />
 
       <MotionPrepaint />
       {/* data-aud is set server-side so CSS hides other audiences before any JS runs. */}
-      <div id="home-v3-root" data-aud={audience}>
+      <div id="home-v3-root" data-aud={audience} className={schibsted.variable}>
         <SiteNav />
         <main id="top">
           <HeroSection audience={audience} />

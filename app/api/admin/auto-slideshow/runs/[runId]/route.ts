@@ -11,15 +11,15 @@ import { slideshowRoute } from '../../../../../../src/server/autoSlideshow/route
 import { prisma } from '../../../../../../src/lib/db';
 import { tickFromPage } from '../../../../../../src/server/autoSlideshow/send';
 import { getRunDto } from '../../../../../../src/server/autoSlideshow/store';
-import { expireStuck } from '../../../../../../src/server/autoSlideshow/stuck';
+import { expireStuckFromPage } from '../../../../../../src/server/autoSlideshow/stuck';
 
 type Ctx = { params: Promise<{ runId: string }> };
 
 export const GET = slideshowRoute(async (_req: NextRequest, ctx: Ctx, access) => {
   const { runId } = await ctx.params;
-  await assertRunAccess(access, runId);
-  await expireStuck();
-  const run = await getRunDto(runId);
+  await expireStuckFromPage();
+  // Read together to save round trips; a caller without access gets the 404 thrown here, never the run.
+  const [, run] = await Promise.all([assertRunAccess(access, runId), getRunDto(runId)]);
   waitUntil(tickFromPage());
   return run ? json({ run }) : json({ error: 'Run not found' }, { status: 404 });
 });

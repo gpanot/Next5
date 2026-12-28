@@ -20,7 +20,6 @@ export const BASE_CSS = String.raw`
   --making:#9A6212;
   --making-bg:#FBF0DC;
   --btn-ink:#FFFFFF;
-  --font:"Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
   --ease-out:cubic-bezier(.2,.7,.2,1);
 }
 @media (prefers-color-scheme: dark){
@@ -36,7 +35,7 @@ export const BASE_CSS = String.raw`
   --making:#F0B75E;--making-bg:#33260F;--btn-ink:#000000;
 }
 #home-v3-root *,#home-v3-root *::before,#home-v3-root *::after{box-sizing:border-box}
-#home-v3-root{background:var(--paper);color:var(--body);font-family:var(--font);font-size:17px;line-height:1.55;
+#home-v3-root{--font:var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;background:var(--paper);color:var(--body);font-family:var(--font);font-size:17px;line-height:1.55;
   overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
 :where(#home-v3-root) img,:where(#home-v3-root) video{max-width:100%;display:block}
 :where(#home-v3-root) a{color:inherit}

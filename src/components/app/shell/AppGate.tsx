@@ -6,6 +6,7 @@ import { UNAUTHORIZED_EVENT } from '../../../lib/apiClient';
 import { sessionTokenStore } from '../../../lib/localStore';
 import { ImpersonationBanner } from '../../admin/shared/ImpersonationBanner';
 import { SkeletonText } from '../../ui/Skeleton';
+import { clearCachedMe } from './meCache';
 import { SignInScreen } from './SignInScreen';
 import { WorkspaceProvider } from './WorkspaceProvider';
 
@@ -19,6 +20,10 @@ export const AppGate = ({ children }: { children: ReactNode }) => {
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, []);
+
+  useEffect(() => {
+    if (token === null) clearCachedMe();
+  }, [token]);
 
   if (token === undefined || verifying) {
     return <div className="mx-auto max-w-md px-5 py-24"><SkeletonText lines={4} /></div>;

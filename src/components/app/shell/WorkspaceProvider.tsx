@@ -6,6 +6,7 @@ import { ApiError, apiFetch } from '../../../lib/apiClient';
 import { productStore } from '../../../lib/localStore';
 import { isStudio, studioHref } from '../../../lib/studioPaths';
 import type { MeDto, ProductLineDto } from '../../../types/business/me';
+import { readCachedMe, writeCachedMe } from './meCache';
 
 type MeState = { key: string; me: MeDto | null; error: string | null };
 
@@ -32,20 +33,25 @@ export const WorkspaceProvider = ({ token, children }: { token: string; children
   const [nonce, setNonce] = useState(0);
   const [state, setState] = useState<MeState | null>(null);
   const key = `${token}:${preferred ?? ''}:${nonce}`;
-
+  /** The last visit's answer: shown until the server's lands. */
+  const saved = useMemo(() => readCachedMe(token, preferred), [token, preferred]);
 
   useEffect(() => {
     let cancelled = false;
     const query = preferred ? `?product=${preferred}` : '';
     apiFetch<MeDto>(`/api/app/me${query}`)
-      .then((me) => !cancelled && setState({ key, me, error: null }))
+      .then((me) => {
+        if (cancelled) return;
+        setState({ key, me, error: null });
+        writeCachedMe(token, me);
+      })
       .catch((err: unknown) => {
         if (!cancelled) setState({ key, me: null, error: err instanceof ApiError ? err.message : 'Could not load your workspace.' });
       });
     return () => {
       cancelled = true;
     };
-  }, [key, preferred]);
+  }, [key, preferred, token]);
 
   // Remember the last studio the user actually has (not one they only looked at).
   const loadedStudio = state?.key === key ? state.me?.workspace?.product ?? null : null;
@@ -58,7 +64,7 @@ export const WorkspaceProvider = ({ token, children }: { token: string; children
   const value = useMemo<WorkspaceContextValue>(() => {
     const current = state?.key === key ? state : null;
     // Keep showing the previous data while refreshing, so the shell doesn't flash.
-    const me = current?.me ?? state?.me ?? null;
+    const me = current?.me ?? state?.me ?? saved;
     const product = routeStudio ?? me?.workspace?.product ?? null;
     return {
       me,
@@ -69,7 +75,7 @@ export const WorkspaceProvider = ({ token, children }: { token: string; children
       refresh,
       href: (path = '') => studioHref(product ?? 'brand', path),
     };
-  }, [state, key, refresh, routeStudio]);
+  }, [state, key, refresh, routeStudio, saved]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 };

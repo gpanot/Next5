@@ -1,7 +1,8 @@
 'use client';
 
 /** Floating example slideshows around the Auto Slideshow start screen (side decks on wide screens, swipe strip below). */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { LoopVideo } from '../../ui/LoopVideo';
 import { FittedImage } from '../shared/FittedImage';
 import { useAutoScroll } from './useAutoScroll';
 
@@ -57,33 +58,38 @@ function StatIcon({ stat }: { stat: Stat }) {
   );
 }
 
-/** Cycles slides on a timer; `offset` staggers cards so they don't flip together. Off for reduced motion. */
-function useAutoplay(count: number, offset: number) {
-  const [index, setIndex] = useState(0);
+/** Counts slide changes on a timer; `offset` staggers cards so they don't flip together. Off for reduced motion. */
+function useAutoplay(offset: number) {
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let timer: ReturnType<typeof setInterval> | undefined;
     const start = setTimeout(() => {
-      setIndex((i) => (i + 1) % count);
-      timer = setInterval(() => setIndex((i) => (i + 1) % count), SLIDE_MS);
+      setTick((n) => n + 1);
+      timer = setInterval(() => setTick((n) => n + 1), SLIDE_MS);
     }, SLIDE_MS + offset);
     return () => {
       clearTimeout(start);
       clearInterval(timer);
     };
-  }, [count, offset]);
-  return index;
+  }, [offset]);
+  return tick;
 }
 
 /** Side decks keep the 9:16 phone frame; the strip uses the slides' own 4:5, so phones get bigger, readable slides with no blur bands. */
 type CardFrame = 'phone' | 'post';
 const FRAME_CLASS: Record<CardFrame, string> = { phone: 'aspect-[9/16]', post: 'aspect-[4/5]' };
 
-/** Image slideshow: slides cross-fade on the autoplay index, with TikTok-style progress bars on top. */
-function SlideStack({ show, index, sizes }: { show: ShowcaseSlideshow; index: number; sizes: string }) {
+/**
+ * Image slideshow: slides cross-fade on the autoplay tick, with TikTok-style progress bars on top. Only the slide on
+ * show and the next one are loaded, so the first screen does not wait for all five.
+ */
+function SlideStack({ show, tick, sizes }: { show: ShowcaseSlideshow; tick: number; sizes: string }) {
+  const index = tick % show.slides;
+  const loaded = Math.min(show.slides, tick + 2);
   return (
     <>
-      {Array.from({ length: show.slides }, (_, i) => (
+      {Array.from({ length: loaded }, (_, i) => (
         <FittedImage
           key={i}
           src={`/images/auto-slideshow/${show.slug}/${i + 1}.jpg`}
@@ -102,35 +108,28 @@ function SlideStack({ show, index, sizes }: { show: ShowcaseSlideshow; index: nu
   );
 }
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+const onReducedMotionChange = (notify: () => void) => {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+};
+const useReducedMotion = () => useSyncExternalStore(onReducedMotionChange, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
+
 /** Video card: muted autoplay loop, like a TikTok in the feed. Reduced motion shows the first frame only. */
 function ShowcaseVideo({ src, alt }: { src: string; alt: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    ref.current?.play().catch(() => {});
-  }, []);
-  return (
-    <video
-      ref={ref}
-      src={`${src}#t=0.1`}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      aria-label={`TikTok video: ${alt}`}
-      className="absolute inset-0 h-full w-full object-cover"
-    />
-  );
+  const still = useReducedMotion();
+  return <LoopVideo src={src} poster={src.replace('.mp4', '.webp')} playing={!still} label={`TikTok video: ${alt}`} className="absolute inset-0 h-full w-full object-cover" />;
 }
 
 type CardProps = { show: ShowcaseSlideshow; order: number; className: string; frame?: CardFrame; sizes?: string };
 
 function SlideshowCard({ show, order, className, frame = 'phone', sizes = '211px' }: CardProps) {
-  const index = useAutoplay(show.slides, (order * 700) % SLIDE_MS);
+  const tick = useAutoplay((order * 700) % SLIDE_MS);
   return (
     <figure className={`shrink-0 rounded-2xl border border-line bg-white p-2 shadow-sm transition duration-300 hover:z-10 hover:scale-105 hover:rotate-0 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900 ${className}`}>
       <div className={`relative ${FRAME_CLASS[frame]} overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800`}>
-        {show.video ? <ShowcaseVideo src={show.video} alt={show.alt} /> : <SlideStack show={show} index={index} sizes={sizes} />}
+        {show.video ? <ShowcaseVideo src={show.video} alt={show.alt} /> : <SlideStack show={show} tick={tick} sizes={sizes} />}
       </div>
       <figcaption className="mt-2 flex items-center justify-center gap-3 text-xs sm:gap-2.5 sm:text-[11px] whitespace-nowrap text-muted dark:text-zinc-400">
         {(Object.keys(STAT_LABELS) as Stat[]).filter((stat) => show.stats[stat]).map((stat) => (
@@ -174,12 +173,13 @@ export function SlideshowSideDecks() {
   );
 }
 
+/** No hero intro here: the first card is the largest thing on a phone's first screen, so it shows with the page. */
 /** Phones to laptops: one row that drifts sideways on its own and loops. Swipe pauses it. Cards are listed twice for the loop. */
 export function SlideshowStrip() {
   const rowRef = useAutoScroll<HTMLDivElement>(STRIP_PX_PER_SECOND);
   const loop = [...SHOWCASE, ...SHOWCASE];
   return (
-    <div className="-mx-4 mt-10 w-[calc(100%+2rem)] 2xl:hidden" data-intro="5" data-intro-lift="56">
+    <div className="-mx-4 mt-10 w-[calc(100%+2rem)] 2xl:hidden">
       <div ref={rowRef} className="flex overflow-x-auto overscroll-x-contain px-6 pt-3 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {loop.map((show, i) => (
           <div key={`${show.slug}-${i}`} aria-hidden={i >= SHOWCASE.length || undefined} className="shrink-0 pr-4">

@@ -1,9 +1,12 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
-import { BlitzSlideshowEditor } from '../../../labs/blitzLab/BlitzSlideshowEditor';
 import { LabClientProvider } from '../../../labs/LabClientProvider';
 import { createWorkspaceLabClient, errorOf } from '../../../labs/labClient';
+
+/** Its own script: the video editor is large and only this tab needs it. */
+const BlitzSlideshowEditor = dynamic(() => import('../../../labs/blitzLab/BlitzSlideshowEditor').then((m) => m.BlitzSlideshowEditor), { ssr: false });
 
 type RunState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; runId: string };
 

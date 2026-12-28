@@ -13,7 +13,7 @@ import { prisma } from '../../../../../src/lib/db';
 import { runAutoPipeline } from '../../../../../src/server/autoSlideshow/pipeline';
 import { listRuns } from '../../../../../src/server/autoSlideshow/store';
 import { runWaitsForTarget } from '../../../../../src/server/autoSlideshow/targetClient';
-import { expireStuck } from '../../../../../src/server/autoSlideshow/stuck';
+import { expireStuckFromPage } from '../../../../../src/server/autoSlideshow/stuck';
 import { normalizeUrl } from '../../../../../src/server/companyIntel/profile';
 import { enforceRateLimit } from '../../../../../src/server/rateLimit';
 import { requireCredits } from '../../../../../src/server/slideshowCredits/charge';
@@ -23,8 +23,7 @@ import { DEFAULT_SLIDESHOWS, isSlideshowCount, MAX_SLIDESHOWS } from '../../../.
 export const maxDuration = 300;
 
 export const GET = slideshowRoute(async (req: NextRequest, _ctx: unknown, access) => {
-  const workspaceId = access.admin ? undefined : await workspaceParam(req, access);
-  await expireStuck();
+  const [workspaceId] = await Promise.all([access.admin ? undefined : workspaceParam(req, access), expireStuckFromPage()]);
   return json({ runs: await listRuns(workspaceId) });
 });
 

@@ -1,11 +1,14 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import type { AutoPhotoDto, AutoRunDto } from '../../../types/admin/autoSlideshow';
 import { useAdminApi } from '../business/useAdminApi';
 import { useNextSlot } from './calendar/useNextSlot';
-import { SlideshowEditor } from './SlideshowEditor';
 import { useMusicTracks } from './SlideshowMusic';
+
+/** Its own script: it loads when a slideshow is opened. */
+const SlideshowEditor = dynamic(() => import('./SlideshowEditor').then((m) => m.SlideshowEditor), { ssr: false });
 
 type Props = { token: string; run: AutoRunDto; openId: string | null; onOpen: (id: string | null) => void; onChanged: () => void };
 

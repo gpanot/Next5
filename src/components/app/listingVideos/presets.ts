@@ -35,12 +35,12 @@ export const announceVideosStarted = (): void => { window.dispatchEvent(new Even
 
 /** A finished example of each style (made from a real listing), so she sees the look before making one. */
 export const PRESET_EXAMPLES: Record<ListingVideoDto['preset'], { video: string; poster: string; wide?: boolean }> = {
-  editorial: { video: '/videos/listing/bell-editorial.mp4', poster: '/videos/listing/bell-editorial.jpg' },
-  rate: { video: '/videos/listing/bell-rate.mp4', poster: '/videos/listing/bell-rate.jpg' },
-  pov: { video: '/videos/listing/bell-pov.mp4', poster: '/videos/listing/bell-pov.jpg' },
+  editorial: { video: '/videos/listing/bell-editorial.mp4', poster: '/videos/listing/bell-editorial.webp' },
+  rate: { video: '/videos/listing/bell-rate.mp4', poster: '/videos/listing/bell-rate.webp' },
+  pov: { video: '/videos/listing/bell-pov.mp4', poster: '/videos/listing/bell-pov.webp' },
   day: { video: '/videos/listing/example-day.mp4', poster: '/videos/listing/example-day.jpg' },
   pro: { video: '/videos/listing/example-pro.mp4', poster: '/videos/listing/example-pro.jpg', wide: true },
-  top3: { video: '/videos/listing/bell-top3.mp4', poster: '/videos/listing/bell-top3.jpg' },
-  alert: { video: '/videos/listing/bell-alert.mp4', poster: '/videos/listing/bell-alert.jpg' },
-  luxe: { video: '/videos/listing/bell-luxe.mp4', poster: '/videos/listing/bell-luxe.jpg' },
+  top3: { video: '/videos/listing/bell-top3.mp4', poster: '/videos/listing/bell-top3.webp' },
+  alert: { video: '/videos/listing/bell-alert.mp4', poster: '/videos/listing/bell-alert.webp' },
+  luxe: { video: '/videos/listing/bell-luxe.mp4', poster: '/videos/listing/bell-luxe.webp' },
 };

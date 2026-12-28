@@ -1,17 +1,20 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import type { AutoRunSummary } from '../../../../types/admin/autoSlideshow';
 import type { CampaignSummaryDto } from '../../../../types/admin/slideshowCampaign';
 import { adminFetch, useAdminApi } from '../../business/useAdminApi';
 import { SlideshowsTab } from '../content/SlideshowsTab';
-import { CampaignEditor } from './CampaignEditor';
 import { CampaignRowsSkeleton } from './CampaignRow';
 import { NewCampaignSheet } from './NewCampaignSheet';
 import { clearBrandCastResume, readBrandCastResume } from './brandCastResume';
 import { CampaignCollection, CampaignTilesSkeleton } from './CampaignTiles';
 import { FilterSelect, useListView, ViewToggle, type ListFilter } from './ListControls';
+
+/** Its own script: it loads when a campaign is opened. */
+const CampaignEditor = dynamic(() => import('./CampaignEditor').then((m) => m.CampaignEditor), { ssr: false });
 
 type Props = { token: string; workspaceId: string };
 

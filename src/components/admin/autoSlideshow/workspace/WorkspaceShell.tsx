@@ -1,21 +1,25 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { SlideshowWorkspaceDto } from '../../../../types/admin/autoSlideshow';
 import { prefetchAdminApi, useAdminApi } from '../../business/useAdminApi';
-import { SettingsModal } from '../settings/SettingsModal';
 import { TargetClientPrompt } from '../target/TargetClientPrompt';
 import { UserGate } from '../UserGate';
 import { useWorkspaceSettings } from './useWorkspaceSettings';
 import { TopBarSlotProvider, useTopBarSlotRef } from './TopBarSlot';
 import { WorkspaceBottomTabs } from './WorkspacePhoneNav';
 import { lastWorkspaceStore, SLIDESHOW_HOME, useSlideshowWorkspace, WorkspaceProvider } from './WorkspaceContext';
+import { preloadPages } from './lazyPages';
 import { WorkspacePages } from './WorkspacePages';
 import { WorkspaceContentSkeleton, WorkspaceShellSkeleton } from './WorkspaceShellSkeleton';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { readCachedWorkspaces, writeCachedWorkspaces } from './workspacesCache';
+
+/** Its own script: most visits never open Settings. */
+const SettingsModal = dynamic(() => import('../settings/SettingsModal').then((m) => m.SettingsModal), { ssr: false });
 
 /** The data each workspace page loads first, fetched while the workspace list loads instead of after it. */
 const firstPageRequests = (pathname: string, workspaceId: string): string[] => {
@@ -56,6 +60,7 @@ function SignedInShell({ token, children }: { token: string; children: ReactNode
   // First visit (nothing saved): start the page's own request now, in parallel with the workspace list.
   const [firstPath] = useState(pathname);
   useEffect(() => {
+    preloadPages(firstPath);
     firstPageRequests(firstPath, workspaceId).forEach((path) => prefetchAdminApi(token, path));
   }, [token, workspaceId, firstPath]);
 

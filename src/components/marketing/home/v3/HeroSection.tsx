@@ -17,7 +17,7 @@ function HeroDemo({ audience }: { audience: Audience }) {
             className="v3ugc-vid js-realtor-video"
             data-only="realtor"
             src="/videos/listing/bell-rate.mp4"
-            poster="/videos/listing/bell-rate.jpg"
+            poster="/videos/listing/bell-rate.webp"
             playsInline
             muted
             loop

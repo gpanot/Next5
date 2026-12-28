@@ -24,10 +24,14 @@ export const listSlideshowWorkspaces = async (userId: string): Promise<Slideshow
   const rows = await prisma.workspace.findMany({
     where: { ownerUserId: userId, product: 'slideshow', deletedAt: null },
     orderBy: { createdAt: 'asc' },
-    include: { socialConnections: { select: { provider: true, username: true } } },
+    select: { id: true, name: true, websiteUrl: true, createdAt: true },
   });
-  const handle = (w: (typeof rows)[number], provider: string) => w.socialConnections.find((c) => c.provider === provider)?.username ?? null;
-  const counts = await workspacePostCounts(rows.map((w) => w.id));
+  const ids = rows.map((w) => w.id);
+  const [connections, counts] = await Promise.all([
+    prisma.socialConnection.findMany({ where: { workspaceId: { in: ids } }, select: { workspaceId: true, provider: true, username: true } }),
+    workspacePostCounts(ids),
+  ]);
+  const handle = (w: (typeof rows)[number], provider: string) => connections.find((c) => c.workspaceId === w.id && c.provider === provider)?.username ?? null;
   return rows.map((w) => ({
     id: w.id,
     name: w.name,

@@ -92,7 +92,8 @@ export const listRuns = async (workspaceId?: string): Promise<AutoRunSummary[]> 
     where: workspaceId ? { workspaceId, kind: 'auto' } : { ideaForRunId: null, kind: 'auto' },
     orderBy: { createdAt: 'desc' },
     take: 20,
-    include: { _count: { select: { slideshows: { where: { status: 'ready' } } } } },
+    // Only what the list shows: a full run also carries its plan, photos and costs.
+    select: { id: true, url: true, profile: true, count: true, status: true, createdAt: true, _count: { select: { slideshows: { where: { status: 'ready' } } } } },
   });
   return runs.map((r) => ({
     id: r.id,

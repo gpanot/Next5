@@ -94,11 +94,15 @@ export const buildMe = async (userId: string, product?: 'brand' | 'shop', now = 
 
   // Realtor Autopilot: failed posts give their credit back before the pill reads the balance.
   // Brand create items (listing videos, slideshows) refund the same way; new workspaces get their free credits here.
-  if (ws.product === 'brand') {
-    await ensureWelcomeCredits(ws).catch((err: unknown) => console.error('[credits] welcome grant failed:', err));
-    await Promise.all([refundFailedPostsQuietly(ws.id), refundFailedItemsQuietly(ws.id)]);
-  }
-  const [active, queued, balance, workspace] = await Promise.all([getActiveSubscription(ws.id, now), getQueuedRenewal(ws.id, now), getBalance(ws.id, now), toWorkspaceDto(ws)]);
+  const settledBalance = async (): Promise<Balance> => {
+    if (ws.product === 'brand') {
+      await ensureWelcomeCredits(ws).catch((err: unknown) => console.error('[credits] welcome grant failed:', err));
+      await Promise.all([refundFailedPostsQuietly(ws.id), refundFailedItemsQuietly(ws.id)]);
+    }
+    return getBalance(ws.id, now);
+  };
+  // Only the balance depends on the refunds; the rest loads at the same time.
+  const [active, queued, balance, workspace] = await Promise.all([getActiveSubscription(ws.id, now), getQueuedRenewal(ws.id, now), settledBalance(), toWorkspaceDto(ws)]);
   const plan = active && isPlanId(active.planId) ? PLANS[active.planId] : null;
   return {
     ...base,

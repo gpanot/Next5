@@ -5,7 +5,7 @@ import { reveal } from './reveal';
 
 /**
  * "From your Zillow listing": six voiced videos the listing-video pipeline made, unedited,
- * from 2784 Bell Dr, Smyrna (25 photos). Files: public/videos/listing/bell-*.{mp4,jpg}.
+ * from 2784 Bell Dr, Smyrna (25 photos). Files: public/videos/listing/bell-*.{mp4,webp}.
  * Names and lines match PRESET_META in src/server/realtorVideo/presets.ts.
  */
 const VIDEOS = [
@@ -29,7 +29,7 @@ function MoreTemplates() {
       <div className="v3lv-frame v3lv-more-frame">
         <div className="v3lv-stack" aria-hidden="true">
           {['luxe', 'top3', 'alert'].map((id) => (
-            <span key={id} style={{ backgroundImage: `url(/videos/listing/bell-${id}.jpg)` }} />
+            <span key={id} style={{ backgroundImage: `url(/videos/listing/bell-${id}.webp)` }} />
           ))}
         </div>
         <p><b>{TEMPLATE_TOTAL}</b><span>templates</span></p>
@@ -67,7 +67,7 @@ export function ListingVideosSection() {
               <div className="v3lv-frame">
                 <InViewVideo
                   src={`/videos/listing/bell-${video.id}.mp4`}
-                  poster={`/videos/listing/bell-${video.id}.jpg`}
+                  poster={`/videos/listing/bell-${video.id}.webp`}
                   label={`${video.name} video made from the 2784 Bell Dr listing`}
                 />
               </div>

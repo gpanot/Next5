@@ -9,6 +9,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { FittedImage } from '../../shared/FittedImage';
+import { LoopVideo } from '../../../ui/LoopVideo';
 import { ScrollTrigger } from '../../../motion/gsap';
 import { SplitWords } from '../../../motion/SplitWords';
 
@@ -25,7 +26,7 @@ const STEPS = [
 
 type StoryMedia = { kind: 'slide'; src: string } | { kind: 'video'; src: string; poster: string };
 
-const storyVideo = (name: string): StoryMedia => ({ kind: 'video', src: `/videos/story/${name}.mp4`, poster: `/videos/story/${name}.jpg` });
+const storyVideo = (name: string): StoryMedia => ({ kind: 'video', src: `/videos/story/${name}.mp4`, poster: `/videos/story/${name}.webp` });
 
 /**
  * One output per step: real Next5 Blitz videos made for trade businesses (first 16 s, muted, 432x768),
@@ -39,24 +40,9 @@ const MEDIA: StoryMedia[] = [
   storyVideo('auto-shop'),
 ];
 
-/** Muted looping clip. Plays only while `playing`, so off-screen steps cost nothing. */
-function StoryVideo({ media, playing, className = '' }: { media: Extract<StoryMedia, { kind: 'video' }>; playing: boolean; className?: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (playing) el.play().catch(() => {});
-    else el.pause();
-  }, [playing]);
-  return (
-    <video ref={ref} src={media.src} poster={media.poster} muted loop playsInline preload="metadata" aria-hidden
-      className={`absolute inset-0 h-full w-full object-cover ${className}`} />
-  );
-}
-
 function StoryMediaView({ media, alt, sizes, playing, className = '' }: { media: StoryMedia; alt: string; sizes: string; playing: boolean; className?: string }) {
   return media.kind === 'video'
-    ? <StoryVideo media={media} playing={playing} className={className} />
+    ? <LoopVideo src={media.src} poster={media.poster} playing={playing} lazyPoster className={`absolute inset-0 h-full w-full object-cover ${className}`} />
     : <FittedImage src={media.src} alt={alt} sizes={sizes} className={className} />;
 }
 

@@ -29,3 +29,19 @@ export const expireStuck = async (now = Date.now()): Promise<void> => {
     }),
   ]);
 };
+
+/** Page loads and 2 s polls share one sweep per server instance within this time. */
+const SWEEP_GAP_MS = 30_000;
+let sweptAt = 0;
+let sweep: Promise<void> = Promise.resolve();
+
+/** expireStuck for page requests: at most one sweep every 30 s, and a failed sweep never fails the page. */
+export const expireStuckFromPage = (): Promise<void> => {
+  if (Date.now() - sweptAt < SWEEP_GAP_MS) return sweep;
+  sweptAt = Date.now();
+  sweep = expireStuck().catch((err: unknown) => {
+    sweptAt = 0;
+    console.warn('[auto-slideshow] stuck sweep failed:', err instanceof Error ? err.message : err);
+  });
+  return sweep;
+};
