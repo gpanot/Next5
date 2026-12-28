@@ -14,7 +14,7 @@ vi.mock('../../../src/server/labs/websiteDeck', () => ({
   briefProofNote: () => '',
   deckFromScripts: mocks.deckFromScripts,
   loadWebsiteSource: async () => ({ profile: {}, sourceUrl: 'https://example.com', workspaceId: null }),
-  photoBrand: () => ({ business: 'Shop', sells: 'meals', look: null, productAsSubject: false }),
+  photoBrandFor: async () => ({ business: 'Shop', sells: 'meals', look: null, productAsSubject: false }),
 }));
 vi.mock('../../../src/server/labs/blitzStoryPhotos', () => ({ writeStoryPhotos: async () => new Map() }));
 vi.mock('../../../src/server/labs/ideaFinish', () => ({ finishIdeaCards: async () => undefined }));
@@ -88,8 +88,10 @@ describe('Blitz Script Bank', { timeout: 20_000 }, () => {
     const { runId } = await setup();
     const [a, b] = await Promise.all([ensureBlitzBank(runId), ensureBlitzBank(runId)]);
     expect(mocks.writeTriggerBank).toHaveBeenCalledTimes(1);
-    expect(mocks.writeStories).toHaveBeenCalledTimes(1);
-    expect((mocks.writeStories.mock.calls[0]![0] as WriteArgs).slots).toHaveLength(TARGET);
+    // Two rounds: the first campaign week, then the rest of the bank.
+    const rounds = mocks.writeStories.mock.calls.map((call) => (call[0] as WriteArgs).slots.length);
+    const week = Object.values(WEEK_MIX[0]!).reduce((n, v) => n + v, 0);
+    expect(rounds).toEqual([week, TARGET - week]);
     const stories = storiesOf(a);
     expect(stories).toHaveLength(TARGET);
     expect(stories.filter((s) => s.stage === 'trust').map((s) => s.format).sort()).toEqual(['how_to', 'how_to', 'how_to', 'signs', 'signs']);

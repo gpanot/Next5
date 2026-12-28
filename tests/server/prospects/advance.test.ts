@@ -153,14 +153,8 @@ describe('advanceProspect', () => {
     db.state.shows.run_brand = ['c1', 'c2', 'c3'];
   });
 
-  it('approves the faces on its own and starts the Brand Cast slideshows', async () => {
-    await advanceProspect('pp_1');
-    expect(db.state.pack.status).toBe('making');
-    expect(runAutoPipeline).toHaveBeenCalledWith('run_brand', 4);
-  });
-
-  it('waits at the face check when no face could be made', async () => {
-    db.state.faces = 0;
+  it.each([0, 1])('waits at the face check for the admin to approve, with %i face(s) made', async (faces) => {
+    db.state.faces = faces;
     await advanceProspect('pp_1');
     expect(db.state.pack.status).toBe('faces');
     expect(runAutoPipeline).not.toHaveBeenCalled();

@@ -2,10 +2,11 @@ import type { Prisma } from '@prisma/client';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/lib/db';
 import { shareApprovedStock } from '../../../src/server/slideshow/core/stockApproval';
-import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
+import { createTestWorkspace, ensureAssetDescriptors, resetBusinessTables } from '../../helpers/db';
 
 beforeEach(async () => {
   await resetBusinessTables();
+  await ensureAssetDescriptors();
   await prisma.assetDescriptor.deleteMany({ where: { id: { startsWith: 'desc-test' } } });
   await prisma.blitzAsset.deleteMany({ where: { id: { startsWith: 'test' } } });
 });

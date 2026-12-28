@@ -16,7 +16,7 @@ vi.mock('../../../src/server/autoSlideshow/campaign/unsplash', () => ({ unsplash
 vi.mock('../../../src/server/autoSlideshow/campaign/pexels', () => ({ searchPexels: mocks.pexels, downloadPexels: mocks.downloadPexels }));
 vi.mock('../../../src/server/ai/openai', () => ({ chatJson: mocks.chat }));
 
-import { batchShotImages, type BatchNeed } from '../../../src/server/slideshow/core/imageNeeds';
+import { batchShotImages, FREE_IMAGE_MODEL, type BatchNeed } from '../../../src/server/slideshow/core/imageNeeds';
 import { newStockUsed, stockQuery, stockShotImages } from '../../../src/server/slideshow/core/stockImages';
 
 const need = (text: string, description?: string): BatchNeed['need'] =>
@@ -47,13 +47,13 @@ describe('batchShotImages', () => {
     mocks.paid.mockResolvedValue(true);
     await batchShotImages(needs, 1, 'ws1', {} as never);
     expect(mocks.generate).toHaveBeenCalledOnce();
-    expect(mocks.generate.mock.calls[0]![5]).toBe('reapi-gpt-image-2-low');
+    expect(mocks.generate.mock.calls[0]![5]).toBe(FREE_IMAGE_MODEL);
   });
 
-  it('makes cheap GPT Image 2 images, not stock, before the workspace has paid', async () => {
+  it('makes cheap AI images, not stock, before the workspace has paid', async () => {
     mocks.paid.mockResolvedValue(false);
     const out = await batchShotImages(needs, 1, 'ws1', {} as never);
-    expect(mocks.generate.mock.calls[0]![5]).toBe('reapi-gpt-image-2-low');
+    expect(mocks.generate.mock.calls[0]![5]).toBe(FREE_IMAGE_MODEL);
     expect(mocks.pexels).not.toHaveBeenCalled();
     expect(out).toHaveLength(1);
   });
@@ -86,7 +86,7 @@ describe('batchShotImages', () => {
   it('makes cheap images when the paid check fails', async () => {
     mocks.paid.mockRejectedValue(new Error('db down'));
     await batchShotImages(needs, 1, 'ws1', {} as never);
-    expect(mocks.generate.mock.calls[0]![5]).toBe('reapi-gpt-image-2-low');
+    expect(mocks.generate.mock.calls[0]![5]).toBe(FREE_IMAGE_MODEL);
   });
 });
 

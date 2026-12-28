@@ -15,7 +15,8 @@ afterAll(() => prisma.$disconnect());
 describe('the seeded library', () => {
   it('holds the 6 pillars and 18 templates Phase 0A produced, all active', async () => {
     const templates = await listTemplates();
-    expect(await prisma.contentPillar.count()).toBe(6);
+    // The realtor playbook pillar comes from its own migration, with archived templates.
+    expect(await prisma.contentPillar.count({ where: { slug: { not: 'realtor-playbook' } } })).toBe(6);
     expect(templates).toHaveLength(18);
     expect(templates.every((t) => t.status === 'active')).toBe(true);
   });
