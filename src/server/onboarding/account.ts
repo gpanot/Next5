@@ -21,6 +21,13 @@ export type AccountInput = {
 
 export type AccountResult = { status: 'session'; token: string } | { status: 'check_email' };
 
+/** TikTok Shop (Shop Studio) is hidden: only these accounts may have it. Everything in the app follows from owning one. */
+const SHOP_EMAILS: readonly string[] = ['giompanot@gmail.com'];
+
+const assertProductOpen = (product: StudioProduct, email: string): void => {
+  if (product === 'shop' && !SHOP_EMAILS.includes(email.toLowerCase())) throw new HttpError(403, 'shop_closed', 'Shop Studio is not open right now.');
+};
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export type ProfileInput = Omit<AccountInput, 'email'>;
@@ -69,9 +76,10 @@ export const givenConsents = async (userId: string): Promise<string[]> => {
  */
 export const setupWorkspace = async (userId: string, input: ProfileInput): Promise<void> => {
   const [user, consents] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { displayName: true } }),
+    prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { displayName: true, email: true } }),
     givenConsents(userId),
   ]);
+  assertProductOpen(input.product, user.email);
   if (!user.displayName) await prisma.user.update({ where: { id: userId }, data: { displayName: input.firstName } });
   const ws = await createWorkspace({ ownerUserId: userId, product: input.product, name: input.businessName || input.firstName, industry: input.industry, handle: input.handle });
   const step = hasRequiredConsents(input.product, consents) ? 2 : 1;
@@ -98,6 +106,7 @@ export const addStudio = async (userId: string, product: StudioProduct): Promise
  * /start/{product} signed in; the wizard then calls setupWorkspace with the details saved in the browser.
  */
 export const startAccount = async (input: AccountInput): Promise<AccountResult> => {
+  assertProductOpen(input.product, input.email);
   const existing = await prisma.user.findUnique({
     where: { email: input.email },
     select: { id: true, _count: { select: { workspaces: true, bookings: true } } },
