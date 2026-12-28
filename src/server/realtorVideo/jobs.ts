@@ -6,7 +6,7 @@
 import { after } from 'next/server';
 import type { Listing, ListingVideo, Workspace } from '@prisma/client';
 import { prisma } from '../../lib/db';
-import { getPresignedUrl, uploadToR2 } from '../../lib/r2';
+import { getCachedMediaUrl, uploadToR2 } from '../../lib/r2';
 import { createPaidItems, LISTING_VIDEO_REF } from '../credits/itemCharge';
 import type { Tx } from '../db/transaction';
 import { HttpError } from '../http';
@@ -170,10 +170,10 @@ export const startListingVideos = async (
 /** The video's first photo, shown as its thumbnail so a grid never loads the videos themselves. */
 const posterOf = async (props: unknown): Promise<string | null> => {
   const { beats, photoKeys } = (props ?? {}) as { beats?: unknown; photoKeys?: string[] };
-  if (photoKeys?.[0]) return getPresignedUrl(photoKeys[0], 24 * 3600);
+  if (photoKeys?.[0]) return getCachedMediaUrl(photoKeys[0]);
   const first = Array.isArray(beats) ? (beats[0] as { photo?: unknown } | undefined)?.photo : undefined;
   if (typeof first !== 'string' || first.length === 0) return null;
-  return first.startsWith('r2:') ? getPresignedUrl(first.slice(3), 24 * 3600) : first;
+  return first.startsWith('r2:') ? getCachedMediaUrl(first.slice(3)) : first;
 };
 
 export const toListingVideoDto = async (row: ListingVideo): Promise<ListingVideoDto> => {
@@ -187,8 +187,8 @@ export const toListingVideoDto = async (row: ListingVideo): Promise<ListingVideo
     status: row.status as ListingVideoDto['status'],
     error: row.status === 'failed' ? 'This video could not be made. Try again.' : null,
     durationS: row.durationS,
-    videoUrl: ready ? await getPresignedUrl(row.videoKey!, 24 * 3600) : null,
-    downloadUrl: ready ? await getPresignedUrl(row.videoKey!, 24 * 3600, `${row.preset}-listing-video.mp4`) : null,
+    videoUrl: ready ? await getCachedMediaUrl(row.videoKey!) : null,
+    downloadUrl: ready ? await getCachedMediaUrl(row.videoKey!, `${row.preset}-listing-video.mp4`) : null,
     posterUrl: ready ? await posterOf(row.props) : null,
     createdAt: row.createdAt.toISOString(),
   };

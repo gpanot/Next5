@@ -52,15 +52,27 @@ export async function uploadToR2(
  * Returns a presigned GET URL for a private R2 object.
  * Returns null if R2 is not configured.
  */
-export async function getPresignedUrl(key: string, expiresIn = 3600, downloadName?: string, signingDate?: Date): Promise<string | null> {
+export async function getPresignedUrl(key: string, expiresIn = 3600, downloadName?: string, signingDate?: Date, cacheControl?: string): Promise<string | null> {
   if (!isConfigured()) return null;
   // With a download name the browser saves the file instead of opening it.
   const disposition = downloadName ? `attachment; filename="${downloadName.replace(/"/g, '')}"` : undefined;
   return getSignedUrl(
     getClient(),
-    new GetObjectCommand({ Bucket: BUCKET, Key: key, ResponseContentDisposition: disposition }),
+    new GetObjectCommand({ Bucket: BUCKET, Key: key, ResponseContentDisposition: disposition, ResponseCacheControl: cacheControl }),
     { expiresIn, ...(signingDate ? { signingDate } : {}) },
   );
+}
+
+const MEDIA_WINDOW_S = 12 * 3600;
+
+/**
+ * A presigned GET URL for a file that never changes under its key. It stays the same for 12 hours and tells the browser
+ * to keep the file, so coming back to a page plays the saved copy. Valid for 12 to 24 hours from now.
+ */
+export async function getCachedMediaUrl(key: string, downloadName?: string): Promise<string | null> {
+  const windowMs = MEDIA_WINDOW_S * 1000;
+  const windowStart = new Date(Math.floor(Date.now() / windowMs) * windowMs);
+  return getPresignedUrl(key, 2 * MEDIA_WINDOW_S, downloadName, windowStart, `private, max-age=${2 * MEDIA_WINDOW_S}, immutable`);
 }
 
 /**

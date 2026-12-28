@@ -53,17 +53,24 @@ type ApiInit = Omit<RequestInit, 'body'> & { json?: unknown; body?: BodyInit };
 
 type ErrorBody = { error?: string; message?: string; details?: Record<string, unknown> };
 
+let changedAt = 0;
+/** When this tab last changed something on the server. Answers asked before that may be out of date. */
+export const lastChangeAt = (): number => changedAt;
+
 export const apiFetch = async <T>(path: string, init: ApiInit = {}): Promise<T> => {
   const headers = new Headers(init.headers);
   const token = getStoredToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (init.json !== undefined) headers.set('Content-Type', 'application/json');
 
+  const isChange = (init.method ?? 'GET').toUpperCase() !== 'GET';
   let res: Response;
   try {
     res = await fetch(path, { ...init, headers, body: init.json !== undefined ? JSON.stringify(init.json) : init.body });
   } catch {
     throw new ApiError(0, 'network_error', "We couldn't reach Next5. Check your connection and try again.");
+  } finally {
+    if (isChange) changedAt = Date.now();
   }
 
   const data: unknown = await res.json().catch(() => null);

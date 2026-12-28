@@ -9,6 +9,8 @@ import { announceVideosStarted, isVideoBusy } from '../../listingVideos/presets'
 import { useWorkspace } from '../../shell/WorkspaceProvider';
 
 const POLL_MS = 5_000;
+/** Coming back to this home within this time shows the list already loaded. */
+const LIST_MAX_AGE_MS = 5 * 60_000;
 type Problem = { message: string; noCredits: boolean };
 
 const problemOf = (err: unknown, fallback: string): Problem => ({
@@ -19,7 +21,7 @@ const problemOf = (err: unknown, fallback: string): Problem => ({
 /** This home's Pro Videos, refreshed while one is being made, and the call that starts one. */
 export const useProVideos = (listingId: string) => {
   const path = `/api/app/listings/${listingId}/pro-videos`;
-  const api = useApi<ProVideosResponse>(path, { cached: true });
+  const api = useApi<ProVideosResponse>(path, { cached: true, maxAgeMs: LIST_MAX_AGE_MS });
   const { refresh: refreshMe } = useWorkspace();
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);

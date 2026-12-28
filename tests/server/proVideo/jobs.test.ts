@@ -14,6 +14,7 @@ vi.mock('../../../src/lib/r2', async (original) => ({
   ...(await original<object>()),
   uploadToR2: async (key: string) => key,
   getPresignedUrl: async (key: string) => `https://r2.test/${key}`,
+  getCachedMediaUrl: async (key: string) => `https://r2.test/${key}`,
 }));
 
 const { listProVideos, startProVideo } = await import('../../../src/server/proVideo/jobs');
