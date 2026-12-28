@@ -33,6 +33,29 @@ function HeroDemo({ audience }: { audience: Audience }) {
               <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x=".5" y=".5" width="18" height="9" rx="2.5" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="15" height="6" rx="1.5" fill="currentColor"/><rect x="19.8" y="3.3" width="1.6" height="3.4" rx=".8" fill="currentColor" opacity=".5"/></svg>
             </span>
           </div>
+          {/* TikTok right action rail */}
+          <div className="v3tkrail" data-only="realtor" aria-hidden="true">
+            <span className="v3tkrail-av">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 22c0-5 4-7.5 8.5-7.5s8.5 2.5 8.5 7.5z"/></svg>
+              <i>+</i>
+            </span>
+            <span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-8.5-5.2-8.5-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21z"/></svg>
+              12.5K
+            </span>
+            <span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.8 3 3 6.4 3 10.8c0 2.4 1.2 4.5 3.1 5.9L5.5 21l4.6-2.6c.6.1 1.3.2 1.9.2 5.2 0 9-3.4 9-7.8S17.2 3 12 3z"/><circle cx="8" cy="11" r="1.2" fill="#555"/><circle cx="12" cy="11" r="1.2" fill="#555"/><circle cx="16" cy="11" r="1.2" fill="#555"/></svg>
+              134
+            </span>
+            <span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg>
+              89
+            </span>
+            <span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M13.5 4.5v4.2C7.5 9 4 12.5 3.5 19c2.3-3.4 5.6-4.6 10-4.7v4.2L21 11.6z"/></svg>
+              82
+            </span>
+          </div>
           {/* TikTok bottom navigation */}
           <div className="v3tknav" data-only="realtor" aria-hidden="true">
             <span className="on">

@@ -157,7 +157,12 @@ export const BASE_CSS = String.raw`
 .v3tknav-plus i:before,.v3tknav-plus i:after{content:"";position:absolute;left:50%;top:50%;background:#000;transform:translate(-50%,-50%)}
 .v3tknav-plus i:before{width:14px;height:2.5px}
 .v3tknav-plus i:after{width:2.5px;height:14px}
-.v3phone.playing .v3sbar,.v3phone.playing .v3tknav{opacity:1}
+.v3tkrail{position:absolute;right:8px;bottom:62px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:11px;color:#fff;font-size:10px;font-weight:600;opacity:0;transition:opacity .4s ease;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.v3tkrail span{display:flex;flex-direction:column;align-items:center;gap:1px}
+.v3tkrail svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.v3tkrail-av{position:relative;width:34px;height:34px;border-radius:50%;background:#9a9a9f;border:1.5px solid #fff;justify-content:center;margin-bottom:8px}
+.v3tkrail-av i{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#fe2c55;color:#fff;font-style:normal;font-size:13px;line-height:16px;text-align:center;font-weight:700;text-shadow:none}
+.v3phone.playing .v3sbar,.v3phone.playing .v3tknav,.v3phone.playing .v3tkrail{opacity:1}
 /* Mute/unmute toggle button */
 .v3mute-btn{position:absolute;top:36px;right:10px;z-index:3;display:none;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.52);color:#fff;border:none;cursor:pointer;backdrop-filter:blur(4px);padding:0;transition:background .2s ease}
 .v3mute-btn:hover{background:rgba(0,0,0,.75)}
