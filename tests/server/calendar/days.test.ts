@@ -93,17 +93,19 @@ describe('adding photos to a day', () => {
     expect(slots.every((s) => s.status === 'planned' && s.source === 'manual')).toBe(true);
   });
 
-  it('moves a planned photo to the day she picked, brings back a removed one, and leaves a posted one', async () => {
+  it('moves a planned photo to the day she picked, brings back a removed one, and plans a posted one again', async () => {
     const ws = await createTestWorkspace('brand');
     const [planned, removed, posted] = await photos(ws, 3);
     await addToCalendar(ws, planned!.id, NOW);
     await addToCalendar(ws, removed!.id, NOW);
     await removeFromCalendar(ws.id, removed!.id);
     const done = await addToCalendar(ws, posted!.id, NOW);
-    await markPosted(ws.id, done.id, null, NOW);
+    await markPosted(ws.id, done.id, 'https://example.com/post', NOW);
 
-    expect(await addPhotosToDay(ws, '2026-09-20', [planned!.id, removed!.id, posted!.id], NOW)).toBe(2);
-    expect((await onDay(ws, '2026-09-20')).map((s) => s.itemId).sort()).toEqual([planned!.id, removed!.id].sort());
+    expect(await addPhotosToDay(ws, '2026-09-20', [planned!.id, removed!.id, posted!.id], NOW)).toBe(3);
+    expect((await onDay(ws, '2026-09-20')).map((s) => s.itemId).sort()).toEqual([planned!.id, removed!.id, posted!.id].sort());
+    // The repost starts clean: the first post's link and date are gone.
+    expect(await prisma.postSlot.findUniqueOrThrow({ where: { id: done.id } })).toMatchObject({ status: 'planned', postUrl: null, postedAt: null });
     expect(await prisma.postSlot.count({ where: { workspaceId: ws.id } })).toBe(3); // one row per photo, always
   });
 

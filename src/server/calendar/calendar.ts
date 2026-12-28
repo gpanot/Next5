@@ -174,7 +174,7 @@ export const removeFromCalendar = async (workspaceId: string, itemId: string): P
 
 /**
  * Puts the photos she picked on one day — several on a day is fine. A photo already planned elsewhere
- * moves to this day; one she already posted stays where it was.
+ * moves to this day; one she already posted is planned again, as a repost.
  */
 export const addPhotosToDay = async (ws: Workspace, date: string, itemIds: readonly string[], now = new Date()): Promise<number> => {
   const schedule = await getOrCreateSchedule(ws);
