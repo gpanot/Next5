@@ -15,16 +15,22 @@ type TabId = 'video' | 'pro' | 'slideshows' | 'photos';
 
 type Tab = { id: TabId; label: string; icon: typeof Film };
 
-const TABS: Tab[] = [
+/** Hidden for now (Dec 2026) to test with fewer choices; nothing is deleted. Remove an id here to bring its tab back. */
+const HIDDEN_TABS: readonly TabId[] = ['video', 'slideshows'];
+
+const ALL_TABS: Tab[] = [
   { id: 'video', label: 'Video', icon: Film },
   { id: 'pro', label: 'Pro Videos', icon: Clapperboard },
   { id: 'slideshows', label: 'Slideshows', icon: Images },
   { id: 'photos', label: 'Photos', icon: UserRound },
 ];
+const TABS = ALL_TABS.filter((t) => !HIDDEN_TABS.includes(t.id));
 /** Uploaded homes have no slideshows or photos of her. */
 const UPLOAD_TABS = TABS.filter((t) => t.id === 'video' || t.id === 'pro');
 
 const KEY_STEP: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
+
+const GRID_COLS: Partial<Record<number, string>> = { 3: 'grid-cols-3', 4: 'grid-cols-4' };
 
 type BarProps = { tabs: Tab[]; baseId: string; value: TabId; onChange: (tab: TabId) => void };
 
@@ -41,7 +47,7 @@ const TabBar = ({ tabs, baseId, value, onChange }: BarProps) => {
   };
 
   return (
-    <div ref={bar} role="tablist" aria-label="What to create" onKeyDown={onKeyDown} className={`grid gap-1 rounded-2xl bg-app-sunken p-1 ${tabs.length === 4 ? 'grid-cols-4' : 'grid-cols-2'}`}>
+    <div ref={bar} role="tablist" aria-label="What to create" onKeyDown={onKeyDown} className={`grid gap-1 rounded-2xl bg-app-sunken p-1 ${GRID_COLS[tabs.length] ?? 'grid-cols-2'}`}>
       {tabs.map(({ id, label, icon: Icon }) => {
         const active = id === value;
         return (
@@ -79,27 +85,38 @@ const NeedsPhotos = () => (
 /** Once the open tab has had its turn, load what the other tabs need, so they open without a wait. */
 const PREFETCH_AFTER_MS = 600;
 
-const usePrefetchTabs = (listingId: string, zillow: boolean) => {
+const tabPaths = (listingId: string): Record<TabId, readonly string[]> => {
+  const home = `/api/app/listings/${listingId}`;
+  return {
+    video: [`${home}/videos`],
+    pro: [`${home}/pro-videos`, '/api/app/pro-prompts'],
+    slideshows: [`${home}/slideshows`],
+    photos: PHOTOS_PATHS,
+  };
+};
+
+const usePrefetchTabs = (listingId: string, tabs: Tab[]) => {
   useEffect(() => {
-    const home = `/api/app/listings/${listingId}`;
-    const paths = [`${home}/videos`, `${home}/pro-videos`, '/api/app/pro-prompts', ...(zillow ? [`${home}/slideshows`, ...PHOTOS_PATHS] : [])];
+    const byTab = tabPaths(listingId);
+    const paths = tabs.flatMap((t) => byTab[t.id]);
     const timer = setTimeout(() => paths.forEach(prefetchApi), PREFETCH_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [listingId, zillow]);
+  }, [listingId, tabs]);
 };
 
 type Props = { listing: ListingDto; initialFace: FaceChoice | null };
 
 /**
- * What to make from a property whose photos are ready: Video, Pro Videos, Slideshows or Photos.
- * Only Zillow listings have slideshows and photos; the others show the two video tabs.
+ * What to make from a property whose photos are ready: Video, Pro Videos, Slideshows or Photos, minus HIDDEN_TABS.
+ * Only Zillow listings have slideshows and photos; the others show the video tabs.
  */
 export const ListingCreateTabs = ({ listing, initialFace }: Props) => {
   const baseId = useId();
   const zillow = listing.source === 'zillow';
-  usePrefetchTabs(listing.id, zillow);
+  const tabs = zillow ? TABS : UPLOAD_TABS;
+  usePrefetchTabs(listing.id, tabs);
   // A link that carries a face comes to make photos with it.
-  const [tab, setTab] = useState<TabId>(initialFace && zillow ? 'photos' : 'video');
+  const [tab, setTab] = useState<TabId>(initialFace && zillow ? 'photos' : tabs[0].id);
   // A tab loads on its first visit, then stays mounted so its picks and progress survive a switch.
   const [visited, setVisited] = useState<TabId[]>([tab]);
 
@@ -109,7 +126,6 @@ export const ListingCreateTabs = ({ listing, initialFace }: Props) => {
   };
 
   if (!zillow && listing.rooms.length === 0) return <NeedsPhotos />;
-  const tabs = zillow ? TABS : UPLOAD_TABS;
 
   const content = {
     video: <VideoSection listingId={listing.id} />,
@@ -124,9 +140,9 @@ export const ListingCreateTabs = ({ listing, initialFace }: Props) => {
 
   return (
     <div className="flex flex-col gap-5">
-      <TabBar tabs={tabs} baseId={baseId} value={tab} onChange={open} />
+      {tabs.length > 1 && <TabBar tabs={tabs} baseId={baseId} value={tab} onChange={open} />}
       {tabs.map(({ id }) => (
-        <div key={id} role="tabpanel" id={`${baseId}-panel-${id}`} aria-labelledby={`${baseId}-tab-${id}`} hidden={id !== tab}>
+        <div key={id} role={tabs.length > 1 ? 'tabpanel' : undefined} id={`${baseId}-panel-${id}`} aria-labelledby={tabs.length > 1 ? `${baseId}-tab-${id}` : undefined} hidden={id !== tab}>
           {visited.includes(id) && content[id]}
         </div>
       ))}
