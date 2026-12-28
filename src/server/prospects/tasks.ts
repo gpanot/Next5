@@ -47,11 +47,13 @@ const siteGroup = async (pack: ProspectPack, run: Run | null): Promise<ProspectT
     return { title: 'Site + faces', tasks: [task('Start', 'waiting', `Waiting for a free slot (${PROSPECT_MAX_ACTIVE} made at once): ${ahead + 1} in line`)] };
   }
   const faces = await prisma.brandCastMember.count({ where: { workspaceId: pack.workspaceId, archivedAt: null, imageKey: { not: null } } });
+  const made = `${faces} face${faces === 1 ? '' : 's'}`;
+  // No face is made or approved on its own (held.ts): the pack waits here for the admin.
   const facesTask =
-    pack.approvedAt ? task('Face check', 'done', `${faces} faces approved on their own`)
-    : pack.status === 'faces' ? task('Face check', 'running', faces ? `${faces} faces ready: approved on the next step` : 'No face could be made: make one, then approve on the row')
+    pack.approvedAt ? task('Face check', 'done', `${made} approved`)
+    : pack.status === 'faces' ? task('Face check', 'waiting', faces ? `${made} ready: approve on the row` : 'Create the avatar, then approve on the row')
     : run?.status === 'FAILED' ? task('Face check', 'skipped')
-    : task('Face check', 'waiting', faces ? `${faces} faces made so far` : null);
+    : task('Face check', 'waiting', faces ? `${made} made so far` : null);
   return { title: 'Site + faces', tasks: [...AUTO_STEPS.slice(0, 3).map((s) => stepTask(run, s)), facesTask] };
 };
 
