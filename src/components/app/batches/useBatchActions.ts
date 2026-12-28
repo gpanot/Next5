@@ -10,7 +10,7 @@ import type { RedoReason } from './RedoDialog';
 type Patch = (itemId: string, patch: Partial<BatchItemDto>) => void;
 
 /** Favourite, download, redo, zip, archive and calendar actions for one batch, with optimistic updates. */
-export const useBatchActions = (batch: BatchDetailDto | null, patchItem: Patch, refresh: () => Promise<unknown>, notify: (msg: string, tone?: 'success' | 'error') => void) => {
+export const useBatchActions = (batch: Pick<BatchDetailDto, 'id' | 'name'> | null, patchItem: Patch, refresh: () => Promise<unknown>, notify: (msg: string, tone?: 'success' | 'error') => void) => {
   const [downloading, setDownloading] = useState(false);
   const [savingPhoto, setSavingPhoto] = useState(false);
   const [calendarBusy, setCalendarBusy] = useState<string | null>(null);

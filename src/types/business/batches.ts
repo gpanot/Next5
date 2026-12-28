@@ -82,6 +82,9 @@ export type BatchDetailDto = BatchSummaryDto & {
   listingId: string | null;
 };
 
+/** One photo made for a property, with the batch it came from. */
+export type ListingPhotoDto = BatchItemDto & { batchId: string; batchName: string; highRes: boolean };
+
 /** One series in the library: a batch with its category. */
 export type LibrarySeriesDto = {
   id: string;

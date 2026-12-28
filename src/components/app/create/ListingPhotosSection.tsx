@@ -1,7 +1,7 @@
 'use client';
 
 import { UserRound } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { FormatId } from '../../../config/formats';
 import { useApi } from '../../../hooks/useApi';
 import { track } from '../../../lib/analytics';
@@ -11,7 +11,7 @@ import { lastInfluencerStore, lastSetStore } from '../../../lib/localStore';
 import type { BatchEstimateDto, BatchSummaryDto } from '../../../types/business/batches';
 import type { StudioSetDto } from '../../../types/business/catalog';
 import type { ListingDto } from '../../../types/business/listings';
-import { AppLink, useAppRouter } from '../shell/AppLink';
+import { AppLink } from '../shell/AppLink';
 import { useWorkspace } from '../shell/WorkspaceProvider';
 import type { Identity } from '../sets/IdentityPhotoGrid';
 import { useInfluencers } from '../sets/influencers/useInfluencers';
@@ -19,6 +19,8 @@ import { CreateSection } from './CreateSection';
 import { CreditSummaryBar } from './CreditSummaryBar';
 import { FormatPicker } from './FormatPicker';
 import { InfluencerPicker, type FaceChoice } from './InfluencerPicker';
+import { YourListingPhotos } from './listingPhotos/YourListingPhotos';
+import { useListingPhotos } from './listingPhotos/useListingPhotos';
 import { OccasionPicker } from './OccasionPicker';
 import { RoomPicker } from './RoomPicker';
 import { StyleLine, type Style } from './StyleLine';
@@ -66,10 +68,12 @@ const hintOf = (picked: number, occasion: Occasion | null): string | undefined =
 
 /**
  * The Photos tab of a property: photos of her inside this home, one per photo she picks (up to 3).
+ * She stays here while they are made; they show up below, under "Your Photos".
  */
 export const ListingPhotosSection = ({ listing, step, initialFace }: Props) => {
   const { me, refresh } = useWorkspace();
-  const router = useAppRouter();
+  const made = useListingPhotos(listing.id);
+  const madeRef = useRef<HTMLDivElement>(null);
   const sets = useApi<{ sets: StudioSetDto[] }>(SETS_PATH, { cached: true });
   const identitiesApi = useApi<{ identities: Identity[] }>(IDENTITY_PATH, { cached: true });
   const influencersApi = useInfluencers();
@@ -119,9 +123,13 @@ export const ListingPhotosSection = ({ listing, step, initialFace }: Props) => {
       track('batch_created', { product: 'brand', items: res.batch.progress.total });
       lastInfluencerStore.set(influencerId ?? '');
       refresh();
-      router.push(`/app/batches/${res.batch.id}`);
+      // The new photos exist now: show them being made, and clear the picks so a second tap does not pay twice.
+      await made.refresh();
+      setPickedIds([]);
+      madeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       setSubmitError(err instanceof ApiError ? err.message : 'Could not start these photos.');
+    } finally {
       setSubmitting(false);
     }
   };
@@ -165,6 +173,9 @@ export const ListingPhotosSection = ({ listing, step, initialFace }: Props) => {
           />
         </>
       )}
+      <div ref={madeRef} className="scroll-mt-20">
+        <YourListingPhotos made={made} />
+      </div>
     </div>
   );
 };
