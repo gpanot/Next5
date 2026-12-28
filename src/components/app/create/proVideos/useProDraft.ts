@@ -3,8 +3,9 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { ApiError, apiFetch } from '../../../../lib/apiClient';
 import { createLocalStore } from '../../../../lib/localStore';
+import { PRO_DURATIONS } from '../../../../lib/proVideo';
 import type { ProBatchesResponse, SuggestProBody } from '../../../../types/business/proVideos';
-import { EMPTY_DRAFT, parseDraft, type ProDraft } from './proDraft';
+import { EMPTY_DRAFT, parseDraft, type ProChoice, type ProDraft } from './proDraft';
 
 type State = { draft: ProDraft; suggesting: boolean; error: string | null };
 
@@ -41,9 +42,9 @@ const suggest = async (listingId: string): Promise<void> => {
   if (suggesting) return;
   write(listingId, { suggesting: true, error: null });
   try {
-    const json: SuggestProBody = { duration: draft.duration, aspect: draft.aspect, seen: draft.batches.map((b) => b.photoIds) };
-    const { batches, checked } = await apiFetch<ProBatchesResponse>(`/api/app/listings/${listingId}/pro-videos/suggest`, { method: 'POST', json });
-    change(listingId, { batches, checked, picked: 0 });
+    const json: SuggestProBody = { aspect: draft.aspect, seen: PRO_DURATIONS.flatMap((d) => draft.choices[d].batches.map((b) => b.photoIds)) };
+    const { sets } = await apiFetch<ProBatchesResponse>(`/api/app/listings/${listingId}/pro-videos/suggest`, { method: 'POST', json });
+    change(listingId, { choices: { 10: { ...sets[10], picked: 0 }, 20: { ...sets[20], picked: 0 } } });
   } catch (err) {
     write(listingId, { error: err instanceof ApiError ? err.message : 'Could not check the photos. Try again.' });
   } finally {
@@ -51,14 +52,18 @@ const suggest = async (listingId: string): Promise<void> => {
   }
 };
 
-/** Format, length and photo sets of this home's next Pro Video, and her changes to them. */
+/** Format, length and the photo sets for that length of this home's next Pro Video, and her changes to them. */
 export const useProDraft = (listingId: string) => {
   const { draft, suggesting, error } = useSyncExternalStore(subscribe, () => read(listingId), () => EMPTY);
-  const set = useCallback((patch: Partial<ProDraft>) => change(listingId, patch), [listingId]);
+  const { aspect, duration, choices } = draft;
+  const choice = choices[duration];
+  const set = useCallback((patch: Partial<Pick<ProDraft, 'aspect' | 'duration'>>) => change(listingId, patch), [listingId]);
+  const setChoice = (patch: Partial<ProChoice>) => change(listingId, { choices: { ...choices, [duration]: { ...choice, ...patch } } });
+  const setPicked = (picked: number) => setChoice({ picked });
 
   /** Changing a set also picks it. */
   const setPhotos = (index: number, photoIds: string[]) =>
-    set({ picked: index, batches: draft.batches.map((batch, i) => (i === index ? { ...batch, photoIds } : batch)) });
+    setChoice({ picked: index, batches: choice.batches.map((batch, i) => (i === index ? { ...batch, photoIds } : batch)) });
 
-  return { ...draft, suggesting, error, set, setPhotos, suggest: () => void suggest(listingId) };
+  return { aspect, duration, ...choice, suggesting, error, set, setPicked, setPhotos, suggest: () => void suggest(listingId) };
 };

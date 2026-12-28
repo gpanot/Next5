@@ -17,17 +17,17 @@ describe('photo limits', () => {
 
 describe('readBatches', () => {
   it('maps photo numbers to ids, drops unknown and repeated ones, and caps the set', () => {
-    const [batch] = readBatches({ batches: [{ title: 'Tour', reason: 'All rooms', photos: [3, 3, 99, 0, 1, 2, 4, 5, 6] }] }, ids, 10);
+    const [batch] = readBatches({ sets_10s: [{ title: 'Tour', reason: 'All rooms', photos: [3, 3, 99, 0, 1, 2, 4, 5, 6] }] }, ids, 10);
     expect(batch).toEqual({ title: 'Tour', reason: 'All rooms', photoIds: ['p3', 'p1', 'p2', 'p4', 'p5'] });
   });
 
   it('drops sets that are too small and survives junk', () => {
-    expect(readBatches({ batches: [{ photos: [1] }, null, 'x'] }, ids, 20)).toEqual([]);
+    expect(readBatches({ sets_20s: [{ photos: [1] }, null, 'x'] }, ids, 20)).toEqual([]);
     expect(readBatches(null, ids, 20)).toEqual([]);
   });
 
   it('returns at most 3 sets', () => {
-    expect(readBatches({ batches: Array(5).fill({ photos: [1, 2] }) }, ids, 20)).toHaveLength(3);
+    expect(readBatches({ sets_20s: Array(5).fill({ photos: [1, 2] }) }, ids, 20)).toHaveLength(3);
   });
 });
 
@@ -42,13 +42,20 @@ describe('seenNote', () => {
 });
 
 describe('parseDraft', () => {
-  const draft = { aspect: '16:9', duration: 20, batches: [{ title: 'Tour', reason: '', photoIds: ['p1'] }, { title: 'Best', reason: 'x', photoIds: [] }], picked: 1, checked: false };
+  const batch = (n: number) => ({ title: 'Tour', reason: '', photoIds: ids.slice(0, n) });
+  const draft = { aspect: '16:9', duration: 20, choices: { 10: { batches: [batch(4)], picked: 0, checked: true }, 20: { batches: [batch(8), batch(0)], picked: 1, checked: false } } };
 
-  it('gives back what was stored', () => {
+  it('gives back what was stored, per length', () => {
     expect(parseDraft(JSON.stringify(draft))).toEqual(draft);
   });
 
-  it.each([[null], ['{'], ['null'], ['{"batches":[null,1],"picked":4,"duration":15}']])('falls back on junk: %s', (stored) => {
+  it.each([[5, 10], [8, 20]] as const)('puts the sets of an old draft with %i photos under %i seconds', (photos, length) => {
+    const { choices } = parseDraft(JSON.stringify({ aspect: '9:16', duration: 20, batches: [batch(photos)], picked: 0, checked: true }));
+    expect(choices[length].batches).toEqual([batch(photos)]);
+    expect(choices[length === 10 ? 20 : 10].batches).toEqual([]);
+  });
+
+  it.each([[null], ['{'], ['null'], ['{"batches":[null,1],"picked":4,"duration":15}'], ['{"choices":{"10":3}}']])('falls back on junk: %s', (stored) => {
     expect(parseDraft(stored)).toEqual(EMPTY_DRAFT);
   });
 });

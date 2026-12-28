@@ -94,9 +94,9 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
                     max={max}
                     group={group}
                     picked={i === sets.picked}
-                    onPick={() => sets.set({ picked: i })}
+                    onPick={() => sets.setPicked(i)}
                     onRemove={(id) => sets.setPhotos(i, batch.photoIds.filter((p) => p !== id))}
-                    onAdd={() => { sets.set({ picked: i }); setAddingTo(i); }}
+                    onAdd={() => { sets.setPicked(i); setAddingTo(i); }}
                   />
                 ))}
               </div>

@@ -5,10 +5,13 @@ import type { ListingVideoDto } from './listingVideos';
 export type ProBatchDto = { title: string; reason: string; photoIds: string[] };
 
 /** Body of that call. `seen`: photo ids of the sets on her screen, so she gets other ones. */
-export type SuggestProBody = { duration: ProDuration; aspect: ProRatio; seen: string[][] };
+export type SuggestProBody = { aspect: ProRatio; seen: string[][] };
 
-/** POST /api/app/listings/:id/pro-videos/suggest. `checked` is false when the AI could not read the photos. */
-export type ProBatchesResponse = { batches: ProBatchDto[]; checked: boolean };
+/** The sets for one video length. `checked` is false when the AI could not read the photos. */
+export type ProSetsDto = { batches: ProBatchDto[]; checked: boolean };
+
+/** POST /api/app/listings/:id/pro-videos/suggest: sets for every length at once, so changing the length needs no new call. */
+export type ProBatchesResponse = { sets: Record<ProDuration, ProSetsDto> };
 
 export type StartProVideoBody = { photoIds: string[]; duration: ProDuration; aspect: ProRatio; prompt: string };
 

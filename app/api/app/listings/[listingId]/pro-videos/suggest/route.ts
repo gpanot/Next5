@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isProDuration, isProRatio } from '../../../../../../../src/lib/proVideo';
+import { isProRatio } from '../../../../../../../src/lib/proVideo';
 import { authedRoute } from '../../../../../../../src/server/api';
 import { HttpError } from '../../../../../../../src/server/http';
 import { getListing, roomsFor } from '../../../../../../../src/server/listings/listings';
@@ -12,13 +12,13 @@ export const maxDuration = 120;
 
 type Ctx = { params: Promise<{ listingId: string }> };
 
-/** POST SuggestProBody — 2 or 3 sets of photos for a Pro Video. Free for her, so it is rate limited. */
+/** POST SuggestProBody — 2 or 3 sets of photos per video length. Free for her, so it is rate limited. */
 export const POST = authedRoute(async (req, session, { params }: Ctx) => {
   const ws = await requireWorkspace(session.userId, 'brand');
   const { listingId } = await params;
-  const { duration, aspect, seen } = ((await req.json().catch(() => null)) ?? {}) as { duration?: unknown; aspect?: unknown; seen?: unknown };
-  if (!isProDuration(duration) || !isProRatio(aspect)) throw new HttpError(400, 'invalid_settings', 'Pick a length and a format.');
+  const { aspect, seen } = ((await req.json().catch(() => null)) ?? {}) as { aspect?: unknown; seen?: unknown };
+  if (!isProRatio(aspect)) throw new HttpError(400, 'invalid_settings', 'Pick a format.');
   const listing = await getListing(ws.id, listingId);
   await enforceRateLimit(`pro-video-suggest:${ws.id}`, 30, 3600);
-  return NextResponse.json(await suggestBatches(roomsFor(listing), duration, aspect, seen));
+  return NextResponse.json(await suggestBatches(roomsFor(listing), aspect, seen));
 });
