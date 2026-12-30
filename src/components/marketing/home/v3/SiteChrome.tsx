@@ -1,19 +1,21 @@
 /** Nav, footer and sticky mobile CTA for homepage v3. */
 import Link from 'next/link';
+import { MCP_GUIDE } from '../../shared/sitePaths';
 
-export function SiteNav() {
+/** `home`: the page the section links point to. Empty on the homepage itself, so they only scroll. */
+export function SiteNav({ home = '' }: { home?: string }) {
   return (
     <header className="v3nav">
       <div className="v3wrap">
-        <a className="v3logo" href="#top">NEXT<span>5</span></a>
+        <a className="v3logo" href={`${home}#top`}>NEXT<span>5</span></a>
         <nav className="v3nav-links" aria-label="Main">
-          <a href="#offer">The offer</a>
-          <a href="#guarantee">Guarantee</a>
-          <a href="#faq">Questions</a>
+          <a href={`${home}#offer`}>The offer</a>
+          <a href={`${home}#guarantee`}>Guarantee</a>
+          <a href={`${home}#faq`}>Questions</a>
         </nav>
         <div className="v3nav-right">
           <Link className="v3login" href="/app/login">Log in</Link>
-          <a className="v3btn v3btn-sm" href="#top">Get my free video</a>
+          <a className="v3btn v3btn-sm" href={`${home}#top`}>Get my free video</a>
         </div>
       </div>
     </header>
@@ -29,6 +31,7 @@ export function SiteFooter() {
           <p style={{ marginTop: '8px' }}>Videos and posts for realtors, made from your Zillow listings.</p>
         </div>
         <nav aria-label="Footer">
+          <Link href={MCP_GUIDE}>MCP guide</Link>
           <a href="/legal/terms">Terms</a>
           <a href="/legal/privacy">Privacy</a>
           <a href="mailto:hello@next5.ai">Contact</a>

@@ -1,22 +1,22 @@
 /**
- * Business palette for Next5 (marketing + studio): neutral ink with a signal-coral accent (2026-09, replaces
- * Mulberry Atelier). CSS tokens in app/globals.css mirror these values (tests/config/theme.test.ts keeps them in sync).
- * Coral is for accents only; buttons and CTAs use `cta` (black). Use THEME only where CSS variables can't reach:
+ * Business palette for Next5 (marketing + studio): Giinger's navy ink and indigo (2026-12-30, replaces
+ * Ink & Coral). CSS tokens in app/globals.css mirror these values (tests/config/theme.test.ts keeps them in sync).
+ * Accents, buttons and CTAs are indigo. Use THEME only where CSS variables can't reach:
  * emails, OG images, server-rendered SVG.
  */
 export const THEME = {
-  name: 'Ink & Coral',
+  name: 'Giinger Indigo',
   ground: '#ffffff',
   panel: '#ffffff',
-  sunken: '#f4f4f5',
-  blush: '#fdece8',
-  ink: '#0b0b0c',
-  muted: '#5b5b63',
-  subtle: '#8a8a93',
-  line: '#e7e7ea',
-  accent: '#d9381e',
+  sunken: '#f6f9fc',
+  blush: '#f5f4ff',
+  ink: '#0a2540',
+  muted: '#425466',
+  subtle: '#697386',
+  line: '#e3e8ee',
+  accent: '#635bff',
   accentInk: '#ffffff',
-  cta: '#0b0b0c',
+  cta: '#635bff',
   ctaInk: '#ffffff',
   success: '#1f7a57',
   warning: '#a36a12',

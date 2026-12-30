@@ -8,8 +8,8 @@ export const size = OG_SIZE;
 export const contentType = 'image/png';
 export const alt = 'Next5 for TikTok, Instagram and YouTube. Videos that bring you customers. No filming. No editing. No content team.';
 
-/** Hero blue (Tailwind blue-600), same as the second headline line on the home page. */
-const BLUE = '#2563eb';
+/** Brand indigo, same as the second headline line on the home page. */
+const BRAND = THEME.accent;
 
 type Stat = 'views' | 'likes' | 'saves' | 'comments';
 
@@ -98,7 +98,7 @@ export default function Image() {
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', background: THEME.ground, backgroundImage: 'radial-gradient(circle, rgba(0,0,0,0.09) 1.5px, transparent 1.5px)', backgroundSize: '26px 26px', fontFamily: 'Inter' }}>
         <div style={{ display: 'flex', marginTop: 44 }}><PlatformPill /></div>
         <div style={{ display: 'flex', marginTop: 30, fontSize: 64, lineHeight: 1.05, letterSpacing: -2, color: THEME.ink }}>Videos that bring you customers.</div>
-        <div style={{ display: 'flex', marginTop: 8, fontSize: 52, lineHeight: 1.05, letterSpacing: -1.5, color: BLUE }}>No filming. No editing. No content team.</div>
+        <div style={{ display: 'flex', marginTop: 8, fontSize: 52, lineHeight: 1.05, letterSpacing: -1.5, color: BRAND }}>No filming. No editing. No content team.</div>
         <CardStrip />
       </div>
     ),

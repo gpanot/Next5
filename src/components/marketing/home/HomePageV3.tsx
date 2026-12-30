@@ -6,12 +6,12 @@
  * vanilla script in v3/script.ts. Motion (hero intro, split headings, scroll
  * reveals, phone tilt) is GSAP via <PageMotion>; smooth scroll is Lenis.
  */
-import { Schibsted_Grotesk } from 'next/font/google';
 import Script from 'next/script';
 import { MotionPrepaint } from '../../motion/MotionPrepaint';
 import { PageMotion } from '../../motion/PageMotion';
 import { SmoothScroll } from '../../motion/SmoothScroll';
 import type { Audience } from './v3/copy';
+import { schibsted } from './v3/font';
 import { BASE_CSS } from './v3/styles';
 import { MOTION_CSS } from './v3/motionStyles';
 import { ART_CSS } from './v3/artStyles';
@@ -27,9 +27,6 @@ import { AutopilotSection } from './v3/AutopilotSection';
 import { OfferSection } from './v3/OfferSection';
 import { GuaranteeSection, NumbersSection, FitSection } from './v3/TrustSections';
 import { FaqSection, FinalCtaSection } from './v3/ClosingSections';
-
-/** Served from our own domain, so the page does not wait for Google's servers. styles.ts reads the variable. Not preloaded: pages that link here would fetch it too. */
-const schibsted = Schibsted_Grotesk({ variable: '--font-schibsted', subsets: ['latin'], display: 'swap', preload: false });
 
 export type { Audience };
 

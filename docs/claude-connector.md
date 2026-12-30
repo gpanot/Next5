@@ -79,6 +79,14 @@ is built in the browser on the Content page (`deckRenderBody.ts`), so if you cha
 - Sign-in during connect: `/api/auth/studio/magic` accepts `returnTo` (only `/oauth/authorize?…`), so the email link
   lands back on the consent screen.
 
+## Logo
+
+- The server sends the "N" in `serverInfo.icons` (`src/server/mcp/icon.ts`).
+- Claude's connector list does not use it. It asks Google for the favicon of the root domain, so a connector on
+  `next5.giinger.com` shows giinger.com's icon (https://github.com/anthropics/claude-ai-mcp/issues/152). Showing the "N"
+  there needs a domain of its own whose root site has the "N" favicon. The icon is kept when the connector is added, so
+  remove it and add it again after a change.
+
 ## Env
 
 - `NEXT_PUBLIC_APP_URL`: the base of the approval link (already set for email links).

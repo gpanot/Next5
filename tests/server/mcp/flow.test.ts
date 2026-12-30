@@ -160,8 +160,9 @@ describe('Claude connector flow', () => {
   it('speaks MCP: initialize, tools/list, tools/call', async () => {
     const init = await rpc(access, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
     expect(init.status).toBe(200);
-    const initBody = (await init.json()) as { result: { serverInfo: { name: string }; instructions?: string } };
+    const initBody = (await init.json()) as { result: { serverInfo: { name: string; icons?: { src: string }[] }; instructions?: string } };
     expect(initBody.result.serverInfo.name).toBe('next5');
+    expect(initBody.result.serverInfo.icons?.[0]?.src).toMatch(/^data:image\/png;base64,/);
     expect(initBody.result.instructions).toContain('approval');
 
     const list = (await (await rpc(access, 'tools/list', {}, 2)).json()) as { result: { tools: Array<{ name: string; inputSchema: { properties?: Record<string, { enum?: unknown[] }> } }> } };

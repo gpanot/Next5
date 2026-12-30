@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { BusinessLogo } from './MarketingHeader';
-import { TTZILLOW_PRICING } from './sitePaths';
+import { MCP_GUIDE, TTZILLOW_PRICING } from './sitePaths';
 
 const COLUMNS = [
-  { title: 'Products', links: [{ href: '/brand', label: 'For realtors' }] },
+  { title: 'Products', links: [{ href: '/brand', label: 'For realtors' }, { href: MCP_GUIDE, label: 'MCP guide' }] },
   { title: 'Company', links: [{ href: TTZILLOW_PRICING, label: 'Pricing' }, { href: '/app', label: 'Log in' }, { href: 'mailto:hello@next5.studio', label: 'Contact' }] },
   { title: 'Legal', links: [{ href: '/legal/terms', label: 'Terms' }, { href: '/legal/privacy', label: 'Privacy' }, { href: '/legal/ai-and-face-data', label: 'AI & face data' }] },
 ] as const;

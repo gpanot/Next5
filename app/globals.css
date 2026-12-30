@@ -10,40 +10,40 @@
   /* Page and section titles: Inter by default; the workspace re-points it to the Newsreader serif. */
   --font-heading: var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  /* Consumer /photos palette (Mulberry Atelier, D11). The business palette is the app-* block below. */
-  --color-page: #faf7f8;
+  /* Base palette. The business palette is the app-* block below. */
+  --color-page: #f6f9fc;
   --color-surface: #ffffff;
-  --color-surface-alt: #f3ecef;
-  --color-cream: #f5e6ee;
+  --color-surface-alt: #eef3f8;
+  --color-cream: #f5f4ff;
 
-  --color-ink: #1d1520;
-  --color-muted: #6e6270;
-  --color-subtle: #9a8d9c;
-  --color-line: #eadfe5;
+  --color-ink: #0a2540;
+  --color-muted: #425466;
+  --color-subtle: #8792a2;
+  --color-line: #e3e8ee;
 
-  --color-accent: #c2548b;
-  --color-accent-strong: #8e2a5c;
-  --color-gold: #c2548b;
+  --color-accent: #635bff;
+  --color-accent-strong: #5249e0;
+  --color-gold: #635bff;
 
-  --color-ink-block: #1d1520;
+  --color-ink-block: #0a2540;
   --color-on-dark: #ffffff;
-  --color-on-dark-muted: #d9c8d2;
+  --color-on-dark-muted: #c3cddb;
 
-  --shadow-card: 0 1px 2px rgb(29 21 32 / 0.05), 0 8px 24px -12px rgb(29 21 32 / 0.18);
+  --shadow-card: 0 1px 2px rgb(50 50 93 / 0.06), 0 8px 24px -12px rgb(50 50 93 / 0.2);
 
   /* ── Business surface tokens (light defaults) ──
-     Neutral ink + signal coral (2026-09), for marketing and the studio alike. Keep in sync with src/config/theme.ts.
-     Coral is for accents only (labels, rings, progress). Buttons and CTAs use app-cta: black in light, blue in dark. ── */
+     Giinger's palette (2026-12-30): navy ink + indigo, for marketing and the studio alike. Keep in sync with src/config/theme.ts.
+     Accents and buttons are indigo. app-cta always carries white text. ── */
   --color-app-bg: #ffffff;
   --color-app-panel: #ffffff;
-  --color-app-sunken: #f4f4f5;
-  --color-app-ink: #0b0b0c;
-  --color-app-muted: #5b5b63;
-  --color-app-line: #e7e7ea;
-  --color-app-accent: #d9381e;
+  --color-app-sunken: #f6f9fc;
+  --color-app-ink: #0a2540;
+  --color-app-muted: #425466;
+  --color-app-line: #e3e8ee;
+  --color-app-accent: #635bff;
   --color-app-accent-ink: #ffffff;
-  --color-app-accent-soft: #fdece8;
-  --color-app-cta: #0b0b0c;
+  --color-app-accent-soft: #f5f4ff;
+  --color-app-cta: #635bff;
   --color-app-cta-ink: #ffffff;
   --color-app-success: #1f7a57;
   --color-app-warning: #a36a12;
@@ -53,22 +53,34 @@
 
 /* The business surface also re-points the plain ink token (PhoneFrame, dark bands) to the new ink. */
 [data-surface='business'] {
-  --color-ink: #0b0b0c;
+  --color-ink: #0a2540;
+  /* Tailwind's blue utilities follow the brand indigo. */
+  --color-blue-50: #f5f4ff;
+  --color-blue-100: #ebe9ff;
+  --color-blue-200: #d8d5ff;
+  --color-blue-300: #bab5ff;
+  --color-blue-400: #8f89ff;
+  --color-blue-500: #7a73ff;
+  --color-blue-600: #635bff;
+  --color-blue-700: #5249e0;
+  --color-blue-800: #4139b8;
+  --color-blue-900: #322c8c;
+  --color-blue-950: #1d2350;
 }
 
 /* ── Business surface dark overrides ── */
 @media (prefers-color-scheme: dark) {
   [data-surface='business'] {
-    --color-app-bg: #09090b;
-    --color-app-panel: #131316;
-    --color-app-sunken: #18181b;
-    --color-app-ink: #fafafa;
-    --color-app-muted: #a1a1aa;
-    --color-app-line: #27272a;
-    --color-app-accent: #ff6a4d;
-    --color-app-accent-ink: #0b0b0c;
-    --color-app-accent-soft: #3a1a13;
-    --color-app-cta: #2563eb;
+    --color-app-bg: #0a1a2f;
+    --color-app-panel: #12243d;
+    --color-app-sunken: #0f2036;
+    --color-app-ink: #f4f7fb;
+    --color-app-muted: #a3acba;
+    --color-app-line: #233654;
+    --color-app-accent: #8f89ff;
+    --color-app-accent-ink: #0a1a2f;
+    --color-app-accent-soft: #1d2350;
+    --color-app-cta: #635bff;
     --color-app-cta-ink: #ffffff;
     --color-app-success: #7cc4a2;
     --color-app-warning: #e0b25c;
@@ -442,21 +454,21 @@ body {
   animation: nudge 4s ease-in-out 1s infinite;
 }
 
-/* ── Prospect review page (/p/[token]): Google blue instead of coral (red read as an alarm there). `body:has()`
+/* ── Prospect review page (/p/[token]): the indigo keeps white text on it in dark mode too, for its buttons. `body:has()`
      reaches the post sheet, which renders outside the page root. ── */
 [data-accent='blue'],
 body:has([data-accent='blue']) {
-  --color-app-accent: #1a73e8;
+  --color-app-accent: #635bff;
   --color-app-accent-ink: #ffffff;
-  --color-app-accent-soft: #e8f0fe;
+  --color-app-accent-soft: #f5f4ff;
 }
 @media (prefers-color-scheme: dark) {
   [data-accent='blue'],
   body:has([data-accent='blue']) {
-    /* Same blue as light: the page's buttons put white text on it. */
-    --color-app-accent: #1a73e8;
+    /* Same indigo as light: the page's buttons put white text on it. */
+    --color-app-accent: #635bff;
     --color-app-accent-ink: #ffffff;
-    --color-app-accent-soft: #1b2a41;
+    --color-app-accent-soft: #1d2350;
   }
 }
 

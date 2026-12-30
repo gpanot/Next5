@@ -4,6 +4,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { HOME_INSTRUCTIONS, registerHomeTools } from './homeTools';
+import { NEXT5_ICON } from './icon';
 import type { McpCaller } from './oauthStore';
 import { addToCalendar, approvalInfo, calendarPosts, getIdeas, listWorkspaces, requestSlideshows, skipIdeas } from './planner';
 import { run } from './toolResult';
@@ -19,7 +20,7 @@ Times are in the workspace's local time zone.`;
 const workspaceArg = z.string().optional().describe('Workspace id from list_workspaces. Omit to use the workspace picked when Next5 was connected.');
 
 export function createNext5Server(caller: McpCaller): McpServer {
-  const server = new McpServer({ name: 'next5', version: '1.0.0', title: 'Next5' }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'next5', version: '1.0.0', title: 'Next5', websiteUrl: 'https://next5.giinger.com', icons: [NEXT5_ICON] }, { instructions: INSTRUCTIONS });
 
   server.registerTool('list_workspaces', {
     title: 'List workspaces',
