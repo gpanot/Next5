@@ -1,9 +1,11 @@
-import { PRO_DURATIONS } from '../../../lib/proVideo';
+import { PRO_DURATIONS, PRO_RATIO_USE } from '../../../lib/proVideo';
+
+const LONGEST = PRO_DURATIONS[PRO_DURATIONS.length - 1];
 
 const CHAT = [
-  { from: 'You', text: 'Make a video of this home. I am the listing agent. [your Zillow link]' },
-  { from: 'Claude', text: `Do you want ${PRO_DURATIONS.join(' or ')} seconds? Tall for Instagram and TikTok, or wide for YouTube and LinkedIn? It costs 1 credit.` },
-  { from: 'You', text: `${PRO_DURATIONS[PRO_DURATIONS.length - 1]} seconds, tall. Go.` },
+  { from: 'You', text: 'Make a video of this home. [your Zillow link]' },
+  { from: 'Claude', text: 'Do you represent this home? How long should the video be? Which format? Which quality?' },
+  { from: 'You', text: `Yes. ${LONGEST} seconds. For ${PRO_RATIO_USE['9:16'].replace(', ', ' and ')}. 720p.` },
   { from: 'Claude', text: 'Your video is being made. It takes about 5 minutes.' },
   { from: 'You', text: 'Is my video ready?' },
   { from: 'Claude', text: 'Yes. Here is the link to watch it and download it.' },

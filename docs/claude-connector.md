@@ -4,19 +4,32 @@ Two jobs: make a home video (Real Estate workspace), and plan a week of posts (p
 
 ## Home videos
 
-> "Make a video of this home: <Zillow link>" → the chat app asks the length, the format and the style, offering the last
-> choice → the user confirms → Next5 picks the photos and starts the video (1 credit) → "Is it ready?" → the link.
+> "Make a video of this home: <Zillow link>" → four questions, one at a time → the video starts (1 credit) and the chat
+> gives the average time → "Is it ready?" → the link.
+
+The questions, in order: do you represent this home (Zillow links only), length, format, quality. The last answer starts
+the video. There is no final confirmation.
 
 | Tool | What it does | Cost |
 |---|---|---|
-| `add_home` | Adds a home from its Zillow link, or its address (photos are then uploaded in Next5 at `home_url`) | free |
-| `make_home_video` | Without `confirmed`: the options and the last choice. With it: starts the video. | 1 credit, given back if it fails |
+| `make_home_video` | Takes a Zillow link or a `home_id`, asks the questions, imports the photos, starts the video | 1 credit, given back if it fails |
+| `add_home` | Adds a home by address when there is no Zillow link (photos are then uploaded in Next5 at `home_url`) | free |
 | `get_home_video` | Status, then the watch and download links | free |
 
-- Code: `src/server/mcp/homeTools.ts` (tools) and `homeVideos.ts` (logic, on top of Pro Videos).
-- Lengths and formats come from `PRO_DURATIONS`, `PRO_RATIOS` and `PRO_RATIO_USE` in `src/lib/proVideo.ts`. The app uses the
-  same lists, so a new length shows up in both. Check the photo limit and the model's own limits when adding one.
-- The last choice is read from the latest Pro Video of the workspace, made in chat or in the app. Nothing extra is stored.
+- Code: `homeTools.ts` (tools), `makeVideoFlow.ts` (the flow), `videoQuestions.ts` (questions and options),
+  `videoTokens.ts` (signed state between calls) and `homeVideos.ts` (the work, on top of Pro Videos), in `src/server/mcp/`.
+- **Forms.** In Claude the questions are our own forms ([elicitation](https://claude.com/docs/connectors/building/elicitation)),
+  so the only choices are ours. Forms need MCP 2026-07-28, which is why we use `@modelcontextprotocol/server` 2.x. A form
+  option has one line of text, so the format reads "For Instagram and TikTok (Vertical 9:16)". Claude gives the user about
+  90 seconds per form.
+- **Other chat apps** get the same questions as text with a `continue_token`. They ask in words, then call again.
+- Nothing is made without a signed token that proves the questions were asked. It works for one user, for one hour.
+- **No credits**: checked before the first question. Claude shows a card that opens `/app/brand/billing`. Other apps get the link.
+- **Slow Zillow import** (over 30 s): the tool answers with a `continue_token`, and the next call keeps the answers.
+- Options come from `PRO_DURATIONS`, `PRO_RATIOS` and `PRO_QUALITIES` in `src/lib/proVideo.ts`. The app uses the same
+  lengths and formats. Check the photo limit and the model's own limits when adding one. `PRO_QUALITIES` is only a
+  label today: `museVideo.ts` always renders 720p, so a second quality must also be passed there.
+- The last choice is preselected. It is read from the latest Pro Video of the workspace, made in chat or in the app.
 - The tools always use the user's Real Estate workspace, whichever workspace the connection was made for.
 - Photos attached to a chat are not received: Claude does not send files to custom connectors.
 
@@ -57,7 +70,7 @@ is built in the browser on the Content page (`deckRenderBody.ts`), so if you cha
 
 ## How it is built
 
-- `app/api/mcp/route.ts`: a stateless MCP server (Streamable HTTP, JSON responses). Tools are in `src/server/mcp/server.ts`
+- `app/api/mcp/route.ts`: a stateless MCP server over HTTP (JSON responses). It speaks MCP 2026-07-28 and older versions. Tools are in `src/server/mcp/server.ts`
   and the logic is in `src/server/mcp/planner.ts`.
 - OAuth 2.1 authorization server, with what Claude requires
   ([docs](https://claude.com/docs/connectors/building/authentication)):

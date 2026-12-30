@@ -51,7 +51,7 @@ vi.mock('../../../src/server/autoSlideshow/workspaces', () => ({
 vi.mock('../../../src/server/workspaces/workspaces', () => ({
   getWorkspaceForUser: async (userId: string) => (userId === 'user_1' ? { id: 'ws_home', name: 'Giom Estate', product: 'brand' } : null),
 }));
-const homes = vi.hoisted(() => ({ addHome: vi.fn(), makeHomeVideo: vi.fn(async () => ({ status: 'needs_confirmation' })), getHomeVideo: vi.fn() }));
+const homes = vi.hoisted(() => ({ addHomeByAddress: vi.fn(), videoBasics: vi.fn(), startHomeVideo: vi.fn(), billingUrl: vi.fn(), getHomeVideo: vi.fn() }));
 vi.mock('../../../src/server/mcp/homeVideos', () => homes);
 const planner = vi.hoisted(() => ({
   listWorkspaces: vi.fn(async () => [{ id: 'ws_1', name: 'Acme Electric' }]),
@@ -179,6 +179,17 @@ describe('Claude connector flow', () => {
 
     await rpc(access, 'tools/call', { name: 'get_post_ideas', arguments: { days: 7, format: 'video' } }, 4);
     expect(planner.getIdeas).toHaveBeenCalledWith(expect.anything(), { workspaceId: undefined, startDate: undefined, days: 7, format: 'video', writeMore: undefined });
+  });
+
+  it('speaks MCP 2026-07-28 too, which Claude needs for our forms', async () => {
+    const res = await mcp(new Request(`${ORIGIN}/api/mcp`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Protocol-Version': '2026-07-28', 'Mcp-Method': 'server/discover' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'server/discover', params: { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'Claude', version: '1' }, 'io.modelcontextprotocol/clientCapabilities': {} } } }),
+    }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(((await res.json()) as { result: { supportedVersions: string[] } }).result.supportedVersions).toContain('2026-07-28');
   });
 
   it('connects a Real Estate workspace, and refuses one that is not theirs', async () => {

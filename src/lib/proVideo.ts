@@ -8,9 +8,18 @@ export type ProRatio = (typeof PRO_RATIOS)[number];
 /** Where each format is posted. Shown in the app and by the chat connector (src/server/mcp/homeVideos.ts). */
 export const PRO_RATIO_USE: Record<ProRatio, string> = { '9:16': 'Instagram, TikTok', '16:9': 'YouTube, LinkedIn' };
 
+/** The shape of each format, in words. */
+export const PRO_RATIO_SHAPE: Record<ProRatio, string> = { '9:16': 'Vertical 9:16', '16:9': 'Wide 16:9' };
+
 /** The app and the chat connector both offer exactly these lengths. */
 export const PRO_DURATIONS = [10, 20] as const;
 export type ProDuration = (typeof PRO_DURATIONS)[number];
+
+/** What the model renders (museVideo.ts). The chat connector asks for it, so a second quality only needs a line here. */
+export const PRO_QUALITIES = ['720p'] as const;
+export type ProQuality = (typeof PRO_QUALITIES)[number];
+export const PRO_QUALITY_LABEL: Record<ProQuality, string> = { '720p': '720p - High Quality' };
+export const PRO_CREDITS = 1;
 
 export const PRO_DEFAULT_PROMPT = 'Create a cinematic tour video with these real estate images. Each shot feels like viewing it live.';
 export const PRO_PROMPT_MAX = 2_000;
@@ -28,3 +37,5 @@ export const maxProPhotos = (duration: ProDuration): number => Math.min(MODEL_MA
 
 export const isProRatio = (v: unknown): v is ProRatio => PRO_RATIOS.includes(v as ProRatio);
 export const isProDuration = (v: unknown): v is ProDuration => PRO_DURATIONS.includes(v as ProDuration);
+
+export const isProQuality = (v: unknown): v is ProQuality => PRO_QUALITIES.includes(v as ProQuality);

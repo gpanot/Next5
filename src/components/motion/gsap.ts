@@ -27,5 +27,11 @@ export function hasFinePointer(): boolean {
  * Each intro calls this once its start values are set, which hands control to GSAP.
  */
 export function releaseMotionPending(): void {
+  if (isMotionLate()) return;
   delete document.documentElement.dataset.motion;
+}
+
+/** True once the pre-paint timer gave up waiting: the hero is already visible, so its intro must not hide it again. */
+export function isMotionLate(): boolean {
+  return document.documentElement.dataset.motion === 'late';
 }

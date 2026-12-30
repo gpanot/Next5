@@ -10,7 +10,7 @@
  * Content is complete without JS: GSAP only sets start states for elements below the fold.
  * Reduced motion: none of this runs, so everything renders in its final state.
  */
-import { gsap, releaseMotionPending, ScrollTrigger } from './gsap';
+import { gsap, isMotionLate, releaseMotionPending, ScrollTrigger } from './gsap';
 
 const WORD = '.split-wi';
 const EASE_TEXT = 'expo.out';
@@ -23,6 +23,7 @@ function belowFold(el: Element): boolean {
 
 /** Hero entrance: headline words first, then supporting pieces in data-intro order. */
 export function playHeroIntro(root: HTMLElement): void {
+  if (isMotionLate()) return;
   const words = root.querySelectorAll(`[data-intro-split] ${WORD}`);
   const items = Array.from(root.querySelectorAll<HTMLElement>('[data-intro]')).sort(
     (a, b) => Number(a.dataset.intro) - Number(b.dataset.intro),

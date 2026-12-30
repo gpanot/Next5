@@ -6,10 +6,11 @@ import { useRef } from 'react';
 /**
  * Inline script that runs while the HTML parses, before first paint. It hides
  * hero intro elements so GSAP can bring them in without a flash. Skipped under
- * reduced motion. If the JS bundle never runs, CSS reveals them after 2.5s.
+ * reduced motion. If the intro has not started after 2.5s, a timer marks it "late": everything shows and the intro
+ * is skipped. A timer, because animation frames (and so the CSS failsafe) stop in a page the browser is not drawing.
  * Navigation, the headline's accessible text and the CTA form are never hidden.
  */
-const PREPAINT_JS = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.motion="pending"}catch(e){}`;
+const PREPAINT_JS = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement.dataset;d.motion="pending";setTimeout(function(){if(d.motion==="pending")d.motion="late"},2500)}}catch(e){}`;
 
 /**
  * Injected into the server HTML stream only. React never creates the script on the

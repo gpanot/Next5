@@ -3,10 +3,10 @@
 
 import { HttpError } from '../http';
 
-const ok = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] });
+export const ok = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] });
 
 /** A tool's failure as text the chat app can relay (an HttpError's message is written for the user). */
-const failure = (err: unknown) => {
+export const failure = (err: unknown) => {
   const message = err instanceof HttpError ? err.message : 'Next5 had a problem doing that. Try again in a moment.';
   if (!(err instanceof HttpError) || err.status >= 500) console.error('[mcp] tool failed:', err);
   return { content: [{ type: 'text' as const, text: message }], isError: true };

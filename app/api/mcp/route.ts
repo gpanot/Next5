@@ -1,30 +1,40 @@
-import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { createMcpHandler, isLegacyRequest, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
 import { CORS_HEADERS, preflight, unauthorized } from '../../../src/server/mcp/oauthHttp';
-import { resolveAccessToken } from '../../../src/server/mcp/oauthStore';
+import { resolveAccessToken, type McpCaller } from '../../../src/server/mcp/oauthStore';
 import { createNext5Server } from '../../../src/server/mcp/server';
 
 // get_post_ideas may write a new batch of ideas (the Content page's route allows 300 s too).
 export const maxDuration = 300;
 
-/**
- * /api/mcp — Next5 for Claude: a stateless MCP server over Streamable HTTP (JSON responses). Every request carries a
- * bearer token from /api/oauth/token; without one, the 401 points Claude to the OAuth discovery documents.
- */
-async function handle(req: Request): Promise<Response> {
-  const caller = await resolveAccessToken(req);
-  if (!caller) return unauthorized(req);
+/** Chat apps on MCP 2025-11-25 and before (`initialize` first). They cannot show our forms. */
+async function answerOlder(req: Request, caller: McpCaller): Promise<Response> {
   const server = createNext5Server(caller);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   try {
     const res = await transport.handleRequest(req);
-    const headers = new Headers(res.headers);
-    for (const [k, v] of Object.entries(CORS_HEADERS)) headers.set(k, v);
-    return new Response(res.body, { status: res.status, headers });
+    return new Response(res.body, { status: res.status, headers: res.headers });
   } finally {
     // JSON mode: the response is complete once handleRequest resolves.
     await server.close().catch(() => undefined);
   }
+}
+
+/** MCP 2026-07-28: every request stands alone, and a tool can ask the user questions. */
+const answerCurrent = (req: Request, caller: McpCaller): Promise<Response> =>
+  createMcpHandler(() => createNext5Server(caller), { legacy: 'reject', responseMode: 'json' }).fetch(req);
+
+/**
+ * /api/mcp — Next5 for Claude: a stateless MCP server over HTTP (JSON responses). Every request carries a bearer token
+ * from /api/oauth/token; without one, the 401 points Claude to the OAuth discovery documents.
+ */
+async function handle(req: Request): Promise<Response> {
+  const caller = await resolveAccessToken(req);
+  if (!caller) return unauthorized(req);
+  const res = (await isLegacyRequest(req)) ? await answerOlder(req, caller) : await answerCurrent(req, caller);
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(CORS_HEADERS)) headers.set(k, v);
+  return new Response(res.body, { status: res.status, headers });
 }
 
 /**

@@ -1,51 +1,63 @@
 // server-only — never import from a 'use client' file.
-// The home video tools of the Next5 MCP server. The logic is in homeVideos.ts.
+// The home video tools of the Next5 MCP server. The questions are in makeVideoFlow.ts, the work in homeVideos.ts.
 
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { PRO_DURATIONS, PRO_PROMPT_MAX, PRO_RATIOS, PRO_RATIO_USE } from '../../lib/proVideo';
-import { addHome, getHomeVideo, makeHomeVideo } from './homeVideos';
+import { PRO_DURATIONS, PRO_PROMPT_MAX, PRO_QUALITIES, PRO_RATIOS } from '../../lib/proVideo';
+import { getHomeVideo } from './homeVideos';
+import { addHomeFlow, makeVideoFlow } from './makeVideoFlow';
 import type { McpCaller } from './oauthStore';
 import { run } from './toolResult';
+import type { VideoTokens } from './videoTokens';
 
 export const HOME_INSTRUCTIONS = `Home videos (real estate): a short cinematic tour made from a home's own photos.
-Flow: add_home with the Zillow link (or the address, then the user uploads photos at home_url) -> make_home_video without "confirmed" -> ask the user to confirm length, format and style, every time, offering their last choice -> make_home_video with confirmed: true (1 credit) -> get_home_video when they ask if it is ready.
+With a Zillow link: call make_home_video with zillow_url right away. Ask the user nothing first: the tool asks its own questions (do they represent the home, length, format, quality), then starts the video. Never ask those questions yourself unless the tool's answer tells you to, and never ask for a final confirmation.
+Without a Zillow link: add_home with the address, the user uploads photos at home_url, then make_home_video with the home_id.
+After it starts, tell the user the average time. Use get_home_video when they ask if it is ready.
 Photos attached to the chat cannot be used: they are added at home_url.`;
 
-const formats = PRO_RATIOS.map((r) => `${r} to post on ${PRO_RATIO_USE[r]}`).join('; ');
+const FROM_QUESTIONS = 'What the user answered, when an earlier result told you to ask. Otherwise only what they already said they want.';
 
-export function registerHomeTools(server: McpServer, caller: McpCaller): void {
+export function registerHomeTools(server: McpServer, caller: McpCaller, tokens: VideoTokens): void {
   server.registerTool('add_home', {
     title: 'Add a home',
-    description: 'Adds a home for a video, from its Zillow link (photos are imported) or its address (the user then uploads photos at the returned home_url). '
-      + 'The same link or address again returns the same home and its photo count. Can take up to a minute. Free.',
-    inputSchema: {
-      zillow_url: z.string().max(500).optional().describe('The Zillow page of one home.'),
-      address: z.string().max(120).optional().describe('Street address, when there is no Zillow link.'),
-      represents_home: z.boolean().describe('True only when the user said they represent this home (agent or owner). Ask if they have not.'),
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  }, (a) => run(() => addHome(caller, { zillowUrl: a.zillow_url, address: a.address, representsHome: a.represents_home })));
+    description: 'Adds a home by its address, for a user who has no Zillow link. The user then uploads photos at the returned home_url. '
+      + 'The same address again returns the same home and its photo count. With a Zillow link, call make_home_video instead. Free.',
+    inputSchema: z.object({
+      address: z.string().min(1).max(120).describe('Street address of the home.'),
+      represents_home: z.boolean().optional().describe('Leave out, unless an earlier result told you to ask the user.'),
+    }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, (a, ctx) => addHomeFlow({ caller, tokens, ctx }, a.address, a.represents_home));
 
   server.registerTool('make_home_video', {
     title: 'Make a home video',
-    description: 'Step 1: call without "confirmed" to get the length and format options, the user\'s last choice, the style and the cost; nothing is made. '
-      + 'Step 2: after the user answered, call with their choices and confirmed: true. Next5 picks the best photos and starts the video. Costs 1 credit, given back if it fails. '
-      + 'Ask for every video, even when the last choice is known.',
-    inputSchema: {
-      home_id: z.string().describe('From add_home.'),
-      length_seconds: z.literal([...PRO_DURATIONS]).optional().describe('The length the user picked.'),
-      format: z.enum(PRO_RATIOS).optional().describe(`The format the user picked: ${formats}.`),
-      style: z.string().max(PRO_PROMPT_MAX).optional().describe('What the video should look like, in the user\'s words. Omit to use the style shown in step 1.'),
-      confirmed: z.boolean().optional().describe('True only after the user confirmed length, format and cost for this video.'),
+    description: 'Makes a video of a home. Call it at once with zillow_url (or home_id): it asks the user its own questions, then picks the best photos and starts the video. '
+      + 'Do not ask the user for settings or a confirmation first. If the result has "questions", ask those in the chat and call again with continue_token and the answers. '
+      + 'Can take up to a minute. Costs 1 credit, given back if it fails.',
+    inputSchema: z.object({
+      zillow_url: z.string().max(500).optional().describe('The Zillow page of one home.'),
+      home_id: z.string().optional().describe('From add_home, when there is no Zillow link.'),
+      style: z.string().max(PRO_PROMPT_MAX).optional().describe('Only when the user described how the video should look, in their words.'),
+      represents_home: z.boolean().optional().describe(FROM_QUESTIONS),
+      length_seconds: z.literal([...PRO_DURATIONS]).optional().describe(FROM_QUESTIONS),
+      format: z.enum(PRO_RATIOS).optional().describe(FROM_QUESTIONS),
+      quality: z.enum(PRO_QUALITIES).optional().describe(FROM_QUESTIONS),
+      continue_token: z.string().max(8_000).optional().describe('From an earlier result of this tool, copied exactly.'),
+    }),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  }, (a, ctx) => makeVideoFlow({ caller, tokens, ctx }, {
+    zillowUrl: a.zillow_url, homeId: a.home_id, style: a.style, continueToken: a.continue_token,
+    answers: {
+      ...(a.represents_home === undefined ? {} : { represents: a.represents_home }),
+      ...(a.length_seconds ? { duration: a.length_seconds } : {}), ...(a.format ? { aspect: a.format } : {}), ...(a.quality ? { quality: a.quality } : {}),
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  }, (a) => run(() => makeHomeVideo(caller, { homeId: a.home_id, lengthSeconds: a.length_seconds, format: a.format, style: a.style, confirmed: a.confirmed })));
+  }));
 
   server.registerTool('get_home_video', {
     title: 'Get a home video',
     description: 'Whether a home video is ready, with its watch and download links. Making one takes a few minutes. Free.',
-    inputSchema: { video_id: z.string().optional().describe('From make_home_video. Omit for the latest one.') },
+    inputSchema: z.object({ video_id: z.string().optional().describe('From make_home_video. Omit for the latest one.') }),
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, (a) => run(() => getHomeVideo(caller, a.video_id)));
 }

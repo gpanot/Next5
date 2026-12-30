@@ -1,17 +1,18 @@
 // server-only — never import from a 'use client' file.
-// The chat connector's home videos: add a home (Zillow link, or photos uploaded in Next5), confirm the settings, make
-// one Pro Video, get its link. Lengths and formats come from src/lib/proVideo.ts, so chat and app always offer the same.
+// The chat connector's home videos: add a home (Zillow link, or photos uploaded in Next5), make one
+// Pro Video, get its link. Lengths and formats come from src/lib/proVideo.ts, so chat and app always offer the same.
 
 import type { Listing, ListingVideo, PostMaterial } from '@prisma/client';
 import { prisma } from '../../lib/db';
 import { parseZillowUrl } from '../../lib/listingPhotos';
-import { PRO_DURATIONS, PRO_MIN_PHOTOS, PRO_PRESET, PRO_RATIOS, PRO_RATIO_USE, isProDuration, isProRatio, type ProDuration, type ProRatio } from '../../lib/proVideo';
+import { PRO_CREDITS, PRO_MIN_PHOTOS, PRO_PRESET, PRO_RATIO_USE, isProDuration, isProRatio, type ProDuration, type ProRatio } from '../../lib/proVideo';
 import { ensureWelcomeCredits, refundFailedItemsQuietly } from '../credits/itemCharge';
 import { getBalance } from '../credits/ledger';
 import { appUrl } from '../email/layout';
 import { HttpError } from '../http';
 import { createListing, getListing, roomsFor } from '../listings/listings';
 import { refreshZillowImport, startZillowImport } from '../listings/zillowImport';
+import { labelFromUrl } from '../listings/zillowNormalize';
 import { suggestBatches } from '../proVideo/batches';
 import { advanceProVideosLater, expectedTimes, propsOf, startProVideo } from '../proVideo/jobs';
 import { readPrompts } from '../proVideo/prompts';
@@ -21,8 +22,8 @@ import type { StudioWorkspace } from '../workspaces/workspaces';
 import { requireRealEstate } from './connectable';
 import type { McpCaller } from './oauthStore';
 
-/** Chat apps drop a tool call after about a minute, so add_home answers before that and can be called again. */
-const IMPORT_WAIT_MS = 40_000;
+/** Chat apps drop a tool call after about a minute, and the photo pick comes after the import. Past this, make_home_video answers and is called again. */
+const IMPORT_WAIT_MS = 30_000;
 const IMPORT_POLL_MS = 4_000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -30,21 +31,30 @@ const homeUrl = (listingId: string) => appUrl(`/app/brand?listing=${listingId}`)
 
 type Settings = { duration: ProDuration; aspect: ProRatio; prompt: string };
 
-// ---------- add_home ----------
+// ---------- Homes ----------
 
-export type AddHomeInput = { zillowUrl?: string; address?: string; representsHome: boolean };
-
-const readyHome = async (ws: StudioWorkspace, listingId: string) => {
+const homeView = async (ws: StudioWorkspace, listingId: string) => {
   const home = await getListing(ws.id, listingId);
   const photos = roomsFor(home).length;
   const enough = photos >= PRO_MIN_PHOTOS;
   return {
     home_id: home.id, home: home.label, status: enough ? 'ready' : 'needs_photos', photos, home_url: homeUrl(home.id),
     next_step: enough
-      ? 'Call make_home_video without "confirmed" to get the settings to ask the user about.'
-      : `Give the user home_url to add at least ${PRO_MIN_PHOTOS} photos in Next5. When they say it is done, call add_home again with the same address.`,
+      ? 'Call make_home_video with this home_id. It asks the user everything it needs.'
+      : `Give the user home_url to add at least ${PRO_MIN_PHOTOS} photos in Next5. When they say it is done, call make_home_video with this home_id.`,
   };
 };
+
+/** Adds a home by its address, or finds it when it is already there. The user said they represent it. Free. */
+export async function addHomeByAddress(caller: McpCaller, address: string) {
+  const ws = await requireRealEstate(caller.userId);
+  const label = address.trim().slice(0, 120);
+  const known = await prisma.listing.findFirst({
+    where: { workspaceId: ws.id, archivedAt: null, importStatus: 'ready', label: { equals: label, mode: 'insensitive' } },
+    orderBy: { createdAt: 'desc' },
+  });
+  return homeView(ws, (known ?? (await createListing(ws, { label, attest: true, visibleAiTag: false }))).id);
+}
 
 const waitForImport = async (first: Listing): Promise<Listing> => {
   const until = Date.now() + IMPORT_WAIT_MS;
@@ -56,39 +66,23 @@ const waitForImport = async (first: Listing): Promise<Listing> => {
   return listing;
 };
 
-const addFromZillow = async (ws: StudioWorkspace, url: string) => {
+/** The home behind a Zillow link, once the user said they represent it. Still `fetching` when Zillow needs longer. */
+const importHome = async (ws: StudioWorkspace, url: string): Promise<Listing> => {
   const link = parseZillowUrl(url);
   const known = link && (await prisma.listing.findUnique({ where: { workspaceId_zpid: { workspaceId: ws.id, zpid: link.zpid } } }));
   // Asking again about a home already here or loading starts nothing, so it does not count. Same limit as the app.
   if (!known || known.archivedAt || known.importStatus === 'failed') await enforceRateLimit(`zillow-import:${ws.id}`, 20, 86400);
   const listing = await waitForImport(await startZillowImport(ws, url, true));
-  if (listing.importStatus === 'ready') return readyHome(ws, listing.id);
   if (listing.importStatus === 'failed') throw new HttpError(502, 'import_failed', listing.importError ?? 'We could not get this home from Zillow. Try again, or give the address and upload the photos.');
-  return { home_id: listing.id, home: listing.label, status: 'loading_photos', next_step: 'The photos are still coming from Zillow. Call add_home again with the same link in about 20 seconds.' };
+  return listing;
 };
-
-const addByAddress = async (ws: StudioWorkspace, address: string) => {
-  const label = address.trim().slice(0, 120);
-  const known = await prisma.listing.findFirst({
-    where: { workspaceId: ws.id, archivedAt: null, importStatus: 'ready', label: { equals: label, mode: 'insensitive' } },
-    orderBy: { createdAt: 'desc' },
-  });
-  const listing = known ?? (await createListing(ws, { label, attest: true, visibleAiTag: false }));
-  return readyHome(ws, listing.id);
-};
-
-/** Adds a home, or finds it when it is already there. Free. */
-export async function addHome(caller: McpCaller, input: AddHomeInput) {
-  const ws = await requireRealEstate(caller.userId);
-  if (!input.representsHome) throw new HttpError(400, 'attest_required', 'Ask the user to confirm they represent this home, then call add_home again.');
-  if (input.zillowUrl?.trim()) return addFromZillow(ws, input.zillowUrl);
-  if (input.address?.trim()) return addByAddress(ws, input.address);
-  throw new HttpError(400, 'home_required', 'Ask the user for the Zillow link of the home, or its address if they want to upload photos.');
-}
 
 // ---------- make_home_video ----------
 
-export type MakeHomeVideoInput = { homeId: string; lengthSeconds?: number; format?: string; style?: string; confirmed?: boolean };
+/** A home the user asks a video of: one already in Next5, or a Zillow link. */
+export type HomeTarget = { homeId: string } | { zillowUrl: string };
+export type VideoChoices = { duration: ProDuration; aspect: ProRatio };
+export type VideoOrder = VideoChoices & { target: HomeTarget; style?: string; askedAt: number };
 
 const formatLabel = (ratio: ProRatio) => `${ratio} (to post on ${PRO_RATIO_USE[ratio]})`;
 
@@ -102,28 +96,45 @@ const lastSettings = async (ws: StudioWorkspace): Promise<Settings | null> => {
 
 const defaultStyle = async (ws: StudioWorkspace, last: Settings | null): Promise<string> => last?.prompt ?? (await readPrompts(ws))[0]!;
 
+export const billingUrl = () => appUrl('/app/brand/billing');
+
 const creditsLeft = async (ws: StudioWorkspace): Promise<number> => {
   await ensureWelcomeCredits(ws);
   return Object.values((await getBalance(ws.id)).byBucket).reduce((sum, n) => sum + n, 0);
 };
 
-const askFirst = async (ws: StudioWorkspace, home: Listing, input: MakeHomeVideoInput) => {
-  const last = await lastSettings(ws);
-  return {
-    status: 'needs_confirmation', home_id: home.id, home: home.label,
-    length_options: PRO_DURATIONS.map((d) => ({ length_seconds: d, label: `${d} seconds` })),
-    format_options: PRO_RATIOS.map((r) => ({ format: r, label: formatLabel(r) })),
-    last_choice: last && { length_seconds: last.duration, format: last.aspect },
-    style: input.style?.trim() || (await defaultStyle(ws, last)),
-    cost_credits: 1, credits_left: await creditsLeft(ws),
-    next_step: 'Show the user every length and format option with its label, the style and the cost. If there is a last_choice, offer it as "same as last time". '
-      + 'Nothing is made yet. Only after the user answers, call make_home_video again with their length, format, style and confirmed: true.',
-  };
+const requirePhotos = (home: Parameters<typeof roomsFor>[0] & { id: string }): PostMaterial[] => {
+  const rooms = roomsFor(home);
+  if (rooms.length < PRO_MIN_PHOTOS) throw new HttpError(400, 'listing_no_photos', `This home needs at least ${PRO_MIN_PHOTOS} photos first. Add them here: ${homeUrl(home.id)}`);
+  return rooms;
 };
 
-/** The same video already being made: a chat app that lost our answer calls again, and must not pay twice. */
-const sameInProgress = async (ws: StudioWorkspace, listingId: string, s: Settings): Promise<ListingVideo | null> => {
-  const rows = await prisma.listingVideo.findMany({ where: { workspaceId: ws.id, listingId, preset: PRO_PRESET, status: 'preparing' }, orderBy: { createdAt: 'desc' } });
+/** What the questions need: the home's name, whether a video can be paid, and the last choice. Throws when no video can be made of it. */
+export async function videoBasics(caller: McpCaller, target: HomeTarget) {
+  const ws = await requireRealEstate(caller.userId);
+  let home: string;
+  if ('homeId' in target) {
+    const listing = await getListing(ws.id, target.homeId);
+    requirePhotos(listing);
+    home = listing.label;
+  } else {
+    const link = parseZillowUrl(target.zillowUrl);
+    if (!link) throw new HttpError(400, 'invalid_zillow_url', 'That is not the Zillow page of one home. Ask the user to open the home on Zillow and copy that link.');
+    home = labelFromUrl(link.url);
+  }
+  const [credits, last] = await Promise.all([creditsLeft(ws), lastSettings(ws)]);
+  return { home, canPay: credits >= PRO_CREDITS, last: last && { duration: last.duration, aspect: last.aspect } };
+}
+
+/**
+ * The video these answers already started: still being made, or made since the questions were asked. A chat app that lost
+ * our answer calls again, and must not pay twice.
+ */
+const alreadyStarted = async (ws: StudioWorkspace, listingId: string, s: Settings, askedAt: number): Promise<ListingVideo | null> => {
+  const rows = await prisma.listingVideo.findMany({
+    where: { workspaceId: ws.id, listingId, preset: PRO_PRESET, OR: [{ status: 'preparing' }, { status: 'ready', createdAt: { gte: new Date(askedAt) } }] },
+    orderBy: { createdAt: 'desc' },
+  });
   return rows.find((r) => {
     const p = propsOf(r);
     return p.duration === s.duration && p.aspect === s.aspect && p.prompt === s.prompt;
@@ -136,28 +147,34 @@ const pickPhotos = async (ws: StudioWorkspace, rooms: readonly PostMaterial[], s
   return sets[s.duration].batches[0]!.photoIds;
 };
 
-const startedView = async (row: ListingVideo, home: Listing) => ({
-  status: 'making', video_id: row.id, home: home.label, usually_takes_minutes: await usualMinutes(row),
-  next_step: 'Tell the user about how long it takes and that they can ask if it is ready. Then use get_home_video. Do not start another one.',
-});
+const startedView = async (row: ListingVideo, home: Listing) => {
+  const minutes = await usualMinutes(row);
+  return {
+    status: 'making', video_id: row.id, home: home.label, average_minutes: minutes,
+    next_step: `Tell the user the video is being made, that this takes about ${minutes} minutes on average, and that they can ask if it is ready. Then use get_home_video. Do not start another one.`,
+  };
+};
 
-/** Without `confirmed`: the options to ask the user about. With it: picks the photos and starts the video (1 credit). */
-export async function makeHomeVideo(caller: McpCaller, input: MakeHomeVideoInput) {
+/** Makes the video the user asked for: gets the home, picks the photos, starts it (1 credit). `loading` when Zillow needs longer. */
+export async function startHomeVideo(caller: McpCaller, order: VideoOrder) {
   const ws = await requireRealEstate(caller.userId);
-  const home = await getListing(ws.id, input.homeId);
-  const rooms = roomsFor(home);
-  if (rooms.length < PRO_MIN_PHOTOS) throw new HttpError(400, 'listing_no_photos', `This home needs at least ${PRO_MIN_PHOTOS} photos first. Add them here: ${homeUrl(home.id)}`);
-  const { lengthSeconds: duration, format: aspect } = input;
-  if (!input.confirmed || !isProDuration(duration) || !isProRatio(aspect)) return askFirst(ws, home, input);
+  const since = Date.now();
+  const listing = 'homeId' in order.target ? null : await importHome(ws, order.target.zillowUrl);
+  if (listing && (listing.importStatus !== 'ready' || Date.now() - since > IMPORT_WAIT_MS)) return { status: 'loading' as const, home: listing.label };
 
-  const settings: Settings = { duration, aspect, prompt: input.style?.trim() || (await defaultStyle(ws, await lastSettings(ws))) };
-  const running = await sameInProgress(ws, home.id, settings);
-  if (running) return startedView(running, home);
+  const home = await getListing(ws.id, listing?.id ?? (order.target as { homeId: string }).homeId);
+  const rooms = requirePhotos(home);
+  const settings: Settings = { duration: order.duration, aspect: order.aspect, prompt: order.style?.trim() || (await defaultStyle(ws, await lastSettings(ws))) };
+  const started = async () => {
+    const row = await alreadyStarted(ws, home.id, settings, order.askedAt);
+    return row && (row.status === 'ready' ? getHomeVideo(caller, row.id) : startedView(row, home));
+  };
+  const before = await started();
+  if (before) return before;
   // Before the photo pick, which costs us a model call. startProVideo checks again when it charges.
-  if ((await creditsLeft(ws)) < 1) throw new HttpError(402, 'insufficient_credits', `No credits left. The user can top up here: ${appUrl('/app/brand/billing')}`);
+  if ((await creditsLeft(ws)) < PRO_CREDITS) throw new HttpError(402, 'insufficient_credits', `No credits left. The user can buy credits here, then ask again: ${billingUrl()}`);
   const photoIds = await pickPhotos(ws, rooms, settings);
-  const startedMeanwhile = await sameInProgress(ws, home.id, settings);
-  return startedView(startedMeanwhile ?? (await startProVideo(ws, home.id, { ...settings, photoIds })), home);
+  return (await started()) ?? startedView(await startProVideo(ws, home.id, { ...settings, photoIds }), home);
 }
 
 // ---------- get_home_video ----------
@@ -184,5 +201,5 @@ export async function getHomeVideo(caller: McpCaller, videoId?: string) {
   }
   advanceProVideosLater([row]);
   const waited = Math.round((Date.now() - row.createdAt.getTime()) / 60_000);
-  return { ...base, status: 'making', minutes_so_far: waited, usually_takes_minutes: await usualMinutes(row), next_step: 'Tell the user it is still being made. Check again when they ask.' };
+  return { ...base, status: 'making', minutes_so_far: waited, average_minutes: await usualMinutes(row), next_step: 'Tell the user it is still being made. Check again when they ask.' };
 }
