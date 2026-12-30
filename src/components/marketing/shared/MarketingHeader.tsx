@@ -6,20 +6,19 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useScrolled } from '../../../hooks/useScrolled';
 import { CtaLink } from './CtaLink';
-import { TTZILLOW_HOME, TTZILLOW_PRICING } from './sitePaths';
+import { REAL_ESTATE_HOME, REAL_ESTATE_PRICING } from './sitePaths';
 
 const LINKS = [
-  { href: '/brand', label: 'For realtors' },
-  { href: TTZILLOW_PRICING, label: 'Pricing' },
+  { href: REAL_ESTATE_HOME, label: 'For realtors' },
+  { href: REAL_ESTATE_PRICING, label: 'Pricing' },
 ] as const;
 
 const ctaFor = (pathname: string): { href: string; label: string } => {
-  if (pathname.startsWith('/brand')) return { href: '/start/brand', label: 'Start free' };
-  return pathname === TTZILLOW_HOME ? { href: `${TTZILLOW_HOME}#start`, label: 'Try it free' } : { href: '/start/brand', label: 'Get started' };
+  return pathname === REAL_ESTATE_HOME ? { href: `${REAL_ESTATE_HOME}#start`, label: 'Try it free' } : { href: '/start/brand', label: 'Get started' };
 };
 
-/** `href`: where the logo leads (the realtor / TikTok Shop home by default; Auto Slideshow pages lead to the site root). */
-export const BusinessLogo = ({ href = TTZILLOW_HOME }: { href?: string }) => (
+/** `href`: where the logo leads (the realtor home by default; Auto Slideshow pages lead to the site root). */
+export const BusinessLogo = ({ href = REAL_ESTATE_HOME }: { href?: string }) => (
   <Link href={href} className="block leading-none text-app-ink" aria-label="Next5 for business — home">
     <span className="font-display text-[22px] font-medium tracking-[0.22em]">NEXT5</span>
     <span className="label-caps mt-0.5 block text-[8px] text-app-muted">for business</span>
@@ -43,7 +42,7 @@ export const MarketingHeader = () => {
             <Link
               key={link.href}
               href={link.href}
-              aria-current={pathname.startsWith(link.href) ? 'page' : undefined}
+              aria-current={pathname === link.href ? 'page' : undefined}
               className="text-[14px] text-app-muted transition-colors duration-200 hover:text-app-ink aria-[current=page]:font-medium aria-[current=page]:text-app-ink"
             >
               {link.label}

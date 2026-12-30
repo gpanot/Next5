@@ -157,20 +157,3 @@ export const OFFER: { brand: ProductOffer; shop: ProductOffer } = {
     promiseMatch: 'If a photo doesn’t match your product, we redo it free. Two times per photo.',
   },
 };
-
-export const OFFER_HOME = {
-  platforms: ['tiktok', 'instagram', 'facebook'] as readonly PlatformId[],
-  chatgpt: {
-    title: 'Why not just use ChatGPT?',
-    sub: 'You can make one photo. Posting every week is a different job.',
-    rows: [
-      { topic: 'You or your product', chatgpt: 'Your face or your product changes a little every time.', next5: 'Stays true in every photo, checked with free redos.' },
-      { topic: 'Your time', chatgpt: 'One photo at a time. Prompts, fixes, crops.', next5: 'Your month of photos in one click.' },
-      { topic: 'What to post', chatgpt: 'You still write every post.', next5: 'Hook, caption and hashtags written for each photo.' },
-      { topic: 'Videos', chatgpt: 'Won’t make your weekly TikToks and Reels.', next5: 'UGC videos every month, made by our team.' },
-    ] satisfies ChatGptRow[],
-  },
-  promiseMatch: 'If a photo doesn’t look like you, or like your product, we redo it free. Two times per photo.',
-};
-
-export const HOME_TESTIMONIALS: readonly Testimonial[] = [OFFER.brand.testimonials[0]!, OFFER.shop.testimonials[0]!, OFFER.brand.testimonials[2]!];

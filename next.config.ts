@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
       { source: '/.well-known/oauth-protected-resource/:path*', destination: '/api/oauth/protected-resource' },
     ];
   },
-  // Auto Slideshow is the site root; the realtor/TikTok Shop home moved to /TTZillow. Old links keep working.
+  // Auto Slideshow is the site root; the realtor home is /real-estate. Old links keep working.
   async redirects() {
     return [
       { source: '/slideshow', destination: '/', permanent: true },
@@ -60,7 +60,10 @@ const nextConfig: NextConfig = {
       { source: '/slideshow/privacy', destination: '/privacy', permanent: true },
       { source: '/slideshow/terms', destination: '/terms', permanent: true },
       // Old home links carried the audience (?for=seller); the query string passes through.
-      { source: '/', has: [{ type: 'query', key: 'for' }], destination: '/TTZillow', permanent: true },
+      { source: '/', has: [{ type: 'query', key: 'for' }], destination: '/real-estate', permanent: true },
+      // The realtor home had two URLs, merged into one (2026-12-30). Its pricing and MCP guide moved with it.
+      { source: '/brand', destination: '/real-estate', permanent: true },
+      { source: '/TTZillow/:path*', destination: '/real-estate/:path*', permanent: true },
     ];
   },
 };

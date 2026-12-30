@@ -4,7 +4,7 @@ import { PRO_MIN_PHOTOS } from '../../../lib/proVideo';
 import { schibsted } from '../home/v3/font';
 import { SiteFooter, SiteNav } from '../home/v3/SiteChrome';
 import { BASE_CSS } from '../home/v3/styles';
-import { TTZILLOW_HOME } from '../shared/sitePaths';
+import { REAL_ESTATE_HOME } from '../shared/sitePaths';
 import { ChatExample } from './ChatExample';
 import { CopyLink } from './CopyLink';
 import { GuideSteps, type GuideStep } from './GuideSteps';
@@ -56,7 +56,7 @@ export function McpGuidePage() {
     <>
       <style dangerouslySetInnerHTML={{ __html: BASE_CSS }} />
       <div id="home-v3-root" className={schibsted.variable}>
-        <SiteNav home={TTZILLOW_HOME} />
+        <SiteNav home={REAL_ESTATE_HOME} />
         <main id="top" className="mx-auto flex max-w-[760px] flex-col gap-16 px-5 py-14 sm:gap-20 sm:py-20">
           <header className="flex flex-col gap-5">
             <h1 className="text-[clamp(36px,7vw,60px)]">Make listing videos in Claude</h1>
