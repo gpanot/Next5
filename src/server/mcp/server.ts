@@ -8,7 +8,7 @@ import { NEXT5_ICON } from './icon';
 import type { McpCaller } from './oauthStore';
 import { addToCalendar, approvalInfo, calendarPosts, getIdeas, listWorkspaces, requestSlideshows, skipIdeas } from './planner';
 import { run } from './toolResult';
-import { registerVideoCard } from './videoCard';
+import { CARD_CAPABILITIES, registerVideoCard } from './videoCard';
 import { createVideoTokens } from './videoTokens';
 
 const INSTRUCTIONS = `${HOME_INSTRUCTIONS}
@@ -23,7 +23,7 @@ const workspaceArg = z.string().optional().describe('Workspace id from list_work
 
 export function createNext5Server(caller: McpCaller): McpServer {
   const tokens = createVideoTokens(caller.userId);
-  const server = new McpServer({ name: 'next5', version: '1.0.0', title: 'Next5', websiteUrl: 'https://next5.giinger.com', icons: [NEXT5_ICON] }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'next5', version: '1.0.0', title: 'Next5', websiteUrl: 'https://next5.giinger.com', icons: [NEXT5_ICON] }, { instructions: INSTRUCTIONS, capabilities: CARD_CAPABILITIES });
 
   server.registerTool('list_workspaces', {
     title: 'List workspaces',

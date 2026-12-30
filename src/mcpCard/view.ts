@@ -63,7 +63,29 @@ export const showMessage = (home: string | null, heading: string, text: string, 
     main ? el('div', 'actions', button('main', main.run, main.label), second ? button('second', second.run, second.label) : null) : null,
   );
 
-export const showMaking = (data: Extract<CardData, { status: 'making' }>, late: boolean) =>
-  showWaiting(data.home, 'Your video is being made', late
-    ? 'This one takes a little longer than usual. You can close this chat, and your video stays in Next5.'
-    : `It takes about ${data.average_minutes} minutes on average. You can close this chat, and your video stays in Next5.`);
+const clock = (startedAt: number): string => {
+  const seconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
+/** Counts up every second until the card shows something else. Screen readers are not told each second. */
+const timer = (startedAt: number) => {
+  const node = el('span', 'timer', clock(startedAt));
+  node.setAttribute('role', 'timer');
+  node.setAttribute('aria-live', 'off');
+  const tick = setInterval(() => {
+    if (node.isConnected) node.textContent = clock(startedAt);
+    else clearInterval(tick);
+  }, 1000);
+  return node;
+};
+
+const minutes = (n: number) => `about ${n} minute${n === 1 ? '' : 's'}`;
+
+export const showMaking = (data: Extract<CardData, { status: 'making' }>, startedAt: number, late: boolean) =>
+  show(
+    small(data.home),
+    el('div', 'line', el('span', 'spinner'), title('Your video is being made'), timer(startedAt)),
+    el('p', 'text', `Videos usually take ${minutes(data.average_minutes)}.${late ? ' This one needs a little longer.' : ''}`),
+    el('p', 'text', 'You can close this chat. Your video stays in Next5.'),
+  );

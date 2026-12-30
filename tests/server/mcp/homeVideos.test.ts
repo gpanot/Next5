@@ -122,7 +122,7 @@ describe('the home video card', () => {
     const { ws, caller } = await setup();
     const { asked, reply } = await click(caller, { zillow_url: LINK });
     const again = () => call(caller, 'make_home_video', { continue_token: asked.continue_token, ...ALL });
-    expect(data(await again())).toEqual(data(reply));
+    expect(data(await again())).toMatchObject({ status: 'making', video_id: data(reply).video_id });
     await prisma.listingVideo.updateMany({ data: { status: 'ready', videoKey: 'v.mp4' } });
     expect(data(await again())).toMatchObject({ status: 'ready', video_id: data(reply).video_id });
     expect(await videos(ws.id)).toBe(1);
@@ -137,6 +137,12 @@ describe('the home video card', () => {
     expect(await reopen()).toEqual({ status: 'not_started', can_pay: true });
     const made = data(await call(caller, 'make_home_video', { continue_token: asked.continue_token, ...ALL }));
     expect(await reopen()).toMatchObject({ status: 'making', video_id: made.video_id, average_minutes: 5 });
+    // The card's timer goes on from when the video started.
+    await prisma.listingVideo.updateMany({ where: { workspaceId: ws.id }, data: { createdAt: new Date(Date.now() + 1) } });
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 130_000);
+    const later = Number((await reopen()).seconds_so_far);
+    vi.restoreAllMocks();
+    expect(later).toBeGreaterThanOrEqual(129);
     await prisma.listingVideo.updateMany({ where: { workspaceId: ws.id }, data: { createdAt: new Date(Date.now() - 86_400_000) } });
     expect(await reopen()).toMatchObject({ status: 'not_started' });
   });

@@ -181,15 +181,21 @@ describe('Claude connector flow', () => {
     expect(planner.getIdeas).toHaveBeenCalledWith(expect.anything(), { workspaceId: undefined, startDate: undefined, days: 7, format: 'video', writeMore: undefined });
   });
 
-  it('speaks MCP 2026-07-28 too', async () => {
-    const res = await mcp(new Request(`${ORIGIN}/api/mcp`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Protocol-Version': '2026-07-28', 'Mcp-Method': 'server/discover' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'server/discover', params: { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'Claude', version: '1' }, 'io.modelcontextprotocol/clientCapabilities': {} } } }),
-    }));
-    expect(res.status).toBe(200);
-    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(((await res.json()) as { result: { supportedVersions: string[] } }).result.supportedVersions).toContain('2026-07-28');
+  it('speaks MCP 2026-07-28 too, and says it has cards on both versions, as MCP asks', async () => {
+    const current = async (method: string) => {
+      const res = await mcp(new Request(`${ORIGIN}/api/mcp`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Protocol-Version': '2026-07-28', 'Mcp-Method': method },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'Claude', version: '1' }, 'io.modelcontextprotocol/clientCapabilities': {} } } }),
+      }));
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+      return ((await res.json()) as { result: Record<string, unknown> }).result;
+    };
+    const cards = { capabilities: { extensions: { 'io.modelcontextprotocol/ui': {} } } };
+    expect(await current('server/discover')).toMatchObject({ supportedVersions: ['2026-07-28'], ...cards });
+    const older = (await (await rpc(access, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'Claude', version: '1' } })).json()) as { result: unknown };
+    expect(older.result).toMatchObject(cards);
   });
 
   it('connects a Real Estate workspace, and refuses one that is not theirs', async () => {

@@ -18,7 +18,7 @@ export type CardQuestions = {
   questions: CardQuestion[];
   continue_token: string;
 };
-export type CardMaking = { status: 'making'; video_id: string; home: string | null; average_minutes: number };
+export type CardMaking = { status: 'making'; video_id: string; home: string | null; average_minutes: number; seconds_so_far: number };
 export type CardReady = { status: 'ready'; video_id: string; home: string | null; watch_url: string; download_url: string };
 
 export type CardData =

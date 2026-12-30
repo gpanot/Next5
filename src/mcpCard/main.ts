@@ -108,16 +108,18 @@ const start = async () => {
 
 const follow = async (making: CardMaking) => {
   const mine = ++turn;
-  const usual = Date.now() + making.average_minutes * 60_000;
-  showMaking(making, false);
-  let late = false;
+  // From the server, so the timer goes on when the chat is opened again.
+  const startedAt = Date.now() - making.seconds_so_far * 1000;
+  const usual = startedAt + making.average_minutes * 60_000;
+  let late = Date.now() > usual;
+  showMaking(making, startedAt, late);
   for (let i = 0; i < MAX_POLLS; i++) {
     await wait(POLL_MS);
     if (document.hidden) continue;
     const reply = await call('get_home_video', { video_id: making.video_id });
     if (mine !== turn) return;
     if (reply.status === 'ready' || reply.status === 'failed') return settle(reply);
-    if (!late && Date.now() > usual) showMaking(making, (late = true));
+    if (!late && Date.now() > usual) showMaking(making, startedAt, (late = true));
   }
 };
 
@@ -146,11 +148,11 @@ const begin = async (first: Reply) => {
   if (first.can_pay) restart();
   else showNoCredits(first.billing_url);
   // A chat opened again shows the same questions. If this card already started a video, show that video.
+  // When this check fails, the questions stay: starting the video checks everything again.
   const mine = turn;
   const now = await call('get_home_video', { continue_token: first.continue_token });
   if (mine !== turn) return;
   if (now.status === 'making' || now.status === 'ready') settle(now);
-  else if (now.status === 'error') showMessage(first.home, 'That did not work', now.message);
 };
 
 // ---------- Chat app ----------

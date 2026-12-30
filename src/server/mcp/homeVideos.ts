@@ -160,10 +160,12 @@ const pickPhotos = async (ws: StudioWorkspace, rooms: readonly PostMaterial[], s
   return sets[s.duration].batches[0]!.photoIds;
 };
 
+const secondsSoFar = (row: ListingVideo): number => Math.max(0, Math.round((Date.now() - row.createdAt.getTime()) / 1000));
+
 const startedView = async (row: ListingVideo, home: Listing) => {
   const minutes = await usualMinutes(row);
   return {
-    status: 'making', video_id: row.id, home: home.label, average_minutes: minutes,
+    status: 'making', video_id: row.id, home: home.label, average_minutes: minutes, seconds_so_far: secondsSoFar(row),
     next_step: `Tell the user the video is being made, that this takes about ${minutes} minutes on average, and that they can ask if it is ready. Then use get_home_video. Do not start another one.`,
   };
 };
@@ -213,6 +215,5 @@ export async function getHomeVideo(caller: McpCaller, videoId?: string) {
     return { ...base, status: 'failed', message: 'This video could not be made. The credit was given back.' };
   }
   advanceProVideosLater([row]);
-  const waited = Math.round((Date.now() - row.createdAt.getTime()) / 60_000);
-  return { ...base, status: 'making', minutes_so_far: waited, average_minutes: await usualMinutes(row), next_step: 'Tell the user it is still being made. Check again when they ask.' };
+  return { ...base, status: 'making', seconds_so_far: secondsSoFar(row), average_minutes: await usualMinutes(row), next_step: 'Tell the user it is still being made. Check again when they ask.' };
 }

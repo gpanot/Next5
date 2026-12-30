@@ -24,9 +24,11 @@ the video. There is no final confirmation.
   - Source: `src/mcpCard/`. Run `npm run build:mcp-card` after a change: it writes `videoCardHtml.generated.ts`, and a test
     fails when that file is out of date.
   - Try it on `http://localhost:3000/dev/mcp-card` (sample answers, no credit used, not available in production).
+  - The server must announce `io.modelcontextprotocol/ui` in its capabilities (`CARD_CAPABILITIES`). Claude saves the
+    tool list: when it calls the tool but shows no card, remove the connector and add it again.
   - Its address, `ui://next5/home-video.html`, is saved by chat apps with the tool list. Never change it.
   - It starts the video by calling `make_home_video` with the `continue_token` and the answers, then checks
-    `get_home_video` every 30 seconds. Opened again later, it finds the video it already started.
+    `get_home_video` every 30 seconds. A timer counts from when the video started (`seconds_so_far`), next to the usual time. Opened again later, it finds the video it already started.
 - **Chat apps without cards** (a terminal, for example) get the same questions as text with the `continue_token`, ask them in
   words, then call again.
 - Nothing is made without a signed token that proves the questions were asked. It works for one user, for 7 days, so a chat
