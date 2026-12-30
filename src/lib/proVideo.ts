@@ -5,7 +5,10 @@ export const PRO_PRESET = 'pro';
 
 export const PRO_RATIOS = ['9:16', '16:9'] as const;
 export type ProRatio = (typeof PRO_RATIOS)[number];
+/** Where each format is posted. Shown in the app and by the chat connector (src/server/mcp/homeVideos.ts). */
+export const PRO_RATIO_USE: Record<ProRatio, string> = { '9:16': 'Instagram, TikTok', '16:9': 'YouTube, LinkedIn' };
 
+/** The app and the chat connector both offer exactly these lengths. */
 export const PRO_DURATIONS = [10, 20] as const;
 export type ProDuration = (typeof PRO_DURATIONS)[number];
 

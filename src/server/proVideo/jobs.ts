@@ -47,7 +47,7 @@ const AVERAGE_SAMPLE = 100;
 /** Muse takes 3 to 5 minutes. A longer time means the clip was noticed late, so it stays out of the average. */
 const MAX_MEASURED_MS = 15 * 60_000;
 
-const propsOf = (row: Pick<ListingVideo, 'props'>): ProProps => (row.props ?? {}) as unknown as ProProps;
+export const propsOf = (row: Pick<ListingVideo, 'props'>): ProProps => (row.props ?? {}) as unknown as ProProps;
 const asJson = (props: ProProps): Prisma.InputJsonValue => props as unknown as Prisma.InputJsonValue;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -60,7 +60,7 @@ const fail = (id: string, error: unknown) =>
 /** Checks what the browser sent. `roomIds` are the home's own photos. */
 export const parseProInput = (body: Record<string, unknown>, roomIds: readonly string[]): StartProVideoBody => {
   const { duration, aspect } = body;
-  if (!isProDuration(duration)) throw new HttpError(400, 'invalid_duration', 'Pick 10 or 20 seconds.');
+  if (!isProDuration(duration)) throw new HttpError(400, 'invalid_duration', `Pick ${PRO_DURATIONS.join(' or ')} seconds.`);
   if (!isProRatio(aspect)) throw new HttpError(400, 'invalid_aspect', 'Pick 9:16 or 16:9.');
   const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
   if (!prompt) throw new HttpError(400, 'invalid_prompt', 'Write what the video should look like.');
@@ -188,15 +188,17 @@ export const advanceProVideosLater = (rows: readonly Pick<ListingVideo, 'id' | '
   if (busy.length > 0) after(() => Promise.all(busy.map((r) => advanceQuietly(r.id))));
 };
 
-/** Starts one Pro Video. It costs 1 credit, given back if it fails. */
-export const startProVideo = async (ws: Workspace, listingId: string, body: Record<string, unknown>): Promise<void> => {
+/** Starts one Pro Video and returns its row. It costs 1 credit, given back if it fails. */
+export const startProVideo = async (ws: Workspace, listingId: string, body: Record<string, unknown>): Promise<ListingVideo> => {
   const rooms = roomsFor(await getListing(ws.id, listingId));
   const input = parseProInput(body, rooms.map((r) => r.id));
   const photos = input.photoIds.flatMap((id) => rooms.find((r) => r.id === id) ?? []);
   const [row] = await createPaidItems(ws, LISTING_VIDEO_REF, async (tx) => [
     await tx.listingVideo.create({ data: { workspaceId: ws.id, listingId, preset: PRO_PRESET, durationS: input.duration, props: asJson(input) } }),
   ]);
-  if (row) after(() => makeVideo(row, photos));
+  if (!row) throw new Error('The video row was not created');
+  after(() => makeVideo(row, photos));
+  return row;
 };
 
 /** Average making time per length over the latest measured videos, all workspaces together. */

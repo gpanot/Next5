@@ -1,13 +1,16 @@
 // server-only — never import from a 'use client' file.
-// The Next5 MCP server Claude talks to (/api/mcp): one stateless server per request, for one signed-in caller.
+// The Next5 MCP server Claude and ChatGPT talk to (/api/mcp): one stateless server per request, for one signed-in caller.
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { HttpError } from '../http';
+import { HOME_INSTRUCTIONS, registerHomeTools } from './homeTools';
 import type { McpCaller } from './oauthStore';
 import { addToCalendar, approvalInfo, calendarPosts, getIdeas, listWorkspaces, requestSlideshows, skipIdeas } from './planner';
+import { run } from './toolResult';
 
-const INSTRUCTIONS = `Next5 makes short-form posts (TikTok, Instagram, YouTube Shorts) for a small business from its website.
+const INSTRUCTIONS = `${HOME_INSTRUCTIONS}
+
+Calendar posts: Next5 makes short-form posts (TikTok, Instagram, YouTube Shorts) for a small business from its website.
 Two formats: "video" (a narrated Blitz video, ~25 s, 7 on-screen lines: hook, pain, old way, mechanism, proof, cost of waiting, call to action) and "slideshow" (a photo carousel).
 Typical flow: get_post_ideas for the week -> show the ideas to the user (day, format, hook) -> skip_ideas for ones they reject (the day gets a fresh one) -> add_to_calendar with the ones they pick (with "hook" for any video you show with one of its other_hooks) -> give them the approval_url.
 Ideas are free. Putting one on the calendar costs 1 credit (as in the app). Nothing is ever published from here: every post waits for the user's approval in Next5, so always end by sharing the approval_url.
@@ -15,29 +18,12 @@ Times are in the workspace's local time zone.`;
 
 const workspaceArg = z.string().optional().describe('Workspace id from list_workspaces. Omit to use the workspace picked when Next5 was connected.');
 
-const ok = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] });
-
-/** A tool's failure as text Claude can relay (an HttpError's message is written for the user). */
-const failure = (err: unknown) => {
-  const message = err instanceof HttpError ? err.message : 'Next5 had a problem doing that. Try again in a moment.';
-  if (!(err instanceof HttpError) || err.status >= 500) console.error('[mcp] tool failed:', err);
-  return { content: [{ type: 'text' as const, text: message }], isError: true };
-};
-
-const run = async (fn: () => Promise<unknown>) => {
-  try {
-    return ok(await fn());
-  } catch (err) {
-    return failure(err);
-  }
-};
-
 export function createNext5Server(caller: McpCaller): McpServer {
   const server = new McpServer({ name: 'next5', version: '1.0.0', title: 'Next5' }, { instructions: INSTRUCTIONS });
 
   server.registerTool('list_workspaces', {
     title: 'List workspaces',
-    description: 'The user\'s Next5 workspaces (one per business website), with their connected TikTok/Instagram accounts.',
+    description: 'The user\'s Next5 workspaces: "real_estate" (home videos) and "posts" (calendar posts, one per business website, with their connected TikTok/Instagram accounts).',
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, () => run(() => listWorkspaces(caller)));
 
@@ -106,5 +92,6 @@ export function createNext5Server(caller: McpCaller): McpServer {
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, (a) => run(() => approvalInfo(caller, a.workspace_id)));
 
+  registerHomeTools(server, caller);
   return server;
 }

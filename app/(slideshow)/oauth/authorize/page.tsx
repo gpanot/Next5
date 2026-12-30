@@ -10,7 +10,7 @@ import { ConnectClaude } from '../../../../src/components/admin/autoSlideshow/mc
 export default function AuthorizePage() {
   const returnTo = typeof window === 'undefined' ? undefined : `${window.location.pathname}${window.location.search}`;
   return (
-    <UserGate title="Log in to connect Claude" returnTo={returnTo}>
+    <UserGate title="Log in to connect Next5" returnTo={returnTo}>
       {(token) => <ConnectClaude token={token} />}
     </UserGate>
   );

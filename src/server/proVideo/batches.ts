@@ -97,5 +97,5 @@ export const suggestBatches = async (rooms: readonly PostMaterial[], aspect: Pro
     const batches = readBatches(parsed, ids, duration);
     return batches.length > 0 ? { batches, checked: true } : { batches: [fallbackBatch(rooms, duration)], checked: false };
   };
-  return { sets: { 10: setsFor(10), 20: setsFor(20) } };
+  return { sets: Object.fromEntries(PRO_DURATIONS.map((d) => [d, setsFor(d)])) as ProBatchesResponse['sets'] };
 };

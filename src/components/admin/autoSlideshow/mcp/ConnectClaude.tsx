@@ -1,13 +1,13 @@
 'use client';
 
-import { CalendarCheck, Lightbulb, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, Clapperboard, Lightbulb, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AppButton } from '../../../ui/AppButton';
 import { BusinessLogo } from '../../../marketing/shared/MarketingHeader';
 import { SkeletonText } from '../../../ui/Skeleton';
 import { SLIDESHOW_HOME } from '../workspace/WorkspaceContext';
 
-type Workspace = { id: string; name: string; websiteUrl: string | null };
+type Workspace = { id: string; name: string; note: string | null };
 type Info = { clientName: string; email: string; redirectHost: string; workspaces: Workspace[] };
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; info: Info };
 
@@ -24,6 +24,7 @@ const errorOf = async (res: Response | null): Promise<string> => {
 };
 
 const CAN = [
+  { icon: Clapperboard, text: 'Add homes and make home videos, when you confirm in the chat (1 credit each)' },
   { icon: Lightbulb, text: 'See and write post ideas for your calendar' },
   { icon: CalendarCheck, text: 'Put the ideas you pick on your calendar (1 credit each, as in the app)' },
   { icon: ShieldCheck, text: 'Never publish: every post still waits for your approval in Next5' },
@@ -76,7 +77,7 @@ export function ConnectClaude({ token }: { token: string }) {
         {load.state === 'loading' && <SkeletonText lines={5} />}
         {load.state === 'error' && (
           <div role="alert" className="flex flex-col gap-2">
-            <h1 className="text-[20px] font-semibold text-app-ink">Can’t connect Claude</h1>
+            <h1 className="text-[20px] font-semibold text-app-ink">Can’t connect</h1>
             <p className="text-[14px] text-app-muted">{load.message}</p>
           </div>
         )}
@@ -87,19 +88,22 @@ export function ConnectClaude({ token }: { token: string }) {
               <p className="mt-1 text-[14px] text-app-muted">Signed in as <span className="font-medium text-app-ink">{load.info.email}</span>. You’ll go back to {load.info.redirectHost}.</p>
             </div>
             {load.info.workspaces.length === 0 ? (
-              <p className="text-[14px] text-app-muted">Add your website in Next5 first, then connect Claude.</p>
+              <p className="text-[14px] text-app-muted">Set up your workspace in Next5 first, then connect again.</p>
             ) : (
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-2 text-[13px] font-medium text-app-ink">Plan posts for</legend>
-                {load.info.workspaces.map((w) => (
-                  <label key={w.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-app-line px-3 py-2 has-[:checked]:border-app-cta">
-                    <input type="radio" name="workspace" value={w.id} checked={workspaceId === w.id} onChange={() => setWorkspaceId(w.id)} />
-                    <span className="min-w-0">
-                      <span className="block truncate text-[14px] font-medium text-app-ink">{w.name}</span>
-                      {w.websiteUrl && <span className="block truncate text-[12px] text-app-muted">{w.websiteUrl.replace(/^https?:\/\//, '')}</span>}
-                    </span>
-                  </label>
-                ))}
+              <fieldset className="min-w-0">
+                <legend className="mb-2 text-[13px] font-medium text-app-ink">Use with</legend>
+                {/* About 4 rows, then it scrolls: Allow stays in reach however many workspaces there are. */}
+                <div className="flex max-h-64 flex-col gap-2 overflow-y-auto overscroll-contain">
+                  {load.info.workspaces.map((w) => (
+                    <label key={w.id} className="flex min-h-11 cursor-pointer shrink-0 items-center gap-3 rounded-xl border border-app-line px-3 py-2 transition-colors duration-200 hover:bg-app-sunken has-[:checked]:border-app-cta has-[:checked]:bg-app-sunken">
+                      <input type="radio" className="h-4 w-4 shrink-0 accent-app-cta" name="workspace" value={w.id} checked={workspaceId === w.id} onChange={() => setWorkspaceId(w.id)} />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[14px] font-medium text-app-ink">{w.name}</span>
+                        {w.note && w.note !== w.name && <span className="block truncate text-[12px] text-app-muted">{w.note}</span>}
+                      </span>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
             )}
             <ul className="flex flex-col gap-2.5">

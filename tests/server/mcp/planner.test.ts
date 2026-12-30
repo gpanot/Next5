@@ -32,6 +32,7 @@ vi.mock('../../../src/server/autoSlideshow/workspaces', () => ({
   requireSlideshowWorkspace: async () => ({ id: 'ws_1', name: 'Acme', ideaTzOffsetMin: 0 }),
   listSlideshowWorkspaces: async () => [],
 }));
+vi.mock('../../../src/server/workspaces/workspaces', () => ({ getWorkspaceForUser: async () => ({ id: 'ws_home', name: 'Giom Estate', product: 'brand' }) }));
 vi.mock('../../../src/server/slideshowCredits/charge', () => ({ affordableCredits: async () => 5 }));
 vi.mock('../../../src/server/labs/calendarIdeas', () => ({
   OTHER_HOOK: 'hook:', listIdeas: ideas.listIdeas, patchIdea: ideas.patchIdea, createSlideshowIdeas: vi.fn(), generateIdeas: vi.fn(), makeSlideshowIdeas: vi.fn(),
@@ -48,6 +49,10 @@ vi.mock('../../../src/server/mcp/ideaPhotos', () => ({ missingPhotos: () => [], 
 import { addToCalendar } from '../../../src/server/mcp/planner';
 
 const caller = { userId: 'user_1', defaultWorkspaceId: 'ws_1' } as Parameters<typeof addToCalendar>[0];
+
+it('says which workspace to use when the connection is for Real Estate', async () => {
+  await expect(addToCalendar({ ...caller, defaultWorkspaceId: 'ws_home' }, [{ id: 'a' }])).rejects.toThrow('list_workspaces');
+});
 
 describe('addToCalendar', () => {
   beforeEach(() => {

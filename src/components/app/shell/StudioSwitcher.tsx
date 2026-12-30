@@ -2,13 +2,13 @@
 
 import { Camera, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
-import { STUDIO_LABEL, studioHref } from '../../../lib/studioPaths';
+import { studioHref } from '../../../lib/studioPaths';
 import type { ProductLineDto } from '../../../types/business/me';
 import { useWorkspace } from './WorkspaceProvider';
 
-const STUDIOS: { id: ProductLineDto; icon: typeof Camera; hint: string }[] = [
-  { id: 'brand', icon: Camera, hint: 'Of you' },
-  { id: 'shop', icon: ShoppingBag, hint: 'TikTok' },
+const STUDIOS: { id: ProductLineDto; icon: typeof Camera; label: string }[] = [
+  { id: 'brand', icon: Camera, label: 'Real Estate' },
+  { id: 'shop', icon: ShoppingBag, label: 'TikTok Shop' },
 ];
 
 /** Two studios, one account. Shop sign-up is closed, so only accounts that already have a shop see the switch. */
@@ -18,7 +18,7 @@ export const StudioSwitcher = ({ compact = false }: { compact?: boolean }) => {
   if (!owned.has('shop')) return null;
   return (
     <div role="tablist" aria-label="Studio" className={`grid grid-cols-2 gap-1 rounded-xl bg-app-sunken p-1 ${compact ? 'w-full' : ''}`}>
-      {STUDIOS.map(({ id, icon: Icon, hint }) => {
+      {STUDIOS.map(({ id, icon: Icon, label }) => {
         const active = product === id;
         const href = owned.has(id) ? studioHref(id) : `/start/${id}`;
         return (
@@ -31,8 +31,8 @@ export const StudioSwitcher = ({ compact = false }: { compact?: boolean }) => {
           >
             <Icon aria-hidden className={`h-4 w-4 shrink-0 ${active ? 'text-app-accent' : ''}`} />
             <span className="min-w-0 leading-tight">
-              <span className="block truncate text-[13px] font-medium">{STUDIO_LABEL[id].replace(' Studio', '')}</span>
-              <span className="block truncate text-[11px] text-app-muted">{owned.has(id) ? hint : 'Add'}</span>
+              <span className="block text-[13px] font-medium">{label}</span>
+              {!owned.has(id) && <span className="block text-[11px] text-app-muted">Add</span>}
             </span>
           </Link>
         );

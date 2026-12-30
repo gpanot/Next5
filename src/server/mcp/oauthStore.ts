@@ -4,7 +4,7 @@
 
 import { prisma } from '../../lib/db';
 import { HttpError } from '../http';
-import { requireSlideshowWorkspace } from '../autoSlideshow/workspaces';
+import { requireConnectable } from './connectable';
 import { fetchClientMetadata, isMetadataDocumentUrl } from './clientMetadata';
 import {
   ACCESS_TTL_S, CODE_TTL_S, OAuthError, REFRESH_TTL_S, SCOPE, hashSecret, isAllowedRedirectUri, isS256Challenge, mintClientId, mintSecret, redirectMatches, verifyPkce,
@@ -64,7 +64,7 @@ async function findClient(clientId: string, redirectUri: string) {
 /** Checks an /authorize request before anything is shown. Returns the client's display name. */
 export async function checkAuthorize(r: AuthorizeRequest): Promise<{ clientName: string }> {
   const client = await findClient(r.clientId, r.redirectUri);
-  if (!client) throw new OAuthError(400, 'invalid_client', 'Unknown client. Remove the connector in Claude and add it again.');
+  if (!client) throw new OAuthError(400, 'invalid_client', 'Unknown client. Remove the Next5 connector and add it again.');
   if (!redirectMatches(r.redirectUri, client.redirectUris)) throw new OAuthError(400, 'invalid_request', 'This redirect address is not registered for the client.');
   if (r.responseType !== 'code') throw new OAuthError(400, 'unsupported_response_type', 'Only response_type=code is supported.');
   if (r.codeChallengeMethod !== 'S256' || !isS256Challenge(r.codeChallenge)) throw new OAuthError(400, 'invalid_request', 'PKCE with S256 is required.');
@@ -74,7 +74,7 @@ export async function checkAuthorize(r: AuthorizeRequest): Promise<{ clientName:
 /** The user said yes on the consent screen: a one-time code for this client, user and workspace. */
 export async function issueCode(userId: string, workspaceId: string, r: AuthorizeRequest): Promise<string> {
   await checkAuthorize(r);
-  await requireSlideshowWorkspace(userId, workspaceId);
+  await requireConnectable(userId, workspaceId);
   const code = mintSecret('n5ac');
   await prisma.mcpOauthCode.create({
     data: {

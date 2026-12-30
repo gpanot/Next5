@@ -2,7 +2,7 @@
 
 import { Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { PRO_DURATIONS, PRO_RATIOS, maxProPhotos, type ProDuration, type ProRatio } from '../../../../lib/proVideo';
+import { PRO_DURATIONS, PRO_RATIOS, PRO_RATIO_USE, maxProPhotos, type ProDuration, type ProRatio } from '../../../../lib/proVideo';
 import { SuggestButton } from './SuggestButton';
 
 type ChoiceProps = { active: boolean; onClick: () => void; children: ReactNode };
@@ -25,10 +25,7 @@ const Label = ({ title, sub }: { title: string; sub: string }) => (
   </span>
 );
 
-const RATIO_INFO: Record<ProRatio, { sub: string; shape: string }> = {
-  '9:16': { sub: 'TikTok, Reels', shape: 'h-6 w-[14px]' },
-  '16:9': { sub: 'YouTube, website', shape: 'h-[14px] w-6' },
-};
+const RATIO_SHAPE: Record<ProRatio, string> = { '9:16': 'h-6 w-[14px]', '16:9': 'h-[14px] w-6' };
 
 type Props = {
   aspect: ProRatio;
@@ -51,8 +48,8 @@ export const ProSettings = ({ aspect, duration, suggested, suggesting, onAspect,
         <div className="grid grid-cols-2 gap-2">
           {PRO_RATIOS.map((ratio) => (
             <Choice key={ratio} active={ratio === aspect} onClick={() => onAspect(ratio)}>
-              <span className="flex w-6 shrink-0 justify-center"><span aria-hidden className={`rounded-[3px] border-2 border-current text-app-ink ${RATIO_INFO[ratio].shape}`} /></span>
-              <Label title={ratio} sub={RATIO_INFO[ratio].sub} />
+              <span className="flex w-6 shrink-0 justify-center"><span aria-hidden className={`rounded-[3px] border-2 border-current text-app-ink ${RATIO_SHAPE[ratio]}`} /></span>
+              <Label title={ratio} sub={PRO_RATIO_USE[ratio]} />
             </Choice>
           ))}
         </div>

@@ -15,6 +15,7 @@ import { IDEA_DAYS, IDEAS_PER_BATCH, type IdeaDto } from '../../types/admin/cale
 import { BLITZ_LIVE } from '../../types/admin/blitzSchedule';
 import { buildIdeaRenderBody, carouselTemplateId } from './ideaRender';
 import { brandOf, fillMissingPhotos, missingPhotos } from './ideaPhotos';
+import { realEstateWorkspace } from './connectable';
 import { approvalPath, localTime, windowOf, type IdeaView } from './plannerFormat';
 import type { McpCaller } from './oauthStore';
 
@@ -24,6 +25,10 @@ type Ws = { id: string; name: string; tz: number };
 
 /** The workspace a tool works in: the one named (if it is the caller's), else the one picked when connecting. */
 export async function workspaceFor(caller: McpCaller, workspaceId?: string): Promise<Ws> {
+  const realEstate = await realEstateWorkspace(caller.userId);
+  if (realEstate && realEstate.id === (workspaceId || caller.defaultWorkspaceId)) {
+    throw new HttpError(409, 'real_estate_workspace', 'This workspace makes home videos, not calendar posts. For posts, pass the workspace_id of a "posts" workspace from list_workspaces.');
+  }
   const ws = await requireSlideshowWorkspace(caller.userId, workspaceId || caller.defaultWorkspaceId);
   return { id: ws.id, name: ws.name, tz: ws.ideaTzOffsetMin ?? 0 };
 }
@@ -36,11 +41,15 @@ async function calendarRunId(workspaceId: string): Promise<string> {
 }
 
 export async function listWorkspaces(caller: McpCaller) {
-  const rows = await listSlideshowWorkspaces(caller.userId);
-  return rows.map((w) => ({
-    id: w.id, name: w.name, website: w.websiteUrl, tiktok: w.tiktokUsername, instagram: w.instagramUsername,
-    connected_by_default: w.id === caller.defaultWorkspaceId,
-  }));
+  const [rows, realEstate] = await Promise.all([listSlideshowWorkspaces(caller.userId), realEstateWorkspace(caller.userId)]);
+  const isDefault = (id: string) => id === caller.defaultWorkspaceId;
+  return [
+    ...(realEstate ? [{ id: realEstate.id, name: realEstate.name, type: 'real_estate' as const, connected_by_default: isDefault(realEstate.id) }] : []),
+    ...rows.map((w) => ({
+      id: w.id, name: w.name, type: 'posts' as const, website: w.websiteUrl, tiktok: w.tiktokUsername, instagram: w.instagramUsername,
+      connected_by_default: isDefault(w.id),
+    })),
+  ];
 }
 
 const viewOf = (idea: IdeaDto, tz: number): IdeaView => {

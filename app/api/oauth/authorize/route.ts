@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireSession } from '../../../../src/server/auth/session';
 import { HttpError, readJsonObject, toErrorResponse } from '../../../../src/server/http';
-import { listSlideshowWorkspaces } from '../../../../src/server/autoSlideshow/workspaces';
+import { listConnectable } from '../../../../src/server/mcp/connectable';
 import { redirectWith } from '../../../../src/server/mcp/oauthCore';
 import { asHttpError, checkAuthorize, issueCode, type AuthorizeRequest } from '../../../../src/server/mcp/oauthStore';
 
@@ -29,12 +29,12 @@ export async function GET(req: Request) {
     const { clientName } = await checkAuthorize(requestOf((k) => q.get(k))).catch((err: unknown) => {
       throw asHttpError(err);
     });
-    const workspaces = await listSlideshowWorkspaces(session.userId);
+    const workspaces = await listConnectable(session.userId);
     return NextResponse.json({
       clientName,
       email: session.email,
       redirectHost: new URL(str(q.get('redirect_uri'))).host,
-      workspaces: workspaces.map((w) => ({ id: w.id, name: w.name, websiteUrl: w.websiteUrl })),
+      workspaces,
     });
   } catch (err) {
     return toErrorResponse(err);
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const session = requireSession(req);
-    if (session.impersonated) throw new HttpError(403, 'impersonated', 'Connect Claude from your own sign-in, not an "Open as user" tab.');
+    if (session.impersonated) throw new HttpError(403, 'impersonated', 'Connect from your own sign-in, not an "Open as user" tab.');
     const body = await readJsonObject(req);
     const r = requestOf((k) => body[k]);
     const state = str(body.state) || undefined;

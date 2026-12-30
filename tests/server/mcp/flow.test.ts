@@ -48,6 +48,11 @@ vi.mock('../../../src/server/autoSlideshow/workspaces', () => ({
   },
   listSlideshowWorkspaces: async () => [{ id: 'ws_1', name: 'Acme Electric', websiteUrl: 'https://acme.test' }],
 }));
+vi.mock('../../../src/server/workspaces/workspaces', () => ({
+  getWorkspaceForUser: async (userId: string) => (userId === 'user_1' ? { id: 'ws_home', name: 'Giom Estate', product: 'brand' } : null),
+}));
+const homes = vi.hoisted(() => ({ addHome: vi.fn(), makeHomeVideo: vi.fn(async () => ({ status: 'needs_confirmation' })), getHomeVideo: vi.fn() }));
+vi.mock('../../../src/server/mcp/homeVideos', () => homes);
 const planner = vi.hoisted(() => ({
   listWorkspaces: vi.fn(async () => [{ id: 'ws_1', name: 'Acme Electric' }]),
   getIdeas: vi.fn(async () => ({ ideas: [] })),
@@ -59,6 +64,7 @@ const planner = vi.hoisted(() => ({
 }));
 vi.mock('../../../src/server/mcp/planner', () => planner);
 
+import { PRO_DURATIONS, PRO_RATIOS } from '../../../src/lib/proVideo';
 import { signSessionToken } from '../../../src/lib/studio-auth';
 import { POST as register } from '../../../app/api/oauth/register/route';
 import { GET as consentInfo, POST as consent } from '../../../app/api/oauth/authorize/route';
@@ -114,7 +120,7 @@ describe('Claude connector flow', () => {
   it('shows the consent screen and returns a code with the state', async () => {
     const query = { client_id: clientId, redirect_uri: CALLBACK, code_challenge: challenge, code_challenge_method: 'S256', response_type: 'code', state: 'st8' };
     const info = await consentInfo(new Request(`${ORIGIN}/api/oauth/authorize?${new URLSearchParams(query)}`, { headers: { Authorization: `Bearer ${session}` } }));
-    expect(await info.json()).toMatchObject({ clientName: 'Claude', redirectHost: 'claude.ai', workspaces: [{ id: 'ws_1' }] });
+    expect(await info.json()).toMatchObject({ clientName: 'Claude', redirectHost: 'claude.ai', workspaces: [{ id: 'ws_home', note: 'Real Estate' }, { id: 'ws_1', note: 'acme.test' }] });
     const res = await consent(new Request(`${ORIGIN}/api/oauth/authorize`, { method: 'POST', headers: { Authorization: `Bearer ${session}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...query, workspaceId: 'ws_1', approve: true }) }));
     const { redirectTo } = (await res.json()) as { redirectTo: string };
     const back = new URL(redirectTo);
@@ -158,8 +164,13 @@ describe('Claude connector flow', () => {
     expect(initBody.result.serverInfo.name).toBe('next5');
     expect(initBody.result.instructions).toContain('approval');
 
-    const list = (await (await rpc(access, 'tools/list', {}, 2)).json()) as { result: { tools: Array<{ name: string }> } };
-    expect(list.result.tools.map((t) => t.name).sort()).toEqual(['add_to_calendar', 'get_approval_link', 'get_calendar', 'get_post_ideas', 'list_workspaces', 'request_slideshow_ideas', 'skip_ideas']);
+    const list = (await (await rpc(access, 'tools/list', {}, 2)).json()) as { result: { tools: Array<{ name: string; inputSchema: { properties?: Record<string, { enum?: unknown[] }> } }> } };
+    expect(list.result.tools.map((t) => t.name).sort()).toEqual(['add_home', 'add_to_calendar', 'get_approval_link', 'get_calendar', 'get_home_video', 'get_post_ideas', 'list_workspaces', 'make_home_video', 'request_slideshow_ideas', 'skip_ideas']);
+
+    // The chat offers exactly the lengths and formats of the app.
+    const make = list.result.tools.find((t) => t.name === 'make_home_video')!.inputSchema.properties!;
+    expect(make.length_seconds!.enum).toEqual([...PRO_DURATIONS]);
+    expect(make.format!.enum).toEqual([...PRO_RATIOS]);
 
     const call = (await (await rpc(access, 'tools/call', { name: 'list_workspaces', arguments: {} }, 3)).json()) as { result: { content: Array<{ text: string }> } };
     expect(JSON.parse(call.result.content[0]!.text)).toEqual([{ id: 'ws_1', name: 'Acme Electric' }]);
@@ -167,6 +178,13 @@ describe('Claude connector flow', () => {
 
     await rpc(access, 'tools/call', { name: 'get_post_ideas', arguments: { days: 7, format: 'video' } }, 4);
     expect(planner.getIdeas).toHaveBeenCalledWith(expect.anything(), { workspaceId: undefined, startDate: undefined, days: 7, format: 'video', writeMore: undefined });
+  });
+
+  it('connects a Real Estate workspace, and refuses one that is not theirs', async () => {
+    const query = { client_id: clientId, redirect_uri: CALLBACK, code_challenge: challenge, code_challenge_method: 'S256', response_type: 'code' };
+    const allow = (workspaceId: string) => consent(new Request(`${ORIGIN}/api/oauth/authorize`, { method: 'POST', headers: { Authorization: `Bearer ${session}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...query, workspaceId, approve: true }) }));
+    expect((await allow('ws_home')).status).toBe(200);
+    expect((await allow('ws_other')).status).not.toBe(200);
   });
 
   it('answers GET with 405 (no SSE stream for clients to reconnect to)', async () => {

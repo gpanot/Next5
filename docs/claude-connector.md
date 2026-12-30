@@ -1,4 +1,26 @@
-# Next5 for Claude (MCP connector)
+# Next5 for Claude and ChatGPT (MCP connector)
+
+Two jobs: make a home video (Real Estate workspace), and plan a week of posts (post workspaces).
+
+## Home videos
+
+> "Make a video of this home: <Zillow link>" → the chat app asks the length, the format and the style, offering the last
+> choice → the user confirms → Next5 picks the photos and starts the video (1 credit) → "Is it ready?" → the link.
+
+| Tool | What it does | Cost |
+|---|---|---|
+| `add_home` | Adds a home from its Zillow link, or its address (photos are then uploaded in Next5 at `home_url`) | free |
+| `make_home_video` | Without `confirmed`: the options and the last choice. With it: starts the video. | 1 credit, given back if it fails |
+| `get_home_video` | Status, then the watch and download links | free |
+
+- Code: `src/server/mcp/homeTools.ts` (tools) and `homeVideos.ts` (logic, on top of Pro Videos).
+- Lengths and formats come from `PRO_DURATIONS`, `PRO_RATIOS` and `PRO_RATIO_USE` in `src/lib/proVideo.ts`. The app uses the
+  same lists, so a new length shows up in both. Check the photo limit and the model's own limits when adding one.
+- The last choice is read from the latest Pro Video of the workspace, made in chat or in the app. Nothing extra is stored.
+- The tools always use the user's Real Estate workspace, whichever workspace the connection was made for.
+- Photos attached to a chat are not received: Claude does not send files to custom connectors.
+
+## Posts
 
 Claude plans a week of posts, and the user approves them in Next5.
 
