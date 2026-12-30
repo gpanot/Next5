@@ -10,11 +10,9 @@ const ROWS: readonly Row[] = [
   { label: 'TikTok listing packs', value: (p) => p.product === 'shop' },
   { label: 'All formats (4:5, 9:16, 1:1, 3:4)', value: () => true },
   { label: 'Free redos (2 per video)', value: () => true },
-  { label: 'Scroll-Stop Score on every video', value: () => true },
-  { label: 'Big 2K videos', value: (p) => p.highRes },
+  { label: 'Scroll-Stop Score on every video', value: (p) => p.id !== 'brand_starter' },
   { label: 'Post Kit (hooks, captions, hashtags)', value: (p) => p.postKit },
   { label: 'All 30 Studio models', value: (p) => p.allStudioModels },
-  { label: 'Videos made first', value: (p) => p.priority },
   { label: 'Setup call with our team', value: (p) => p.id.endsWith('_agency') },
 ];
 

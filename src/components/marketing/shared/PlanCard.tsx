@@ -8,6 +8,7 @@ import {
 } from '../../../config/plans';
 import { formatUsd } from '../../../lib/money';
 import { CtaLink } from './CtaLink';
+import { PlanFeatureLabel } from './PlanFeatureLabel';
 
 type PlanCardProps = { plan: Plan; term: TermMonths };
 
@@ -41,7 +42,7 @@ export const PlanCard = ({ plan, term }: PlanCardProps) => {
         {features.map((feature) => (
           <li key={feature} className="flex gap-2.5 text-[14px] text-app-ink">
             <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-app-accent" />
-            {feature}
+            <PlanFeatureLabel feature={feature} />
           </li>
         ))}
       </ul>

@@ -15,6 +15,7 @@ import {
 import { formatUsd } from '../../../lib/money';
 import { AppButton } from '../../ui/AppButton';
 import { Sheet } from '../../ui/Sheet';
+import { PlanFeatureLabel } from '../../marketing/shared/PlanFeatureLabel';
 import { TermToggle } from '../../marketing/shared/PricingPreview';
 
 type PlanPickerProps = {
@@ -47,7 +48,7 @@ export const PlanPicker = ({ open, product, currentPlanId, onClose, onChoose }: 
                 <p className="text-[28px] font-semibold tabular-nums text-app-ink">{formatUsd(getEffectiveMonthlyUsdCents(plan.id, term))}<span className="text-[14px] font-normal text-app-muted">/mo</span></p>
                 <p className="text-[13px] text-app-muted">{formatUsd(getTermPriceUsdCents(plan.id, term))} {termLabel(term).toLowerCase()}{savings > 0 ? ` · save ${formatUsd(savings)}` : ''}</p>
                 <ul className="flex flex-col gap-1.5 text-[13px] text-app-ink">
-                  {plan.features.map((f) => <li key={f} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-3.5 w-3.5 text-app-accent" />{f}</li>)}
+                  {plan.features.map((f) => <li key={f} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-3.5 w-3.5 text-app-accent" /><PlanFeatureLabel feature={f} /></li>)}
                 </ul>
                 <AppButton variant={plan.mostPopular ? 'primary' : 'secondary'} fullWidth onClick={() => onChoose(plan.id, term)}>
                   {isCurrent ? `Renew for ${formatUsd(getTermPriceUsdCents(plan.id, term))}` : `Choose ${plan.name}`}

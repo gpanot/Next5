@@ -1,4 +1,4 @@
-import { getPricePerVideoUsdCents, topupList } from '../../../config/plans';
+import { topupList } from '../../../config/plans';
 import { formatUsd } from '../../../lib/money';
 
 export const TopupsRow = () => (
@@ -18,6 +18,5 @@ export const TopupsRow = () => (
         </li>
       ))}
     </ul>
-    <p className="text-[12px] text-app-muted">For comparison, Realtor Starter works out to {formatUsd(getPricePerVideoUsdCents('brand_starter'))} per video.</p>
   </div>
 );

@@ -16,8 +16,8 @@ describe('term pricing', () => {
     ['brand_starter', 1, 2_900],
     ['brand_starter', 12, 31_200], // $26.10/mo rounds to $26 × 12
     ['brand_pro', 12, 106_800], // $89 × 12
-    ['brand_agency', 1, 19_900],
-    ['brand_agency', 12, 214_800], // $179 × 12
+    ['brand_agency', 1, 49_900],
+    ['brand_agency', 12, 538_800], // $449 × 12
     ['shop_starter', 12, 52_800], // $44 × 12
     ['shop_pro', 12, 214_800], // $179 × 12
     ['shop_scale', 1, 39_900],

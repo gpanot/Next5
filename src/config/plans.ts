@@ -36,6 +36,15 @@ export type Plan = {
   features: readonly string[];
 };
 
+/** Sold on the plan cards but not built yet: shown with a "Coming soon" tag. When one ships, move its text into the plan's features. */
+const COMING_SOON = {
+  members: 'Up to 10 members',
+  tiktokAutoPost: 'Post on TikTok automatically',
+  thumbnails: 'Thumbnails for your videos',
+} as const;
+
+export const isComingSoon = (feature: string): boolean => (Object.values(COMING_SOON) as string[]).includes(feature);
+
 export const PLANS: Record<PlanId, Plan> = {
   brand_starter: {
     id: 'brand_starter',
@@ -52,7 +61,7 @@ export const PLANS: Record<PlanId, Plan> = {
     mostPopular: false,
     storeProducts: 0,
     drops: false,
-    features: ['30 videos every month', 'Your posting calendar, planned for you', 'Scroll-Stop Score on every video', 'Every monthly trend theme', 'All social sizes'],
+    features: ['30 videos every month', 'Your posting calendar, planned for you', 'All social sizes'],
   },
   brand_pro: {
     id: 'brand_pro',
@@ -75,7 +84,8 @@ export const PLANS: Record<PlanId, Plan> = {
       'Post Kit: a hook, caption and hashtags for every video',
       'Scroll-Stop Score and tips on every video',
       'Every trend theme',
-      'Big 2K videos, made first',
+      COMING_SOON.tiktokAutoPost,
+      COMING_SOON.thumbnails,
     ],
   },
   brand_agency: {
@@ -84,7 +94,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Pro',
     tagline: 'Videos and posts for your whole team.',
     audience: 'For brokerages and teams',
-    monthlyUsdCents: 19_900,
+    monthlyUsdCents: 49_900,
     monthlyCredits: 300,
     highRes: true,
     postKit: true,
@@ -95,6 +105,7 @@ export const PLANS: Record<PlanId, Plan> = {
     drops: false,
     features: [
       '300 videos every month',
+      COMING_SOON.members,
       'Everything in Growth',
       'Setup call with our team',
       'Priority support',
