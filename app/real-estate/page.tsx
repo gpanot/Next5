@@ -5,7 +5,7 @@ import { REAL_ESTATE_HOME } from '../../src/components/marketing/shared/sitePath
 export const metadata: Metadata = {
   title: 'Next5 | Your new listing on social media in 2 minutes',
   description:
-    'Paste your Zillow link. In 2 minutes your listing is a video on proven real estate templates, ready for TikTok, Instagram and Facebook. Zero editing. $99/month, unlimited listings.',
+    'Turn your Zillow link into a real estate video in 2 minutes, ready for TikTok, Instagram and Facebook. Zero editing. First video free, plans from $29/month.',
   alternates: { canonical: REAL_ESTATE_HOME },
 };
 
