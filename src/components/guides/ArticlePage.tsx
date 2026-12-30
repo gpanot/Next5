@@ -7,6 +7,7 @@ import { ArticleBody } from './ArticleBody';
 import { ArticleCard } from './ArticleCard';
 import { ArticleCover } from './ArticleCover';
 import { ArticleFaq } from './ArticleFaq';
+import { ArticleListingCta } from './ArticleListingCta';
 import { ArticleSignupCta } from './ArticleSignupCta';
 import { articleJsonLd } from './articleJsonLd';
 import { ArticleToc } from './ArticleToc';
@@ -54,6 +55,7 @@ function AnswerBox({ answer }: { answer: string }) {
 /** A full guide or blog post page: header, contents, body, questions, more to read, structured data. */
 export function ArticlePage({ article }: { article: Article }) {
   const related = relatedArticles(article);
+  const source = `${article.kind}/${article.slug}`;
   return (
     <div className="min-h-dvh bg-app-bg">
       <PublicTopBar page="guides" />
@@ -63,7 +65,7 @@ export function ArticlePage({ article }: { article: Article }) {
           <ArticleToc blocks={article.blocks} />
           <ArticleBody blocks={article.blocks} />
           {article.faq && article.faq.length > 0 && <ArticleFaq items={article.faq} />}
-          <ArticleSignupCta source={`${article.kind}/${article.slug}`} />
+          {article.hub === 'realtors' ? <ArticleListingCta source={source} /> : <ArticleSignupCta source={source} />}
         </article>
         <section aria-labelledby="keep-reading" className="mx-auto mt-20 max-w-6xl">
           <h2 id="keep-reading" className="text-2xl font-extrabold tracking-tight text-ink dark:text-zinc-100">Keep reading</h2>

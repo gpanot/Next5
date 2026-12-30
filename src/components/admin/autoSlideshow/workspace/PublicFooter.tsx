@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { Dialog } from '../../../ui/Dialog';
 import { LegalSections, type LegalSection } from '../../../marketing/legal/LegalPage';
 import { BusinessLogo } from '../../../marketing/shared/MarketingHeader';
+import { REAL_ESTATE_HOME } from '../../../marketing/shared/sitePaths';
 import { BLOG_ANCHOR, GUIDES_HUB } from '../../../../content/guides';
 import { LEGAL_UPDATED, PRIVACY, TERMS } from '../../../../content/business/legal';
 import { InstagramGlyph, TikTokGlyph } from './PlatformBadges';
@@ -21,6 +22,7 @@ const LEGAL_DOCS: readonly LegalDoc[] = [
 
 const PRODUCT_LINKS = [
   { label: 'Make slideshows', href: SLIDESHOW_SIGNUP },
+  { label: 'For realtors', href: REAL_ESTATE_HOME },
   { label: 'Pricing', href: SLIDESHOW_PRICING },
   { label: 'Log in', href: SLIDESHOW_LOGIN },
 ] as const;

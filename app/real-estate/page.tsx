@@ -3,7 +3,7 @@ import { HomePageV3 } from '../../src/components/marketing/home/HomePageV3';
 import { REAL_ESTATE_HOME } from '../../src/components/marketing/shared/sitePaths';
 
 export const metadata: Metadata = {
-  title: 'Next5 | Your new listing on social media in 2 minutes',
+  title: 'Real Estate Video Maker: Zillow Link to Video | Next5',
   description:
     'Turn your Zillow link into a real estate video in 2 minutes, ready for TikTok, Instagram and Facebook. Zero editing. First video free, plans from $29/month.',
   alternates: { canonical: REAL_ESTATE_HOME },

@@ -26,7 +26,7 @@ export interface AudienceCopy {
 
 export const AUDIENCE_COPY: Record<Audience, AudienceCopy> = {
   realtor: {
-    h1: 'Your new listing on social media in 2 minutes.',
+    h1: 'Turn your Zillow link into a real estate video.',
     sub: 'Paste your Zillow link. We put your home in proven real estate video templates, made to stop the scroll and bring you leads.',
     ph: 'zillow.com/homedetails/...',
     demo: 'https://www.zillow.com/homedetails/2784-Bell-Dr-SE-Smyrna-GA-30080',
