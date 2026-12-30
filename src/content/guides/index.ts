@@ -15,6 +15,7 @@ import { instagramPostIdeasForSmallBusiness } from './articles/instagramPostIdea
 import { instagramReelIdeasForSmallBusiness } from './articles/instagramReelIdeasForSmallBusiness';
 import { justListedPostIdeas } from './articles/justListedPostIdeas';
 import { marketingIdeasSmallBusiness } from './articles/marketingIdeasSmallBusiness';
+import { newYearSocialMediaPostIdeas } from './articles/newYearSocialMediaPostIdeas';
 import { openHouseSocialMediaPost } from './articles/openHouseSocialMediaPost';
 import { realEstateInstagramCaptions } from './articles/realEstateInstagramCaptions';
 import { smallBusinessSaturdayPostIdeas } from './articles/smallBusinessSaturdayPostIdeas';
@@ -94,6 +95,7 @@ export const BLOG_POSTS: readonly Article[] = [
   whatToPostOnSocialMediaAsADentist,
   whatToPostWhenBusinessIsSlow,
   whatToPostOnInstagramAsANewRealtor,
+  newYearSocialMediaPostIdeas,
 ];
 
 export const ALL_ARTICLES: readonly Article[] = [...GUIDES, ...BLOG_POSTS];
