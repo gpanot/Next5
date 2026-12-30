@@ -1,3 +1,4 @@
+import { PRICING } from '../../../../content/business/marketing';
 import { SplitWords } from '../../../motion/SplitWords';
 import { AUDIENCE_COPY, type Audience } from './copy';
 import { ZillowIcon } from './icons';
@@ -9,6 +10,7 @@ const FAQS = [
   { q: 'Do you post for me?', a: 'Not yet. Today you post from your phone with the caption ready to copy. Posting for you is coming next, included in your plan.' },
   { q: 'What do I need to start?', a: 'One link: your Zillow listing. That’s it.' },
   { q: 'Can I cancel?', a: 'Anytime, in 2 clicks. No contract, no call. Every video you made stays yours.' },
+  ...PRICING.faq,
 ];
 
 export function FaqSection() {

@@ -19,7 +19,7 @@ export const PricingPreview = ({ product }: { product: ProductLineId }) => {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <TermToggle value={term} onChange={setTerm} />
-        <Link href={`${REAL_ESTATE_PRICING}?for=${product === 'brand' ? 'professionals' : 'shops'}`} className="text-[14px] font-medium text-app-accent transition-colors duration-200 hover:text-app-ink">
+        <Link href={REAL_ESTATE_PRICING} className="text-[14px] font-medium text-app-accent transition-colors duration-200 hover:text-app-ink">
           Compare plans and extra videos →
         </Link>
       </div>

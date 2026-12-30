@@ -24,7 +24,7 @@ import { SiteNav, SiteFooter, StickyCta } from './v3/SiteChrome';
 import { HeroSection } from './v3/HeroSection';
 import { PainSection, WaysSection } from './v3/ProblemSections';
 import { AutopilotSection } from './v3/AutopilotSection';
-import { OfferSection } from './v3/OfferSection';
+import { PricingSection } from './v3/PricingSection';
 import { GuaranteeSection, NumbersSection, FitSection } from './v3/TrustSections';
 import { FaqSection, FinalCtaSection } from './v3/ClosingSections';
 
@@ -46,7 +46,7 @@ export function HomePageV3({ audience = 'realtor' }: { audience?: Audience }) {
           <PainSection audience={audience} />
           <WaysSection />
           <AutopilotSection />
-          <OfferSection audience={audience} />
+          <PricingSection />
           <GuaranteeSection />
           <NumbersSection />
           <FitSection audience={audience} />

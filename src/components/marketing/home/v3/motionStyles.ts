@@ -64,9 +64,6 @@ export const MOTION_CSS = String.raw`
 .motion-on .v3pain.in .fix{animation:v3rise .5s var(--ease-out) .35s both}
 .motion-on .v3way.win.in .badge{animation:v3pop .5s var(--ease-out) .45s both}
 .motion-on .v3mini-steps li.in b{animation:v3pop .45s var(--ease-out) calc(var(--i,0) * 90ms + .15s) both}
-.motion-on .v3stack .row.bonus.in em{animation:v3pop .45s var(--ease-out) .25s both}
-.motion-on .v3total s{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 55%/0% 2px no-repeat;transition:background-size .6s ease .5s}
-.motion-on .v3total.in s{background-size:100% 2px}
 .motion-on .v3fit-col.in li{animation:v3rise .45s var(--ease-out) both}
 .motion-on .v3fit-col.in li:nth-child(2){animation-delay:.08s}
 .motion-on .v3fit-col.in li:nth-child(3){animation-delay:.16s}

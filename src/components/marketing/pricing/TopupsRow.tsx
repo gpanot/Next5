@@ -18,6 +18,6 @@ export const TopupsRow = () => (
         </li>
       ))}
     </ul>
-    <p className="text-[12px] text-app-muted">For comparison, Brand Starter works out to {formatUsd(getPricePerVideoUsdCents('brand_starter'))} per video.</p>
+    <p className="text-[12px] text-app-muted">For comparison, Realtor Starter works out to {formatUsd(getPricePerVideoUsdCents('brand_starter'))} per video.</p>
   </div>
 );

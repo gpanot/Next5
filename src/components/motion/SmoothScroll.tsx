@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap, prefersReducedMotion, ScrollTrigger } from './gsap';
+import { landOnHash } from './landOnHash';
 
 declare global {
   interface Window {
@@ -50,8 +51,10 @@ export function SmoothScroll() {
     document.addEventListener('click', onClick);
     window.addEventListener('load', refresh);
     document.fonts?.ready.then(refresh).catch(() => undefined);
+    const stopLanding = landOnHash(lenis);
 
     return () => {
+      stopLanding();
       document.removeEventListener('click', onClick);
       window.removeEventListener('load', refresh);
       gsap.ticker.remove(tick);

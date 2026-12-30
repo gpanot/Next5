@@ -3,6 +3,7 @@
  * Element resets are wrapped in :where(#home-v3-root) so they carry zero ID
  * specificity. Without that, `#home-v3-root h2` beat `.v3guar3 h2` (black
  * heading on black box) and `#home-v3-root a` beat `.v3btn` (grey button text).
+ * They also sit in the base layer, so Tailwind utilities win inside shared components (plan cards).
  * String.raw keeps CSS escapes such as \2212 intact.
  */
 export const BASE_CSS = String.raw`
@@ -37,12 +38,14 @@ export const BASE_CSS = String.raw`
 #home-v3-root *,#home-v3-root *::before,#home-v3-root *::after{box-sizing:border-box}
 #home-v3-root{--font:var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;background:var(--paper);color:var(--body);font-family:var(--font);font-size:17px;line-height:1.55;
   overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
+@layer base{
 :where(#home-v3-root) img,:where(#home-v3-root) video{max-width:100%;display:block}
 :where(#home-v3-root) a{color:inherit}
 :where(#home-v3-root) :is(h1,h2,h3){color:var(--ink);margin:0;font-weight:800;letter-spacing:-0.035em;line-height:1.02}
 :where(#home-v3-root) h2{font-size:clamp(30px,5.2vw,52px)}
 :where(#home-v3-root) h3{font-size:21px;letter-spacing:-0.02em;line-height:1.2;font-weight:700}
 :where(#home-v3-root) p{margin:0}
+}
 #home-v3-root :focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:6px}
 #home-v3-root :is(a,button,summary){-webkit-tap-highlight-color:transparent}
 .v3wrap{max-width:1160px;margin:0 auto;padding:0 20px}
@@ -245,29 +248,8 @@ export const BASE_CSS = String.raw`
 .v3dd-no{color:#666}
 .v3dd-yes{background:var(--ready)!important;color:#fff;border-color:var(--ready)!important}
 
-/* OFFER STACK */
-.v3offer-sec{background:var(--soft)}
-.v3stack{max-width:760px;margin:0 auto;background:var(--paper);border-radius:28px;padding:10px 28px 28px;box-shadow:0 30px 60px -40px rgba(0,0,0,.4)}
-.v3stack .row{display:flex;justify-content:space-between;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);font-size:16.5px;align-items:center}
-.v3stack .item{display:flex;gap:10px;align-items:flex-start;min-width:0}
-.v3stack .item svg{color:var(--ready);flex:none;margin-top:5px}
-.v3stack .row b{color:var(--ink);font-weight:700}
-.v3stack .val{font-weight:700;color:var(--ink);white-space:nowrap}
-.v3stack .bonus em{font-style:normal;background:var(--signal);color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px;flex:none;margin-top:2px}
-.v3total{display:flex;justify-content:space-between;padding:20px 0 6px;font-size:18px;font-weight:600;color:var(--ink)}
-.v3total s{font-weight:800}
-.v3price-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:12px;padding-top:20px;border-top:2px solid var(--ink)}
-.v3today{font-size:14px;font-weight:600;color:var(--signal)}
-.v3price-big{font-size:60px;font-weight:800;color:var(--ink);letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
-.v3price-big small{font-size:18px;color:var(--mute);font-weight:500;letter-spacing:0}
-.v3per{font-size:14px;color:var(--mute);margin-top:6px}
-.v3vnote{margin:16px 0 0;font-size:12.5px;color:var(--mute)}
-@media (max-width:600px){
-  .v3stack{padding:6px 18px 22px;border-radius:24px}
-  .v3stack .row{font-size:15.5px;padding:15px 0;gap:12px}
-  .v3stack .bonus .item{flex-wrap:wrap;gap:6px 10px}
-  .v3price-row .v3btn{width:100%}
-}
+/* PRICING */
+.v3price-sec{background:var(--soft)}
 
 /* GUARANTEE */
 .v3guar3{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:center;background:var(--ink);color:color-mix(in srgb,var(--btn-ink) 78%,transparent);border-radius:36px;padding:56px}

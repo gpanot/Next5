@@ -1,12 +1,10 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { DEFAULT_TERM, plansForProduct, type ProductLineId, type TermMonths } from '../../../config/plans';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { PlanCard } from '../shared/PlanCard';
 import { TermToggle } from '../shared/PricingPreview';
-import { REAL_ESTATE_PRICING } from '../shared/sitePaths';
 import { ComparisonTable } from './ComparisonTable';
 
 const PRODUCT_OPTIONS = [
@@ -14,17 +12,15 @@ const PRODUCT_OPTIONS = [
   { value: 'shops', label: 'For TikTok Shop' },
 ] as const;
 
+type PricingAudience = (typeof PRODUCT_OPTIONS)[number]['value'];
+
 /** TikTok Shop is hidden: its sign-up is closed, so its plans are not offered. Set to true to bring the tab back. */
 const SHOP_PLANS_ENABLED: boolean = false;
 
 export const PricingExplorer = () => {
-  const params = useSearchParams();
-  const router = useRouter();
-  const audience = SHOP_PLANS_ENABLED && params.get('for') === 'shops' ? 'shops' : 'professionals';
+  const [audience, setAudience] = useState<PricingAudience>('professionals');
   const product: ProductLineId = audience === 'shops' ? 'shop' : 'brand';
   const [term, setTerm] = useState<TermMonths>(DEFAULT_TERM);
-
-  const setAudience = (value: string) => router.replace(`${REAL_ESTATE_PRICING}?for=${value}`, { scroll: false });
 
   return (
     <div className="flex flex-col gap-10">

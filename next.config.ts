@@ -61,7 +61,9 @@ const nextConfig: NextConfig = {
       { source: '/slideshow/terms', destination: '/terms', permanent: true },
       // Old home links carried the audience (?for=seller); the query string passes through.
       { source: '/', has: [{ type: 'query', key: 'for' }], destination: '/real-estate', permanent: true },
-      // The realtor home had two URLs, merged into one (2026-12-30). Its pricing and MCP guide moved with it.
+      // The realtor home had two URLs, merged into one (2026-12-30). Its MCP guide moved with it; its pricing is a section of the page.
+      { source: '/real-estate/pricing', destination: '/real-estate#pricing', permanent: true },
+      { source: '/TTZillow/pricing', destination: '/real-estate#pricing', permanent: true },
       { source: '/brand', destination: '/real-estate', permanent: true },
       { source: '/TTZillow/:path*', destination: '/real-estate/:path*', permanent: true },
     ];
