@@ -203,6 +203,8 @@ describe('homes and finished videos', () => {
     await prisma.listingVideo.updateMany({ data: { status: 'ready', videoKey: 'v.mp4' } });
     const ready = await getHomeVideo(caller);
     expect(ready).toMatchObject({ status: 'ready', watch_url: 'https://r2.test/v.mp4' });
+    // The card's "Open in Next5" button opens this home, where the video is listed.
+    expect(ready).toHaveProperty('home_url', expect.stringMatching(new RegExp(`/app/brand\\?listing=${homeId}$`)));
     const stranger = { ...caller, userId: (await createTestWorkspace('brand')).ownerUserId };
     await expect(getHomeVideo(stranger, ready.video_id)).rejects.toThrow('No home video');
     expect((await call(stranger, 'make_home_video', { home_id: homeId })).isError).toBe(true);

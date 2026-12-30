@@ -131,9 +131,9 @@ const settle = (reply: Reply) => {
     return void follow(reply);
   }
   if (reply.status === 'ready') {
-    tellModel(`The Next5 video is ready (video_id ${reply.video_id}). The card shows the links to watch and download it.`);
-    return showMessage(reply.home, 'Your video is ready', 'Watch it now, or download it to post it.',
-      { label: 'Watch video', run: () => openLink(reply.watch_url) }, { label: 'Download', run: () => openLink(reply.download_url) });
+    tellModel(`The Next5 video is ready (video_id ${reply.video_id}). The card has a button to open it in Next5 and one to download it.`);
+    return showMessage(reply.home, 'Your video is ready', 'Open it in Next5, or download it to post it.',
+      { label: 'Open in Next5', run: () => openLink(reply.home_url) }, { label: 'Download', run: () => openLink(reply.download_url) });
   }
   if (reply.status === 'no_credits') return showNoCredits(reply.billing_url);
   if (reply.status === 'failed') return showMessage(home, 'This video could not be made', 'Your credit was given back.', again);

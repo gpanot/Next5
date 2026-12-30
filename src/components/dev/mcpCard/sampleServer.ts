@@ -47,7 +47,7 @@ export const createSampleServer = (sample: Case, questions: CardQuestion[]) => {
     if (!args.video_id) return startedAt ? making() : { status: 'not_started', can_pay: paid };
     if (sample === 'late' || ++polls < POLLS_UNTIL_DONE) return making();
     if (sample === 'failed') return { status: 'failed', message: 'This video could not be made.' };
-    return { status: 'ready', video_id: 'sample', home: HOME, watch_url: 'https://example.com/watch', download_url: 'https://example.com/download' };
+    return { status: 'ready', video_id: 'sample', home: HOME, home_url: `${window.location.origin}/app/brand`, download_url: 'https://example.com/download' };
   };
 
   return {
