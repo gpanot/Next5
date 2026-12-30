@@ -51,7 +51,7 @@ vi.mock('../../../src/server/autoSlideshow/workspaces', () => ({
 vi.mock('../../../src/server/workspaces/workspaces', () => ({
   getWorkspaceForUser: async (userId: string) => (userId === 'user_1' ? { id: 'ws_home', name: 'Giom Estate', product: 'brand' } : null),
 }));
-const homes = vi.hoisted(() => ({ addHomeByAddress: vi.fn(), videoBasics: vi.fn(), startHomeVideo: vi.fn(), billingUrl: vi.fn(), getHomeVideo: vi.fn() }));
+const homes = vi.hoisted(() => ({ addHomeByAddress: vi.fn(), videoBasics: vi.fn(), startHomeVideo: vi.fn(), billingUrl: vi.fn(), videoSince: vi.fn(), getHomeVideo: vi.fn() }));
 vi.mock('../../../src/server/mcp/homeVideos', () => homes);
 const planner = vi.hoisted(() => ({
   listWorkspaces: vi.fn(async () => [{ id: 'ws_1', name: 'Acme Electric' }]),
@@ -181,7 +181,7 @@ describe('Claude connector flow', () => {
     expect(planner.getIdeas).toHaveBeenCalledWith(expect.anything(), { workspaceId: undefined, startDate: undefined, days: 7, format: 'video', writeMore: undefined });
   });
 
-  it('speaks MCP 2026-07-28 too, which Claude needs for our forms', async () => {
+  it('speaks MCP 2026-07-28 too', async () => {
     const res = await mcp(new Request(`${ORIGIN}/api/mcp`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Protocol-Version': '2026-07-28', 'Mcp-Method': 'server/discover' },

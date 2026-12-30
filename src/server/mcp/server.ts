@@ -5,10 +5,11 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { HOME_INSTRUCTIONS, registerHomeTools } from './homeTools';
 import { NEXT5_ICON } from './icon';
-import { createVideoTokens } from './videoTokens';
 import type { McpCaller } from './oauthStore';
 import { addToCalendar, approvalInfo, calendarPosts, getIdeas, listWorkspaces, requestSlideshows, skipIdeas } from './planner';
 import { run } from './toolResult';
+import { registerVideoCard } from './videoCard';
+import { createVideoTokens } from './videoTokens';
 
 const INSTRUCTIONS = `${HOME_INSTRUCTIONS}
 
@@ -22,7 +23,7 @@ const workspaceArg = z.string().optional().describe('Workspace id from list_work
 
 export function createNext5Server(caller: McpCaller): McpServer {
   const tokens = createVideoTokens(caller.userId);
-  const server = new McpServer({ name: 'next5', version: '1.0.0', title: 'Next5', websiteUrl: 'https://next5.giinger.com', icons: [NEXT5_ICON] }, { instructions: INSTRUCTIONS, requestState: { verify: tokens.verify } });
+  const server = new McpServer({ name: 'next5', version: '1.0.0', title: 'Next5', websiteUrl: 'https://next5.giinger.com', icons: [NEXT5_ICON] }, { instructions: INSTRUCTIONS });
 
   server.registerTool('list_workspaces', {
     title: 'List workspaces',
@@ -95,6 +96,7 @@ export function createNext5Server(caller: McpCaller): McpServer {
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, (a) => run(() => approvalInfo(caller, a.workspace_id)));
 
+  registerVideoCard(server);
   registerHomeTools(server, caller, tokens);
   return server;
 }

@@ -1,7 +1,9 @@
+import { readFile } from 'node:fs/promises';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../../src/lib/db';
 import { PRO_DURATIONS } from '../../../src/lib/proVideo';
+import type { CardQuestion } from '../../../src/lib/videoCard';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), after: () => undefined }));
@@ -40,155 +42,157 @@ type Caller = Awaited<ReturnType<typeof setup>>['caller'];
 const videos = (workspaceId: string) => prisma.listingVideo.count({ where: { workspaceId } });
 const LINK = 'https://www.zillow.com/homedetails/1-Main-St/12345_zpid/';
 
-type Form = { method: string; params: { mode?: string; message: string; url?: string; requestedSchema?: { properties: Record<string, { title: string; default?: string; oneOf: { const: string; title: string }[] }> } } };
-type Reply = { resultType?: string; inputRequests?: Record<string, Form>; requestState?: string; isError?: boolean; content?: { text: string }[] };
-type Extra = { inputResponses?: unknown; requestState?: string };
+type Reply = { isError?: boolean; content?: { text: string }[]; structuredContent?: unknown };
+type Data = Record<string, unknown> & { continue_token: string; next_step: string; questions: CardQuestion[] };
+const CARDS = { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } };
 
-/** One tools/call over HTTP as Claude sends it on MCP 2026-07-28, with the requests it can show. */
-const call = async (caller: Caller, name: string, args: object, extra: Extra = {}, elicitation: object | null = { form: {}, url: {} }): Promise<Reply> => {
+/** One request over HTTP as a chat app sends it on MCP 2026-07-28. `capabilities` says what it can show. */
+const send = async <T>(caller: Caller, method: string, name: string, params: object, capabilities: object): Promise<T> => {
   const handler = createMcpHandler(() => createNext5Server(caller), { legacy: 'reject', responseMode: 'json' });
   const _meta = {
     'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' },
-    'io.modelcontextprotocol/clientCapabilities': elicitation ? { elicitation } : {},
+    'io.modelcontextprotocol/clientCapabilities': capabilities,
   };
   const res = await handler.fetch(new Request('https://next5.test/api/mcp', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/call', 'Mcp-Name': name },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args, ...extra, _meta } }),
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Protocol-Version': '2026-07-28', 'Mcp-Method': method, ...(name ? { 'Mcp-Name': name } : {}) },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: { ...params, _meta } }),
   }));
-  const body = (await res.json()) as { result?: Reply; error?: { message: string } };
+  const body = (await res.json()) as { result?: T; error?: { message: string } };
   if (!body.result) throw new Error(body.error?.message);
   return body.result;
 };
-const data = (r: Reply) => JSON.parse(r.content![0]!.text) as Record<string, unknown> & { continue_token: string };
-const answer = (key: string, value: string) => ({ [key]: { action: 'accept', content: { [key]: value } } });
-
-/** Answers the forms in turn, like a user clicking. Returns every form shown and the last reply. */
-const click = async (caller: Caller, args: object, values: Record<string, string>) => {
-  const shown: Form[] = [];
-  let reply = await call(caller, 'make_home_video', args);
-  while (reply.resultType === 'input_required' && shown.length < 8) {
-    const [key, form] = Object.entries(reply.inputRequests!)[0]!;
-    shown.push(form);
-    reply = await call(caller, 'make_home_video', args, { inputResponses: answer(key, values[key]!), requestState: reply.requestState });
-  }
-  return { shown, reply };
+const call = (caller: Caller, name: string, args: object, capabilities: object = CARDS) => send<Reply>(caller, 'tools/call', name, { name, arguments: args }, capabilities);
+const data = (r: Reply) => JSON.parse(r.content![0]!.text) as Data;
+const ALL = { represents_home: true, length_seconds: 20, format: '16:9', quality: '720p' };
+/** Answers the card like a user: the questions, then every answer at once. */
+const click = async (caller: Caller, args: object, answers: object = ALL) => {
+  const asked = data(await call(caller, 'make_home_video', args));
+  return { asked, reply: await call(caller, 'make_home_video', { continue_token: asked.continue_token, ...answers }) };
 };
-const ALL = { represents: 'yes', duration: '20', aspect: '16:9', quality: '720p' };
 
-describe('home video questions as Claude forms', () => {
-  it('asks four steps with only our options, then starts the video without another confirmation', async () => {
+describe('the home video card', () => {
+  it('is linked to make_home_video, and its page is served', async () => {
+    const { caller } = await setup();
+    const { tools } = await send<{ tools: { name: string; _meta?: { ui?: { resourceUri: string } } }[] }>(caller, 'tools/list', '', {}, CARDS);
+    const uri = tools.find((t) => t.name === 'make_home_video')!._meta!.ui!.resourceUri;
+    const { contents } = await send<{ contents: { mimeType: string; text: string }[] }>(caller, 'resources/read', uri, { uri }, CARDS);
+    expect(contents[0]).toMatchObject({ mimeType: 'text/html;profile=mcp-app', text: expect.stringContaining('<main id="card"') });
+  });
+
+  it('is built from the current source (run `npm run build:mcp-card`)', async () => {
+    const { buildCardFile } = (await import('../../../scripts/build-mcp-card.mjs')) as { buildCardFile: () => Promise<string> };
+    expect((await readFile('src/server/mcp/videoCardHtml.generated.ts', 'utf8')) === (await buildCardFile())).toBe(true);
+  });
+
+  it('asks four questions with only our options, then the answers start the video', async () => {
     const { ws, caller } = await setup();
-    const { shown, reply } = await click(caller, { zillow_url: LINK }, ALL);
-    const fields = shown.map((f) => Object.values(f.params.requestedSchema!.properties)[0]!);
-    expect(shown.map((f) => f.params.message)).toEqual([1, 2, 3, 4].map((n) => `1 Main St. Step ${n} of 4.`));
-    expect(fields.map((f) => [f.title, f.oneOf.map((o) => o.title)])).toEqual([
+    const { asked, reply } = await click(caller, { zillow_url: LINK });
+    expect(asked).toMatchObject({ status: 'questions', home: '1 Main St', can_pay: true });
+    expect(asked.questions.map((q) => [q.question, q.options.map((o) => [o.title, o.subtitle].filter(Boolean).join(' / '))])).toEqual([
       ['Do you represent this home, as its agent or owner?', ['Yes, I represent it', "No, I don't"]],
       ['How long should the video be?', PRO_DURATIONS.map((d) => `${d} seconds`)],
-      ['Which format do you want?', ['For Instagram and TikTok (Vertical 9:16)', 'For YouTube and LinkedIn (Wide 16:9)']],
+      ['Which format do you want?', ['For Instagram and TikTok / Vertical 9:16', 'For YouTube and LinkedIn / Wide 16:9']],
       ['Select the quality', ['720p - High Quality (1 credit)']],
     ]);
-    expect(data(reply)).toMatchObject({ status: 'making', average_minutes: 5 });
+    expect(reply.structuredContent).toMatchObject({ status: 'making', average_minutes: 5 });
     expect(await prisma.listingVideo.findFirst({ where: { workspaceId: ws.id } })).toMatchObject({ durationS: 20 });
     expect(zillow.start).toHaveBeenCalledWith(expect.objectContaining({ id: ws.id }), LINK, true);
   });
 
-  it('preselects the last choice, and never the first question', async () => {
+  it('shows the last choice, and skips the first question for a home already in Next5', async () => {
     const { caller, homeId } = await setup();
-    await click(caller, { zillow_url: LINK }, ALL);
-    const { shown } = await click(caller, { zillow_url: LINK }, ALL);
-    expect(shown.map((f) => Object.values(f.params.requestedSchema!.properties)[0]!.default)).toEqual([undefined, '20', '16:9', '720p']);
-    // A home already in Next5 was confirmed when it was added.
-    expect((await click(caller, { home_id: homeId }, ALL)).shown).toHaveLength(3);
+    await click(caller, { zillow_url: LINK });
+    const { asked } = await click(caller, { zillow_url: LINK });
+    expect(asked.questions.map((q) => q.last_choice)).toEqual([undefined, 20, '16:9', undefined]);
+    expect((await click(caller, { home_id: homeId })).asked.questions).toHaveLength(3);
   });
 
-  it('makes nothing when they do not represent it, close the form, or send an answer we did not offer', async () => {
+  it('makes nothing when they do not represent it, an answer is missing, or it is not one of ours', async () => {
     const { ws, caller } = await setup();
-    expect(data((await click(caller, { zillow_url: LINK }, { ...ALL, represents: 'no' })).reply)).toMatchObject({ status: 'not_possible' });
-    const first = await call(caller, 'make_home_video', { zillow_url: LINK });
-    const respond = (response: object) => call(caller, 'make_home_video', { zillow_url: LINK }, { inputResponses: { represents: response }, requestState: first.requestState });
-    expect(data(await respond({ action: 'decline' }))).toMatchObject({ status: 'closed' });
-    expect(data(await respond({ action: 'cancel' }))).toMatchObject({ status: 'questions' });
-    expect(Object.keys((await respond({ action: 'accept', content: { represents: 'maybe' } })).inputRequests!)).toEqual(['represents']);
+    expect(data((await click(caller, { zillow_url: LINK }, { ...ALL, represents_home: false })).reply)).toMatchObject({ status: 'not_possible' });
+    expect(data((await click(caller, { zillow_url: LINK }, { ...ALL, represents_home: undefined })).reply)).toMatchObject({ status: 'questions' });
+    const wrong = await click(caller, { zillow_url: LINK }, { ...ALL, length_seconds: 60 }).then((r) => r.reply.isError, () => true);
+    expect(wrong).toBe(true);
     expect(zillow.start).not.toHaveBeenCalled();
     expect(await videos(ws.id)).toBe(0);
   });
 
-  it('does not charge twice when the last answer is sent again, even once the video is ready', async () => {
+  it('does not charge twice when the answers are sent again, even once the video is ready', async () => {
     const { ws, caller } = await setup();
-    let reply = await call(caller, 'make_home_video', { zillow_url: LINK });
-    for (const key of ['represents', 'duration', 'aspect'] as const) reply = await call(caller, 'make_home_video', { zillow_url: LINK }, { inputResponses: answer(key, ALL[key]), requestState: reply.requestState });
-    const last = { inputResponses: answer('quality', '720p'), requestState: reply.requestState };
-    const made = data(await call(caller, 'make_home_video', { zillow_url: LINK }, last));
-    expect(data(await call(caller, 'make_home_video', { zillow_url: LINK }, last))).toEqual(made);
+    const { asked, reply } = await click(caller, { zillow_url: LINK });
+    const again = () => call(caller, 'make_home_video', { continue_token: asked.continue_token, ...ALL });
+    expect(data(await again())).toEqual(data(reply));
     await prisma.listingVideo.updateMany({ data: { status: 'ready', videoKey: 'v.mp4' } });
-    expect(data(await call(caller, 'make_home_video', { zillow_url: LINK }, last))).toMatchObject({ status: 'ready', video_id: made.video_id });
+    expect(data(await again())).toMatchObject({ status: 'ready', video_id: data(reply).video_id });
     expect(await videos(ws.id)).toBe(1);
     expect(await prisma.creditLedger.count({ where: { workspaceId: ws.id, reason: 'batch_reserve' } })).toBe(1);
+  });
+
+  it('opened again, finds the video it started, and only that one', async () => {
+    const { ws, caller, homeId } = await setup();
+    await prisma.listing.update({ where: { id: homeId }, data: { zpid: '12345' } });
+    const asked = data(await call(caller, 'make_home_video', { zillow_url: LINK }));
+    const reopen = async () => data(await call(caller, 'get_home_video', { continue_token: asked.continue_token }));
+    expect(await reopen()).toEqual({ status: 'not_started', can_pay: true });
+    const made = data(await call(caller, 'make_home_video', { continue_token: asked.continue_token, ...ALL }));
+    expect(await reopen()).toMatchObject({ status: 'making', video_id: made.video_id, average_minutes: 5 });
+    await prisma.listingVideo.updateMany({ where: { workspaceId: ws.id }, data: { createdAt: new Date(Date.now() - 86_400_000) } });
+    expect(await reopen()).toMatchObject({ status: 'not_started' });
   });
 
   it('keeps the answers when Zillow is slow, and refuses them from someone else', async () => {
     const { ws, caller, listing } = await setup();
     vi.spyOn(Date, 'now').mockImplementation(((real) => { let t = real(); return () => (t += 20_000); })(Date.now));
     zillow.refresh.mockResolvedValue({ ...listing, importStatus: 'fetching' });
-    const slow = data((await click(caller, { zillow_url: LINK }, ALL)).reply);
+    const slow = data((await click(caller, { zillow_url: LINK })).reply);
     vi.restoreAllMocks();
     expect(slow).toMatchObject({ status: 'loading_photos' });
     zillow.start.mockResolvedValue(listing);
     zillow.refresh.mockResolvedValue(listing);
-    const other = await createTestWorkspace('brand');
-    expect((await call({ ...caller, userId: other.ownerUserId }, 'make_home_video', { continue_token: slow.continue_token })).isError).toBe(true);
+    const stranger = { ...caller, userId: (await createTestWorkspace('brand')).ownerUserId };
+    for (const tool of ['make_home_video', 'get_home_video']) expect((await call(stranger, tool, { continue_token: slow.continue_token })).isError).toBe(true);
     expect(data(await call(caller, 'make_home_video', { continue_token: slow.continue_token }))).toMatchObject({ status: 'making' });
     expect(await videos(ws.id)).toBe(1);
   });
 
-  it('opens the billing page before any question when no credit is left', async () => {
+  it('sends them to the billing page when no credit is left', async () => {
     const { ws, caller } = await setup();
-    await call(caller, 'make_home_video', { zillow_url: LINK });
-    await prisma.creditLedger.deleteMany({ where: { workspaceId: ws.id } });
     const credits = await import('../../../src/server/credits/ledger');
     const empty = vi.spyOn(credits, 'getBalance').mockResolvedValue({ byBucket: {} } as Awaited<ReturnType<typeof credits.getBalance>>);
-    const asked = await call(caller, 'make_home_video', { zillow_url: LINK });
-    expect(asked.inputRequests!.billing!.params).toMatchObject({ mode: 'url', url: expect.stringMatching(/\/app\/brand\/billing$/) });
-    const back = { inputResponses: { billing: { action: 'accept' } }, requestState: asked.requestState };
-    const still = await call(caller, 'make_home_video', { zillow_url: LINK }, back);
-    expect(still.isError).toBe(true);
-    expect(still.content![0]!.text).toContain('/app/brand/billing');
+    const { asked, reply } = await click(caller, { zillow_url: LINK });
+    expect(asked).toMatchObject({ can_pay: false, billing_url: expect.stringMatching(/\/app\/brand\/billing$/) });
+    expect(asked.next_step).toContain('/app/brand/billing');
+    expect(data(reply)).toMatchObject({ status: 'no_credits', billing_url: asked.billing_url });
     empty.mockRestore();
-    await prisma.creditLedger.deleteMany({ where: { workspaceId: ws.id } });
+    expect(await videos(ws.id)).toBe(0);
   });
 });
 
-describe('home video questions in words, for other chat apps', () => {
-  it('lists the options, starts nothing without the token, then starts on the answers', async () => {
+describe('a chat app that does not say it shows cards', () => {
+  it('may ask in words, with the same options and a token, and starts nothing before', async () => {
     const { ws, caller } = await setup();
-    const given = { represents_home: true, length_seconds: 10, format: '9:16', quality: '720p' };
-    const asked = data(await call(caller, 'make_home_video', { zillow_url: LINK, ...given }, {}, null));
-    expect(asked).toMatchObject({ status: 'questions', questions: [
-      { step: '1 of 4', answer_goes_in: 'represents_home' }, { options: PRO_DURATIONS.map((d) => ({ value: String(d) })) },
-      { options: [{ title: 'For Instagram and TikTok', subtitle: 'Vertical 9:16' }, { title: 'For YouTube and LinkedIn', subtitle: 'Wide 16:9' }] },
-      { options: [{ title: '720p - High Quality (1 credit)' }] },
-    ] });
+    const withCard = data(await call(caller, 'make_home_video', { zillow_url: LINK }));
+    expect(withCard.next_step).not.toContain('Only when this chat app cannot show cards');
+    const asked = data(await call(caller, 'make_home_video', { zillow_url: LINK, ...ALL }, {}));
+    expect(asked.next_step).toContain('Only when this chat app cannot show cards');
+    expect(asked.questions).toEqual(withCard.questions);
     expect(await videos(ws.id)).toBe(0);
-    const { continue_token } = asked;
-    expect(data(await call(caller, 'make_home_video', { continue_token, represents_home: true }, {}, null))).toMatchObject({ status: 'questions' });
-    expect(data(await call(caller, 'make_home_video', { continue_token, ...given }, {}, null))).toMatchObject({ status: 'making' });
+    expect(data(await call(caller, 'make_home_video', { continue_token: asked.continue_token, ...ALL }, {}))).toMatchObject({ status: 'making' });
   });
 });
 
 describe('homes and finished videos', () => {
-  it('adds a home by address after the first question, and asks for photos', async () => {
+  it('adds a home by address once they say they represent it, and asks for photos', async () => {
     const { caller } = await setup(0);
-    const asked = await call(caller, 'add_home', { address: '1 main st' });
-    expect(Object.keys(asked.inputRequests!)).toEqual(['represents']);
-    expect(data(await call(caller, 'add_home', { address: '1 main st' }, { inputResponses: answer('represents', 'yes') }))).toMatchObject({ status: 'needs_photos', photos: 0 });
-    expect((await call(caller, 'add_home', { address: '2 Main St' }, {}, null)).isError).toBe(true);
-    expect(data(await call(caller, 'add_home', { address: '2 Main St', represents_home: true }, {}, null))).toMatchObject({ status: 'needs_photos' });
+    expect((await call(caller, 'add_home', { address: '2 Main St' })).isError).toBe(true);
+    expect(data(await call(caller, 'add_home', { address: '2 Main St', represents_home: false }))).toMatchObject({ status: 'not_possible' });
+    expect(data(await call(caller, 'add_home', { address: '1 main st', represents_home: true }))).toMatchObject({ status: 'needs_photos', photos: 0 });
   });
 
   it('gives the links once ready, and never another user\'s video', async () => {
     const { caller, homeId } = await setup();
-    await click(caller, { home_id: homeId }, ALL);
+    await click(caller, { home_id: homeId });
     expect(await getHomeVideo(caller)).toMatchObject({ status: 'making' });
     await prisma.listingVideo.updateMany({ data: { status: 'ready', videoKey: 'v.mp4' } });
     const ready = await getHomeVideo(caller);

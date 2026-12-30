@@ -141,6 +141,19 @@ const alreadyStarted = async (ws: StudioWorkspace, listingId: string, s: Setting
   }) ?? null;
 };
 
+/** The latest video of this home made since the questions were asked, unless it failed. A card opened again shows it. */
+export async function videoSince(caller: McpCaller, target: HomeTarget, askedAt: number): Promise<string | null> {
+  const ws = await requireRealEstate(caller.userId);
+  const zpid = 'zillowUrl' in target ? parseZillowUrl(target.zillowUrl)?.zpid : undefined;
+  const listing = await prisma.listing.findFirst({ where: { workspaceId: ws.id, ...('homeId' in target ? { id: target.homeId } : { zpid: zpid ?? '' }) }, select: { id: true } });
+  if (!listing) return null;
+  const row = await prisma.listingVideo.findFirst({
+    where: { workspaceId: ws.id, listingId: listing.id, preset: PRO_PRESET, status: { not: 'failed' }, createdAt: { gte: new Date(askedAt) } },
+    orderBy: { createdAt: 'desc' }, select: { id: true },
+  });
+  return row?.id ?? null;
+}
+
 const pickPhotos = async (ws: StudioWorkspace, rooms: readonly PostMaterial[], s: Settings): Promise<string[]> => {
   await enforceRateLimit(`pro-video-suggest:${ws.id}`, 30, 3600);
   const { sets } = await suggestBatches(rooms, s.aspect);

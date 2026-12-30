@@ -1,0 +1,20 @@
+// server-only — never import from a 'use client' file.
+// The home video card, as the page a chat app shows in the conversation (MCP Apps).
+// The page is built from src/mcpCard by `npm run build:mcp-card`.
+
+import { RESOURCE_MIME_TYPE, registerAppResource } from '@modelcontextprotocol/ext-apps/server';
+import type { McpServer } from '@modelcontextprotocol/server';
+import { VIDEO_CARD_HTML } from './videoCardHtml.generated';
+
+/** Chat apps save this address with the tool list. Never change it, or cards stop opening for connected users. */
+export const VIDEO_CARD_URI = 'ui://next5/home-video.html';
+
+export const registerVideoCard = (server: McpServer): void => {
+  registerAppResource(server, 'Home video card', VIDEO_CARD_URI, { description: 'The questions before a home video, then its progress.' }, async () => ({
+    contents: [{
+      uri: VIDEO_CARD_URI, mimeType: RESOURCE_MIME_TYPE, text: VIDEO_CARD_HTML,
+      // Only Claude's own font comes from outside. Everything else is in the page.
+      _meta: { ui: { prefersBorder: false, csp: { resourceDomains: ['https://assets.claude.ai'] } } },
+    }],
+  }));
+};

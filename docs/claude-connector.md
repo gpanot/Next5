@@ -4,8 +4,8 @@ Two jobs: make a home video (Real Estate workspace), and plan a week of posts (p
 
 ## Home videos
 
-> "Make a video of this home: <Zillow link>" → four questions, one at a time → the video starts (1 credit) and the chat
-> gives the average time → "Is it ready?" → the link.
+> "Make a video of this home: <Zillow link>" → a Next5 card with four questions, one at a time → the video starts
+> (1 credit) and the card gives the average time → the card shows the links when it is ready.
 
 The questions, in order: do you represent this home (Zillow links only), length, format, quality. The last answer starts
 the video. There is no final confirmation.
@@ -18,18 +18,25 @@ the video. There is no final confirmation.
 
 - Code: `homeTools.ts` (tools), `makeVideoFlow.ts` (the flow), `videoQuestions.ts` (questions and options),
   `videoTokens.ts` (signed state between calls) and `homeVideos.ts` (the work, on top of Pro Videos), in `src/server/mcp/`.
-- **Forms.** In Claude the questions are our own forms ([elicitation](https://claude.com/docs/connectors/building/elicitation)),
-  so the only choices are ours. Forms need MCP 2026-07-28, which is why we use `@modelcontextprotocol/server` 2.x. A form
-  option has one line of text, so the format reads "For Instagram and TikTok (Vertical 9:16)". Claude gives the user about
-  90 seconds per form.
-- **Other chat apps** get the same questions as text with a `continue_token`. They ask in words, then call again.
-- Nothing is made without a signed token that proves the questions were asked. It works for one user, for one hour.
-- **No credits**: checked before the first question. Claude shows a card that opens `/app/brand/billing`. Other apps get the link.
+- **The card** is an [MCP App](https://claude.com/docs/connectors/building/mcp-apps/getting-started): a page of ours that the
+  chat app shows in the conversation. Every option is a visible button, and the only choices are ours. It replaced Claude's
+  own forms, which hide the options in a dropdown.
+  - Source: `src/mcpCard/`. Run `npm run build:mcp-card` after a change: it writes `videoCardHtml.generated.ts`, and a test
+    fails when that file is out of date.
+  - Try it on `http://localhost:3000/dev/mcp-card` (sample answers, no credit used, not available in production).
+  - Its address, `ui://next5/home-video.html`, is saved by chat apps with the tool list. Never change it.
+  - It starts the video by calling `make_home_video` with the `continue_token` and the answers, then checks
+    `get_home_video` every 30 seconds. Opened again later, it finds the video it already started.
+- **Chat apps without cards** (a terminal, for example) get the same questions as text with the `continue_token`, ask them in
+  words, then call again.
+- Nothing is made without a signed token that proves the questions were asked. It works for one user, for 7 days, so a chat
+  opened again still finds its video.
+- **No credits**: checked before the first question. The card has a button to `/app/brand/billing`. Other apps get the link.
 - **Slow Zillow import** (over 30 s): the tool answers with a `continue_token`, and the next call keeps the answers.
 - Options come from `PRO_DURATIONS`, `PRO_RATIOS` and `PRO_QUALITIES` in `src/lib/proVideo.ts`. The app uses the same
   lengths and formats. Check the photo limit and the model's own limits when adding one. `PRO_QUALITIES` is only a
   label today: `museVideo.ts` always renders 720p, so a second quality must also be passed there.
-- The last choice is preselected. It is read from the latest Pro Video of the workspace, made in chat or in the app.
+- The last choice is marked "Last time". It is read from the latest Pro Video of the workspace, made in chat or in the app.
 - The tools always use the user's Real Estate workspace, whichever workspace the connection was made for.
 - Photos attached to a chat are not received: Claude does not send files to custom connectors.
 

@@ -1,0 +1,42 @@
+/* The chat app's own colors, sizes and font, with Claude's as fallback. light-dark() follows the chat's theme. */
+:root {
+  color-scheme: light dark;
+  --text: var(--color-text-primary, light-dark(#141413, #faf9f5));
+  --muted: var(--color-text-tertiary, light-dark(#6b6a64, #a3a198));
+  --paper: var(--color-background-primary, light-dark(#fff, #30302e));
+  --soft: var(--color-background-secondary, light-dark(#f5f4ed, #262624));
+  --line: var(--color-border-tertiary, light-dark(rgb(31 30 29 / 15%), rgb(222 220 209 / 15%)));
+  --ring: var(--color-ring-primary, light-dark(rgb(20 20 19 / 70%), rgb(250 249 245 / 70%)));
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+body { padding: 2px; color: var(--text); font: 400 16px/1.4 var(--font-sans, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+#card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+p, h1 { margin: 0; overflow-wrap: anywhere; }
+h1 { font-size: 16px; font-weight: 600; outline: none; }
+.small { color: var(--muted); font-size: 14px; }
+.top { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
+.top > :last-child { flex: none; }
+.text { margin-top: 8px; color: var(--muted); }
+.options { display: grid; gap: 4px; margin: 12px -8px 0; }
+button { min-height: 44px; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color 150ms; }
+button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 12px; background: transparent; }
+.option:active { background: var(--soft); }
+.letter { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--soft); color: var(--muted); font-size: 14px; }
+.words { display: grid; flex: 1; min-width: 0; }
+.last { flex: none; padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 12px; }
+.back { margin: 4px 0 -8px -8px; padding: 0 8px; border-radius: 8px; background: transparent; color: var(--muted); font-size: 14px; }
+.line { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.main, .second { padding: 0 16px; border-radius: 10px; font-weight: 500; text-align: center; }
+.main { background: var(--color-background-inverse, light-dark(#141413, #faf9f5)); color: var(--color-text-inverse, light-dark(#fff, #141413)); }
+.second { border: 1px solid var(--line); background: transparent; }
+.spinner { flex: none; width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--text); border-radius: 50%; animation: spin 900ms linear infinite; }
+@media (hover: hover) {
+  .option:hover, .second:hover { background: var(--soft); }
+  .back:hover { color: var(--text); }
+  .main:hover { opacity: 0.88; }
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 4s; } button { transition: none; } }

@@ -5,6 +5,9 @@ import { HttpError } from '../http';
 
 export const ok = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] });
 
+/** An answer our card reads too (src/mcpCard). Same data, once as text and once structured. */
+export const okCard = (data: Record<string, unknown>) => ({ ...ok(data), structuredContent: data });
+
 /** A tool's failure as text the chat app can relay (an HttpError's message is written for the user). */
 export const failure = (err: unknown) => {
   const message = err instanceof HttpError ? err.message : 'Next5 had a problem doing that. Try again in a moment.';

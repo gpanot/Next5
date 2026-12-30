@@ -1,0 +1,55 @@
+// Plays the Next5 server for the card preview. Nothing is made and no credit is used.
+
+import type { CardData, CardQuestion, CardQuestions } from '../../../lib/videoCard';
+
+export const CASES = {
+  normal: 'Normal',
+  noCredits: 'No credits',
+  slowZillow: 'Slow Zillow',
+  failed: 'Video fails',
+  error: 'Server error',
+  reopened: 'Chat opened again',
+} as const;
+export type Case = keyof typeof CASES;
+
+const HOME = '3400 Fieldwood Dr SE Smyrna GA 30080';
+const POLLS_UNTIL_DONE = 2;
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const making: CardData = { status: 'making', video_id: 'sample', home: HOME, average_minutes: 5 };
+
+export const createSampleServer = (sample: Case, questions: CardQuestion[]) => {
+  let paid = sample !== 'noCredits';
+  let photosReady = sample !== 'slowZillow';
+  let started = sample === 'reopened';
+  let polls = 0;
+
+  const first: CardQuestions = {
+    status: 'questions', home: HOME, can_pay: paid, billing_url: `${window.location.origin}/app/brand/billing`, questions, continue_token: 'sample',
+  };
+
+  const makeVideo = async (): Promise<CardData> => {
+    await pause(1_500);
+    if (sample === 'error') throw new Error('Next5 had a problem doing that. Try again in a moment.');
+    if (!photosReady) {
+      photosReady = true;
+      return { status: 'loading_photos', home: HOME, continue_token: 'sample' };
+    }
+    started = true;
+    return making;
+  };
+
+  const getVideo = async (args: Record<string, unknown>): Promise<CardData> => {
+    await pause(300);
+    if (!args.video_id) return started ? making : { status: 'not_started', can_pay: paid };
+    if (++polls < POLLS_UNTIL_DONE) return making;
+    if (sample === 'failed') return { status: 'failed', message: 'This video could not be made.' };
+    return { status: 'ready', video_id: 'sample', home: HOME, watch_url: 'https://example.com/watch', download_url: 'https://example.com/download' };
+  };
+
+  return {
+    first,
+    call: (name: string, args: Record<string, unknown>) => (name === 'make_home_video' ? makeVideo() : getVideo(args)),
+    /** Opening the billing page stands for buying credits. */
+    opened: () => { paid = true; },
+  };
+};

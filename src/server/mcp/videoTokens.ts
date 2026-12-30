@@ -1,5 +1,5 @@
 // server-only — never import from a 'use client' file.
-// Signed notes the chat app carries between two calls of make_home_video: what was asked, and what the user answered.
+// Signed notes our card (or the chat app) carries between two calls of make_home_video: what was asked, and what the user answered.
 // They prove the questions were asked, and only work for the user they were made for.
 
 import { createHash } from 'node:crypto';
@@ -8,15 +8,16 @@ import type { HomeTarget } from './homeVideos';
 import type { VideoAnswers } from './videoQuestions';
 
 export type VideoState = {
-  /** form: Claude shows our questions. chat: the chat app asks them in words. ready: all answered. billing: sent to buy credits. */
-  kind: 'form' | 'chat' | 'ready' | 'billing';
+  /** asked: the questions were shown. ready: all answered, waiting for the photos. */
+  kind: 'asked' | 'ready';
   target: HomeTarget;
   style?: string;
   askedAt: number;
   answers: VideoAnswers;
 };
 
-const TTL_SECONDS = 3600;
+/** Long enough for a chat opened again days later to still find its video. */
+const TTL_SECONDS = 7 * 86_400;
 
 export function createVideoTokens(userId: string) {
   const secret = process.env.JWT_SECRET ?? 'dev-secret-change-in-production';
