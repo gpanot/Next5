@@ -77,7 +77,7 @@ export const socialMediaContentCalendar: Article = {
       ['6', 'Mistake', '5 signs your water heater needs a look', '5 signs you are due for a trim', '5 things to fix before you list'],
       ['7', 'Offer', '2 openings this Thursday. Call to book', '2 openings this Saturday. DM to book', 'Open house Sunday, 1 to 3 pm. Message me for the address'],
     ] },
-    { type: 'p', text: 'Ask before you post a customer, their home or their hair. For a full plan in one trade, see [TikTok for plumbers](/blog/tiktok-for-plumbers), [social media for hair salons](/blog/social-media-for-hair-salons) or [social media for realtors](/blog/social-media-for-realtors).' },
+    { type: 'p', text: 'Ask before you post a customer, their home or their hair. For a full plan in one trade, see [TikTok for plumbers](/blog/tiktok-for-plumbers), [social media for hair salons](/blog/social-media-for-hair-salons) or [social media for realtors](/blog/social-media-for-realtors). For the turn of the year specifically, see [New Year social media post ideas](/blog/new-year-social-media-post-ideas).' },
     { type: 'h2', text: 'The 5 post types' },
     { type: 'p', text: 'If you swap an idea, keep its type so the month stays balanced. Need more ideas? Here are [15 Instagram post ideas with captions](/blog/instagram-post-ideas-for-small-business).' },
     { type: 'table', head: ['Type', 'What it is', 'Job'], rows: [

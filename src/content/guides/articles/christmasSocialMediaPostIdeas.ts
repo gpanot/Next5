@@ -72,7 +72,7 @@ export const christmasSocialMediaPostIdeas: Article = {
       '**Selling on Christmas Day.** Post one photo and say thank you, or post nothing.',
       '**Refusing to be on camera.** Hands, product and the shop at 7am all work. See our [faceless post ideas](/blog/faceless-tiktok-ideas-for-business).',
     ] },
-    { type: 'p', text: 'For the rest of the year, work from [25 low-cost marketing ideas](/blog/marketing-ideas-for-small-business). If the first line is where you stall, use our [TikTok hooks](/blog/tiktok-hooks-for-small-business). Most of these twelve are faster as a [photo slideshow](/blog/how-to-make-a-slideshow-on-tiktok) than as a video.' },
+    { type: 'p', text: 'For the rest of the year, work from [25 low-cost marketing ideas](/blog/marketing-ideas-for-small-business), or [New Year post ideas](/blog/new-year-social-media-post-ideas) once the 25th passes. Use our [TikTok hooks](/blog/tiktok-hooks-for-small-business) if the first line is where you stall.' },
     { type: 'h2', text: 'Sources' },
     { type: 'ul', items: [
       '[USPS: Postal Service Recommends 2026 Holiday Mailing and Shipping Dates](https://about.usps.com/newsroom/national-releases/2026/0922-usps-recommends-2026-holiday-mailing-shipping-dates.htm)',
