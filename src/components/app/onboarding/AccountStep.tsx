@@ -2,6 +2,8 @@
 
 import { MailCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { SIGN_UP_CONSENTS, hasSignUpConsents, type ConsentType } from '../../../config/consents';
+import { track } from '../../../lib/analytics';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
 import { onboardingDraftStore, sessionTokenStore } from '../../../lib/localStore';
 import type { ProductLineDto } from '../../../types/business/me';
@@ -9,10 +11,11 @@ import { AppButton } from '../../ui/AppButton';
 import { Field } from '../../ui/Field';
 import { SkeletonText } from '../../ui/Skeleton';
 import { TextInput } from '../../ui/TextInput';
+import { ConsentChecks } from './ConsentChecks';
 import { StepCard } from './StepCard';
 
 type AccountResponse = { status: 'session'; token: string } | { status: 'check_email' };
-type Draft = { product: ProductLineDto; firstName: string };
+type Draft = { product: ProductLineDto; firstName: string; /** Both boxes were checked before the email link was sent. */ agreed?: boolean };
 
 export type SignedInUser = { email: string; displayName: string | null };
 
@@ -24,6 +27,8 @@ type AccountStepProps = {
   linkFailed: boolean;
   /** Signed in with another studio already: create this one from that profile, no form. */
   hasOtherStudio: boolean;
+  /** Consents this account already gave. */
+  consents: readonly string[];
   onSession: () => void;
 };
 
@@ -42,27 +47,48 @@ const deriveFirstName = (email: string): string => {
   return ((local.charAt(0).toUpperCase() + local.slice(1)).slice(0, 60)) || 'User';
 };
 
-const profileBody = (product: ProductLineDto, p: Draft) => ({ product, firstName: p.firstName });
+const consentsOf = (agreed: boolean | undefined): readonly ConsentType[] => (agreed ? SIGN_UP_CONSENTS : []);
+
+/** Creates this product's studio for someone signed in. With another studio already, it reuses that profile. */
+const createStudio = (product: ProductLineDto, firstName: string | null, agreed: boolean | undefined) =>
+  apiFetch('/api/app/onboarding/workspace', {
+    method: 'POST',
+    json: { product, consents: consentsOf(agreed), ...(firstName ? { firstName } : { fromExisting: true }) },
+  });
+
+/** Brand is set up as soon as the account exists: nothing else to fill in. */
+const trackDone = (product: ProductLineDto): void => {
+  if (product === 'brand') track('onboarding_step_completed', { product, step: 9, completed: true });
+};
 
 const FIELD_ERRORS = ['invalid_email'];
 
-export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, onSession }: AccountStepProps) => {
+export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, consents, onSession }: AccountStepProps) => {
   const draft = readDraft(onboardingDraftStore.useValue(), product);
   const [form, setForm] = useState({ email: '' });
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
   const [autoFailed, setAutoFailed] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [labels, setLabels] = useState(false);
+  const isBrand = product === 'brand';
+  const needsConsent = isBrand && !hasSignUpConsents(consents);
+  const agreed = isBrand && terms && labels;
   const autoStarted = useRef(false);
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   // Back from the email link with the details already typed, or adding a second studio: finish setup without asking again.
-  const autoCreate = Boolean(signedIn && (draft || hasOtherStudio)) && !autoFailed;
+  const canFinish = !needsConsent || Boolean(draft?.agreed);
+  const autoCreate = Boolean(signedIn && (draft || hasOtherStudio)) && canFinish && !autoFailed;
   useEffect(() => {
     if (!autoCreate || autoStarted.current) return;
     autoStarted.current = true;
-    apiFetch('/api/app/onboarding/workspace', { method: 'POST', json: draft ? profileBody(product, draft) : { product, fromExisting: true } })
-      .then(() => onSession())
+    createStudio(product, draft?.firstName ?? null, draft?.agreed)
+      .then(() => {
+        trackDone(product);
+        onSession();
+      })
       .catch(() => setAutoFailed(true));
   }, [autoCreate, draft, product, onSession]);
 
@@ -73,14 +99,16 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, onS
     try {
       const firstName = signedIn?.displayName ?? deriveFirstName(signedIn?.email ?? form.email);
       if (signedIn) {
-        await apiFetch('/api/app/onboarding/workspace', { method: 'POST', json: { product, firstName } });
+        await createStudio(product, hasOtherStudio ? null : firstName, agreed);
+        trackDone(product);
         onSession();
         return;
       }
-      const newDraft: Draft = { product, firstName };
+      const newDraft: Draft = { product, firstName, agreed };
       onboardingDraftStore.set(JSON.stringify(newDraft satisfies Draft));
-      const res = await apiFetch<AccountResponse>('/api/app/onboarding/account', { method: 'POST', json: { product, firstName, email: form.email } });
+      const res = await apiFetch<AccountResponse>('/api/app/onboarding/account', { method: 'POST', json: { product, firstName, email: form.email, consents: consentsOf(agreed) } });
       if (res.status === 'session') {
+        trackDone(product);
         sessionTokenStore.set(res.token);
         onSession();
       } else setCheckEmail(true);
@@ -107,13 +135,12 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, onS
     );
   }
 
-  const isBrand = product === 'brand';
   return (
     <form onSubmit={submit}>
       <StepCard
         title={isBrand ? "Let\u2019s set up your Brand Studio" : "Let\u2019s set up your Shop Studio"}
-        sub={isBrand ? 'Takes less than a minute. No card needed.' : 'Takes about 3 minutes. No card needed.'}
-        footer={<AppButton type="submit" size="lg" loading={busy}>Continue</AppButton>}
+        sub={isBrand ? 'Takes a few seconds. No card needed.' : 'Takes about 3 minutes. No card needed.'}
+        footer={<AppButton type="submit" size="lg" loading={busy} disabled={needsConsent && !agreed}>{needsConsent ? 'Agree and continue' : 'Continue'}</AppButton>}
       >
         {linkFailed && !signedIn && <p role="alert" className="rounded-xl bg-app-sunken px-4 py-3 text-[14px] text-app-ink">That link has expired or was already used. Enter your email again and we’ll send a new one.</p>}
         {signedIn && (
@@ -129,6 +156,7 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, onS
             </Field>
           )}
         </div>
+        {needsConsent && <ConsentChecks labels={labels} terms={terms} onLabels={setLabels} onTerms={setTerms} />}
         {error && !FIELD_ERRORS.includes(error.field ?? '') && <p role="alert" className="text-[14px] text-app-danger">{error.message}</p>}
       </StepCard>
     </form>

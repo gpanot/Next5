@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/lib/db';
-import { CONSENT_VERSION } from '../../../src/config/consents';
+import { CONSENT_VERSION, type ConsentType } from '../../../src/config/consents';
 import { addStudio, parseAccountInput, setupWorkspace, startAccount } from '../../../src/server/onboarding/account';
 import { resetBusinessTables } from '../../helpers/db';
 
@@ -36,15 +36,40 @@ describe('onboarding account', () => {
     const consent = (type: string) => ({ userId: user.id, type, version: CONSENT_VERSION });
     await prisma.consentRecord.createMany({ data: [consent('terms'), consent('ai_labeling')] });
 
-    // Brand also needs face processing, which the Shop sign-up did not give.
+    // Realtors need only these two, so the new studio is ready at once.
     await addStudio(user.id, 'brand');
     const brand = await prisma.workspace.findFirstOrThrow({ where: { ownerUserId: user.id, product: 'brand' } });
-    expect(brand).toMatchObject({ name: 'An Lingerie', handle: '@anlingerie', industry: null, onboardingStep: 1 });
+    expect(brand).toMatchObject({ name: 'An Lingerie', handle: '@anlingerie', industry: 'realtor', onboardingStep: 9 });
+    expect(brand.onboardingCompletedAt).not.toBeNull();
+  });
 
-    await prisma.workspace.delete({ where: { id: brand.id } });
-    await prisma.consentRecord.create({ data: consent('face_processing') });
-    await addStudio(user.id, 'brand');
-    expect(await prisma.workspace.findFirstOrThrow({ where: { ownerUserId: user.id, product: 'brand' } })).toMatchObject({ onboardingStep: 2 });
+  const agreement = { types: ['terms', 'ai_labeling'] as ConsentType[], ip: '1.2.3.4', userAgent: 'test' };
+  const emma = () => parseAccountInput({ product: 'brand', email: 'emma@example.com', firstName: 'Emma' });
+  const emmaConsents = () => prisma.consentRecord.findMany({ where: { user: { email: 'emma@example.com' } }, orderBy: { type: 'asc' } });
+
+  it('finishes a realtor sign-up in one step when both boxes are checked', async () => {
+    expect(await startAccount(emma(), agreement)).toMatchObject({ status: 'session' });
+    const ws = await prisma.workspace.findFirstOrThrow({ where: { owner: { email: 'emma@example.com' } } });
+    expect(ws).toMatchObject({ onboardingStep: 9, industry: 'realtor', audienceType: 'b2c' });
+    expect(ws.onboardingCompletedAt).not.toBeNull();
+    expect(await emmaConsents()).toMatchObject([{ type: 'ai_labeling', ip: '1.2.3.4', version: CONSENT_VERSION }, { type: 'terms', ip: '1.2.3.4' }]);
+  });
+
+  it('leaves the studio unfinished without the consents, and finishes it once they are given', async () => {
+    await startAccount(emma(), { ...agreement, types: ['terms'] });
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: 'emma@example.com' } });
+    const find = () => prisma.workspace.findFirstOrThrow({ where: { ownerUserId: user.id } });
+    expect((await find()).onboardingCompletedAt).toBeNull();
+    await addStudio(user.id, 'brand', agreement);
+    expect((await find()).onboardingCompletedAt).not.toBeNull();
+    // "terms" was already saved: no second record.
+    expect((await emmaConsents()).map((c) => c.type)).toEqual(['ai_labeling', 'terms']);
+  });
+
+  it('saves no consent for an existing account until its email is confirmed', async () => {
+    await startAccount(emma());
+    expect(await startAccount(emma(), agreement)).toEqual({ status: 'check_email' });
+    expect(await emmaConsents()).toEqual([]);
   });
 
   it('keeps Shop Studio closed to every other account', async () => {

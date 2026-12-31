@@ -10,8 +10,8 @@ export type StepProps = {
 
 export const STEP_LABELS = ['Account', 'Your Business', 'About You', 'Start'] as const;
 
-/** Brand (real estate only): the account, then one screen of consents. The questions come while the first video is made. */
-export const BRAND_STEP_LABELS = ['Account', 'Confirm', 'Your video'] as const;
+/** Brand (real estate only): the account with its two consents, then Home. The questions come during the first wait. */
+export const BRAND_STEP_LABELS = ['Account', 'Your video'] as const;
 
 /**
  * Maps each server-side onboarding step (1-indexed) to the visual stepper

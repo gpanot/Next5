@@ -1,6 +1,6 @@
 // server-only — never import from a 'use client' file.
 
-import { CONSENT_VERSION, hasRequiredConsents } from '../../config/consents';
+import { CONSENT_VERSION, hasRequiredConsents, hasSignUpConsents } from '../../config/consents';
 import { prisma } from '../../lib/db';
 import { sendEmail } from '../../lib/maileroo';
 import { signMagicToken, signSessionToken } from '../../lib/studio-auth';
@@ -9,6 +9,7 @@ import { HttpError } from '../http';
 import { sendOnceQuietly } from '../email/send';
 import { welcomeEmail } from '../email/templates';
 import { createWorkspace, studioWhere, type StudioProduct } from '../workspaces/workspaces';
+import { recordConsents, type Agreement } from './consents';
 
 export type AccountInput = {
   product: StudioProduct;
@@ -18,6 +19,9 @@ export type AccountInput = {
   industry: string | null;
   handle: string | null;
 };
+
+/** The last onboarding step: Brand (realtors) is done as soon as the consents are in. */
+const DONE_STEP = 9;
 
 export type AccountResult = { status: 'session'; token: string } | { status: 'check_email' };
 
@@ -73,22 +77,30 @@ export const givenConsents = async (userId: string): Promise<string[]> => {
 /**
  * Creates (or returns) the user's workspace for this product and moves onboarding past the account step,
  * and past consent too when the user already accepted everything this studio needs. Idempotent.
+ * `agreement` is what they accepted on the account screen. Brand has no other screen, so its setup ends here.
  */
-export const setupWorkspace = async (userId: string, input: ProfileInput): Promise<void> => {
-  const [user, consents] = await Promise.all([
+export const setupWorkspace = async (userId: string, input: ProfileInput, agreement?: Agreement): Promise<void> => {
+  const [user, before] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { displayName: true, email: true } }),
     givenConsents(userId),
   ]);
   assertProductOpen(input.product, user.email);
+  const fresh = agreement ? { ...agreement, types: agreement.types.filter((type) => !before.includes(type)) } : null;
+  if (fresh) await recordConsents(userId, fresh);
+  const consents = [...before, ...(fresh?.types ?? [])];
   if (!user.displayName) await prisma.user.update({ where: { id: userId }, data: { displayName: input.firstName } });
   const ws = await createWorkspace({ ownerUserId: userId, product: input.product, name: input.businessName || input.firstName, industry: input.industry, handle: input.handle });
   const step = hasRequiredConsents(input.product, consents) ? 2 : 1;
-  if (ws.onboardingStep < step) await prisma.workspace.update({ where: { id: ws.id }, data: { onboardingStep: step } });
+  if (input.product === 'brand' && !ws.onboardingCompletedAt && hasSignUpConsents(consents)) {
+    await prisma.workspace.update({ where: { id: ws.id }, data: { onboardingStep: DONE_STEP, onboardingCompletedAt: new Date(), industry: 'realtor', audienceType: 'b2c' } });
+  } else if (ws.onboardingStep < step) {
+    await prisma.workspace.update({ where: { id: ws.id }, data: { onboardingStep: step } });
+  }
   sendOnceQuietly({ userId, workspaceId: ws.id, template: 'welcome', dedupeKey: `welcome:${ws.id}`, content: welcomeEmail(input.firstName, input.product) });
 };
 
 /** A signed-in user with one studio adds the other: reuse their name and handle instead of asking again. */
-export const addStudio = async (userId: string, product: StudioProduct): Promise<void> => {
+export const addStudio = async (userId: string, product: StudioProduct, agreement?: Agreement): Promise<void> => {
   const [user, existing] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { displayName: true } }),
     prisma.workspace.findFirst({ where: { ownerUserId: userId, ...studioWhere }, orderBy: { createdAt: 'asc' }, select: { name: true, handle: true } }),
@@ -96,7 +108,7 @@ export const addStudio = async (userId: string, product: StudioProduct): Promise
   const firstName = user.displayName ?? existing?.name;
   if (!firstName) throw new HttpError(400, 'first_name_required', 'Add your first name.');
   // Industry lists differ per studio (industries vs shop categories), so it is not copied.
-  await setupWorkspace(userId, { product, firstName, businessName: existing?.name ?? '', industry: null, handle: existing?.handle ?? null });
+  await setupWorkspace(userId, { product, firstName, businessName: existing?.name ?? '', industry: null, handle: existing?.handle ?? null }, agreement);
 };
 
 /**
@@ -104,8 +116,9 @@ export const addStudio = async (userId: string, product: StudioProduct): Promise
  * Existing users (anyone who already has bookings or a workspace) must confirm by email — never hand
  * out a session for an existing account just because someone typed its address. The link lands on
  * /start/{product} signed in; the wizard then calls setupWorkspace with the details saved in the browser.
+ * Their consents are saved only then: until the email is confirmed, we don't know who checked the boxes.
  */
-export const startAccount = async (input: AccountInput): Promise<AccountResult> => {
+export const startAccount = async (input: AccountInput, agreement?: Agreement): Promise<AccountResult> => {
   assertProductOpen(input.product, input.email);
   const existing = await prisma.user.findUnique({
     where: { email: input.email },
@@ -121,6 +134,6 @@ export const startAccount = async (input: AccountInput): Promise<AccountResult> 
     update: { displayName: input.firstName },
     create: { email: input.email, displayName: input.firstName },
   });
-  await setupWorkspace(user.id, input);
+  await setupWorkspace(user.id, input, agreement);
   return { status: 'session', token: signSessionToken(user.id, user.email) };
 };

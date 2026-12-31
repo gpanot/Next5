@@ -20,7 +20,6 @@ import { AttributionStep } from './AttributionStep';
 import { ConsentStep } from './ConsentStep';
 import { IntentGoalsStep } from './IntentGoalsStep';
 import { ProductIntroStep } from './ProductIntroStep';
-import { RealtorConfirmStep } from './RealtorConfirmStep';
 import { RoleStep } from './RoleStep';
 import { SocialProofStep } from './SocialProofStep';
 import { TeamRevenueStep } from './TeamRevenueStep';
@@ -49,22 +48,24 @@ export const OnboardingWizard = ({ product }: { product: ProductLineDto }) => {
   const router = useRouter();
 
   const workspace = me.data?.workspace?.product === product ? me.data.workspace : null;
-  const serverStep = workspace ? Math.min(TOTAL_SERVER_STEPS, workspace.onboardingStep + 1) : 1;
+  // Brand has one screen: an unfinished studio (consents missing) lands on it again.
+  const isBrand = product === 'brand';
+  const serverStep = workspace && !isBrand ? Math.min(TOTAL_SERVER_STEPS, workspace.onboardingStep + 1) : 1;
   const current = viewStep !== null && viewStep < serverStep ? viewStep : serverStep;
 
   // Display step for the stepper (null = Reviews screen, no stepper highlight)
-  const isBrand = product === 'brand';
   const stepLabels = isBrand ? BRAND_STEP_LABELS : STEP_LABELS;
-  const displayStep = isBrand ? Math.min(current, 2) : SERVER_TO_DISPLAY_STEP[current] ?? null;
+  const displayStep = SERVER_TO_DISPLAY_STEP[current] ?? null;
 
   useEffect(() => {
     if (workspace?.onboardingCompleted) router.replace(studioHref(product));
   }, [workspace?.onboardingCompleted, router, product]);
 
-  // The typed step-1 details are only needed until this product's workspace exists.
+  // The typed step-1 details are only needed until this product's workspace exists (Brand: until it is set up).
+  const draftDone = Boolean(isBrand ? workspace?.onboardingCompleted : workspace);
   useEffect(() => {
-    if (workspace) onboardingDraftStore.set(null);
-  }, [workspace]);
+    if (draftDone) onboardingDraftStore.set(null);
+  }, [draftDone]);
 
   const advance = useCallback(async (
     step: number,
@@ -82,12 +83,11 @@ export const OnboardingWizard = ({ product }: { product: ProductLineDto }) => {
   const hasOtherStudio = Boolean(me.data && me.data.workspaces.length > 0);
   // A finished studio is on its way to Home: no setup screen in between.
   const loading = token === undefined || verifying || Boolean(workspace?.onboardingCompleted) || (Boolean(token) && me.loading && !me.data);
-  const StepComponent = current > 1 && me.data ? (isBrand ? RealtorConfirmStep : STEPS[current - 2]) : null;
+  const StepComponent = current > 1 && me.data ? STEPS[current - 2] : null;
 
   // Back button: hide on first step, last step, and the Reviews screen (step 7)
   // which has no dedicated stepper slot and flows directly forward.
-  // Realtors have a single screen after the account, so nothing to go back to.
-  const showBack = !isBrand && current > 1 && current < TOTAL_SERVER_STEPS && current !== 7;
+  const showBack = current > 1 && current < TOTAL_SERVER_STEPS && current !== 7;
 
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 px-5 pb-16 pt-6 sm:px-8">
@@ -112,6 +112,7 @@ export const OnboardingWizard = ({ product }: { product: ProductLineDto }) => {
           signedIn={token && me.data?.user ? { email: me.data.user.email, displayName: me.data.user.displayName } : null}
           linkFailed={linkFailed}
           hasOtherStudio={hasOtherStudio}
+          consents={me.data?.user.consents ?? []}
           onSession={me.refresh}
         />
       )}
