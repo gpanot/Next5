@@ -229,14 +229,23 @@ export const advanceProVideosLater = (rows: readonly Pick<ListingVideo, 'id' | '
   if (busy.length > 0) after(() => Promise.all(busy.map((r) => advanceQuietly(r.id))));
 };
 
-/** Starts one Pro Video and returns its row. It costs 1 credit, given back if it fails. */
-export const startProVideo = async (ws: Workspace, listingId: string, body: Record<string, unknown>): Promise<ListingVideo> => {
+/** The failed video is not there any more: removed or already tried again, maybe from another page. */
+export const failedVideoGone = (): HttpError => new HttpError(404, 'video_not_found', 'This video is no longer in your list. Refresh the page.');
+
+/** Starts one Pro Video and returns its row. It costs 1 credit, given back if it fails.
+ * `replaces`: a failed video this one takes the place of. It goes in the same transaction, so a double tap starts one video,
+ * and a short balance keeps the failed one. */
+export const startProVideo = async (ws: Workspace, listingId: string, body: Record<string, unknown>, replaces?: string): Promise<ListingVideo> => {
   const rooms = roomsFor(await getListing(ws.id, listingId));
   const input = parseProInput(body, rooms.map((r) => r.id));
   const photos = input.photoIds.flatMap((id) => rooms.find((r) => r.id === id) ?? []);
-  const [row] = await createPaidItems(ws, LISTING_VIDEO_REF, async (tx) => [
-    await tx.listingVideo.create({ data: { workspaceId: ws.id, listingId, preset: PRO_PRESET, durationS: input.duration, props: asJson(input) } }),
-  ]);
+  const [row] = await createPaidItems(ws, LISTING_VIDEO_REF, async (tx) => {
+    if (replaces) {
+      const { count } = await tx.listingVideo.deleteMany({ where: { id: replaces, workspaceId: ws.id, status: 'failed' } });
+      if (count === 0) throw failedVideoGone();
+    }
+    return [await tx.listingVideo.create({ data: { workspaceId: ws.id, listingId, preset: PRO_PRESET, durationS: input.duration, props: asJson(input) } })];
+  });
   if (!row) throw new Error('The video row was not created');
   after(() => makeVideo(row, photos));
   return row;

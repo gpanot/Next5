@@ -18,6 +18,8 @@ const problemOf = (err: unknown, fallback: string): Problem => ({
   noCredits: err instanceof ApiError && err.code === 'insufficient_credits',
 });
 
+export type FailedActions = ReturnType<typeof useProVideos>['failed'];
+
 /** This home's Pro Videos, refreshed while one is being made, and the call that starts one. */
 export const useProVideos = (listingId: string) => {
   const path = `/api/app/listings/${listingId}/pro-videos`;
@@ -25,6 +27,8 @@ export const useProVideos = (listingId: string) => {
   const { refresh: refreshMe } = useWorkspace();
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [acting, setActing] = useState<{ id: string; kind: 'retry' | 'remove' } | null>(null);
+  const [failedProblem, setFailedProblem] = useState<Problem | null>(null);
   const { refresh } = api;
   const videos = api.data?.videos ?? [];
   const busy = videos.some(isVideoBusy);
@@ -54,5 +58,23 @@ export const useProVideos = (listingId: string) => {
     }
   };
 
-  return { videos, averageMs: api.data?.averageMs ?? null, loading: api.loading && !api.data, loadError: api.error, refresh, start, starting, problem };
+  /** Tries a failed video again, or takes it off the list. */
+  const act = async (id: string, kind: 'retry' | 'remove'): Promise<void> => {
+    setActing({ id, kind });
+    setFailedProblem(null);
+    try {
+      await apiFetch(`${path}/${id}`, { method: kind === 'retry' ? 'POST' : 'DELETE' });
+      track(kind === 'retry' ? 'pro_video_retried' : 'pro_video_removed', { listingId });
+      if (kind === 'retry') announceVideosStarted();
+    } catch (err) {
+      setFailedProblem(problemOf(err, kind === 'retry' ? 'Could not start the video.' : 'Could not remove the video.'));
+    } finally {
+      refresh();
+      refreshMe();
+      setActing(null);
+    }
+  };
+  const failed = { acting, problem: failedProblem, retry: (id: string) => void act(id, 'retry'), remove: (id: string) => void act(id, 'remove') };
+
+  return { failed, videos, averageMs: api.data?.averageMs ?? null, loading: api.loading && !api.data, loadError: api.error, refresh, start, starting, problem };
 };

@@ -125,7 +125,7 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
 
       {pro.loadError && pro.videos.length === 0 && <ErrorState message={pro.loadError} onRetry={pro.refresh} />}
       <div ref={list} className="scroll-mt-4">
-        {pro.videos.length > 0 && <ProVideoList videos={pro.videos} averageMs={pro.averageMs} onRefresh={pro.refresh} />}
+        {pro.videos.length > 0 && <ProVideoList videos={pro.videos} averageMs={pro.averageMs} failed={pro.failed} onRefresh={pro.refresh} />}
       </div>
 
       {adding && addingTo !== null && (

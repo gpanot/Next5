@@ -7,24 +7,31 @@ import { DownloadLink, VideoFrame } from '../../listingVideos/VideoFrame';
 import { isVideoBusy } from '../../listingVideos/presets';
 import { CalendarCta } from '../calendar/CalendarCta';
 import { ListingCalendarSheet, type CalendarTarget } from '../calendar/ListingCalendarSheet';
+import { StartError } from '../StartError';
+import { RemoveFailedButton, RetryButton } from './FailedVideoActions';
 import { PromptDialog } from './PromptDialog';
+import type { FailedActions } from './useProVideos';
 
-type Props = { videos: ProVideoDto[]; averageMs: ProAverages | null; onRefresh: () => void };
+type Props = { videos: ProVideoDto[]; averageMs: ProAverages | null; failed: FailedActions; onRefresh: () => void };
 
 const expectedOf = (video: ListingVideoDto, averageMs: ProAverages | null): number | undefined =>
   (video.durationS === 10 || video.durationS === 20 ? averageMs?.[video.durationS] : null) ?? undefined;
 
 /** The Pro Videos of this home, newest first, including the ones being made. */
-export const ProVideoList = ({ videos, averageMs, onRefresh }: Props) => {
+export const ProVideoList = ({ videos, averageMs, failed, onRefresh }: Props) => {
   const [scheduling, setScheduling] = useState<CalendarTarget | null>(null);
   const [prompt, setPrompt] = useState<string | null>(null);
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-app-line bg-app-panel p-5 sm:p-6">
       <h2 className="text-[17px] font-semibold text-app-ink">Your Pro Videos</h2>
+      {failed.problem && <StartError {...failed.problem} />}
       <ul className="grid grid-cols-2 items-start gap-3 sm:grid-cols-4">
         {videos.map((video) => (
           <li key={video.id} className={`flex flex-col gap-2 ${video.aspect === '16:9' ? 'col-span-2' : ''}`}>
-            <VideoFrame video={video} natural expectedMs={expectedOf(video, averageMs)} />
+            <div className="relative">
+              <VideoFrame video={video} natural expectedMs={expectedOf(video, averageMs)} />
+              {video.status === 'failed' && <RemoveFailedButton disabled={failed.acting !== null} onClick={() => failed.remove(video.id)} />}
+            </div>
             <div className="flex items-center justify-between gap-2">
               <div className={`flex min-w-0 flex-wrap items-center gap-x-1 text-[12px] ${video.status === 'failed' ? 'text-app-danger' : 'text-app-muted'}`}>
                 <span>{video.status === 'failed' ? 'Your credit is back. Try again or change the photos.' : `${video.durationS} s · ${video.aspect}`}</span>
@@ -41,6 +48,14 @@ export const ProVideoList = ({ videos, averageMs, onRefresh }: Props) => {
               </div>
               {video.downloadUrl && <DownloadLink url={video.downloadUrl} name="Pro Video" />}
             </div>
+            {video.status === 'failed' && (
+              <RetryButton
+                price={"1 credit"}
+                loading={failed.acting?.id === video.id && failed.acting.kind === 'retry'}
+                disabled={failed.acting !== null}
+                onClick={() => failed.retry(video.id)}
+              />
+            )}
             {video.status === 'ready' && <CalendarCta calendar={video.calendar} onClick={() => setScheduling({ kind: 'video', id: video.id, calendar: video.calendar })} />}
           </li>
         ))}
