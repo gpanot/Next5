@@ -10,7 +10,8 @@ export function SiteNav({ home = '' }: { home?: string }) {
         <a className="v3logo" href={`${home}#top`}>NEXT<span>5</span></a>
         <nav className="v3nav-links" aria-label="Main">
           <a href={`${home}#pricing`}>Pricing</a>
-          <Link href={MCP_GUIDE}>MCP Guide</Link>
+          {/* Full page load: the homepage motion script must not outlive the homepage. */}
+          <a className="v3nav-always" href={MCP_GUIDE}>MCP Guide</a>
           <a href={`${home}#faq`}>Questions</a>
         </nav>
         <div className="v3nav-right">
@@ -31,7 +32,7 @@ export function SiteFooter() {
           <p style={{ marginTop: '8px' }}>Videos and posts for realtors, made from your Zillow listings.</p>
         </div>
         <nav aria-label="Footer">
-          <Link href={MCP_GUIDE}>MCP guide</Link>
+          <a href={MCP_GUIDE}>MCP guide</a>
           <a href="/legal/terms">Terms</a>
           <a href="/legal/privacy">Privacy</a>
           <a href="mailto:hello@next5.ai">Contact</a>

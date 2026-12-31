@@ -72,7 +72,10 @@ export const BASE_CSS = String.raw`
 .v3nav-links a:hover{color:var(--ink)}
 .v3nav-right{display:flex;gap:10px;align-items:center}
 .v3nav-right .v3login{font-size:15px;text-decoration:none;padding:0 8px}
-@media (max-width:820px){.v3nav-links,.v3nav-right .v3login{display:none}}
+@media (max-width:820px){.v3nav-links a:not(.v3nav-always),.v3nav-right .v3login{display:none}
+  .v3nav-links{margin-left:auto;margin-right:14px}.v3nav-links a{padding:12px 0;white-space:nowrap}}
+@media (max-width:360px){.v3nav-links{margin-right:10px;font-size:14px}.v3nav .v3btn-sm{padding:0 12px;font-size:13px}}
+@media (max-width:340px){.v3nav .v3logo{font-size:15px;letter-spacing:.06em}.v3nav-links{font-size:13px}.v3nav .v3btn-sm{padding:0 10px;font-size:12px}}
 @media (max-width:760px){.v3nav .v3wrap{height:58px}.v3btn-sm{height:44px}}
 
 /* placeholder media */
