@@ -10,7 +10,7 @@ export function SiteNav({ home = '' }: { home?: string }) {
         <a className="v3logo" href={`${home}#top`}>NEXT<span>5</span></a>
         <nav className="v3nav-links" aria-label="Main">
           <a href={`${home}#pricing`}>Pricing</a>
-          <a href={`${home}#guarantee`}>Guarantee</a>
+          <Link href={MCP_GUIDE}>MCP Guide</Link>
           <a href={`${home}#faq`}>Questions</a>
         </nav>
         <div className="v3nav-right">
