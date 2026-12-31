@@ -6,7 +6,7 @@ import { ChipGroup } from '../../ui/Chip';
 import { StepCard } from './StepCard';
 import { stepError, type StepProps } from './types';
 
-const SOURCES = [
+export const SOURCES = [
   { value: 'x_twitter', label: 'X (Twitter)' },
   { value: 'linkedin', label: 'LinkedIn' },
   { value: 'youtube', label: 'YouTube' },

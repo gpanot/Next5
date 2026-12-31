@@ -63,6 +63,10 @@ export type WorkspaceAngleDto = {
   source: string;
 };
 
+/** What we ask a realtor while a video is being made. */
+export const REALTOR_QUESTION_IDS = ['role', 'listingCount', 'postingFrequency', 'contentStruggles', 'contentExpectations', 'signupIntent', 'attribution', 'goals'] as const;
+export type RealtorQuestionId = (typeof REALTOR_QUESTION_IDS)[number];
+
 export type WorkspaceDto = {
   id: string;
   product: ProductLineDto;
@@ -74,6 +78,8 @@ export type WorkspaceDto = {
   defaultFormats: string[];
   onboardingStep: number;
   onboardingCompleted: boolean;
+  /** Realtor questions already answered. Missing in an answer saved on the device before this existed. */
+  answeredQuestions?: RealtorQuestionId[];
   trialUsed: boolean;
   hasIdentity: boolean;
   /** True when the workspace has at least one active influencer with a base portrait. */

@@ -73,7 +73,13 @@ const CORE_JS = String.raw`
   });
   function at(ms,fn){timers.push(setTimeout(fn,ms))}
   function setProgress(pct){var bar=q(".js-progress-bar");if(bar)bar.style.width=pct+"%"}
+  // The demo types a sample link in the real field. The field goes back to the visitor on focus.
+  var demoText=false;
+  function dropDemoText(){if(demoText){demoText=false;q(".js-input").value=""}}
+  q(".js-input").addEventListener("focus",dropDemoText);
   function runDemo(typeLink){
+    dropDemoText();
+    if(q(".js-input").value||document.activeElement===q(".js-input"))typeLink=false;
     clearT();var build=q(".js-build"),items=build.querySelectorAll("li"),th=q(".js-thumbs").children,card=q(".v3side-card");
     build.classList.remove("done");card.classList.remove("done");card.classList.remove("mini");
     stopTours();
@@ -82,25 +88,25 @@ const CORE_JS = String.raw`
     setProgress(0);
     if(reduce){items.forEach(function(li){li.className="ok"});build.classList.add("done");return}
     var t=0;
-    if(typeLink){var inp=q(".js-input"),s=copy[current].demo,i=0;inp.value="";
-      (function type(){if(i<=s.length){inp.value=s.slice(0,i++);at(18,type)}})();t=s.length*18+300}
+    if(typeLink){var inp=q(".js-input"),s=copy[current].demo,i=0;demoText=true;
+      (function type(){if(demoText&&i<=s.length){inp.value=s.slice(0,i++);at(18,type)}})();t=s.length*18+300}
     at(t,function(){items[0].className="on";setProgress(5)});
     for(var k=0;k<th.length;k++){(function(k){at(t+50+k*47,function(){th[k].classList.add("in")})})(k)}
     at(t+500,function(){items[0].className="ok";items[1].className="on";setProgress(40)});
     at(t+833,function(){items[1].className="ok";items[2].className="on";setProgress(72)});
     at(t+1200,function(){items[2].className="ok";items[3].className="ok";setProgress(95)});
     at(t+1433,function(){setProgress(100);build.classList.add("done");card.classList.add("done");
-      if(typeLink){q(".js-input").value=""}
+      dropDemoText();
       playTours();});
   }
   qa("button[data-aud]").forEach(function(b){b.addEventListener("click",function(){setAud(b.dataset.aud)})});
   function submitLink(val){
     try{localStorage.setItem("next5-landing-link",val)}catch(x){}
-    location.href="/start/brand?link="+encodeURIComponent(val);
+    location.href="/start/brand";
   }
   q(".js-form").addEventListener("submit",function(e){
     e.preventDefault();var val=q(".js-input").value.trim();
-    if(!val||val===copy[current].demo){runDemo(true);return}
+    if(!val||demoText||val===copy[current].demo){runDemo(true);return}
     submitLink(val);
   });
   q(".js-form2").addEventListener("submit",function(e){

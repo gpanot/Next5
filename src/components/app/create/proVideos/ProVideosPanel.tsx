@@ -1,11 +1,12 @@
 'use client';
 
 import { Clapperboard, Clock } from 'lucide-react';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { PRO_CREDITS, PRO_MIN_PHOTOS, creditsLabel, maxProPhotos } from '../../../../lib/proVideo';
 import type { ListingDto } from '../../../../types/business/listings';
 import { AppButton } from '../../../ui/AppButton';
 import { ErrorState } from '../../../ui/ErrorState';
+import { isVideoBusy } from '../../listingVideos/presets';
 import { PresetPreviewDialog } from '../../listingVideos/PresetPreviewDialog';
 import { CreateSection } from '../CreateSection';
 import { StartError } from '../StartError';
@@ -18,6 +19,7 @@ import { SuggestButton } from './SuggestButton';
 import { useProDraft } from './useProDraft';
 import { useProPrompts } from './useProPrompts';
 import { useProVideos } from './useProVideos';
+import { WaitQuestions } from './WaitQuestions';
 
 /** "about 3 min 20 s" */
 const timeLabel = (ms: number): string => {
@@ -52,6 +54,16 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
   const canMake = photoIds.length >= PRO_MIN_PHOTOS && photoIds.length <= max && prompts.text.trim().length > 0;
   const average = pro.averageMs?.[duration] ?? null;
   const adding = addingTo === null ? null : liveIds(sets.batches[addingTo]?.photoIds ?? []);
+
+  const making = pro.videos.some(isVideoBusy);
+  const shown = useRef(false);
+  // Home sends her here right after "Make my video": open on the progress, not on the form above it.
+  // Saved photo sets show up above the video, so wait for them.
+  useEffect(() => {
+    if (!making || !sets.synced || shown.current) return;
+    shown.current = true;
+    list.current?.scrollIntoView({ block: 'start' });
+  }, [making, sets.synced]);
 
   const make = async () => {
     if (await pro.start({ photoIds, duration, aspect, prompt: prompts.text })) list.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -124,8 +136,9 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
       )}
 
       {pro.loadError && pro.videos.length === 0 && <ErrorState message={pro.loadError} onRetry={pro.refresh} />}
-      <div ref={list} className="scroll-mt-4">
+      <div ref={list} className="flex scroll-mt-20 flex-col gap-5 empty:hidden">
         {pro.videos.length > 0 && <ProVideoList videos={pro.videos} averageMs={pro.averageMs} failed={pro.failed} onRefresh={pro.refresh} />}
+        <WaitQuestions making={making} />
       </div>
 
       {adding && addingTo !== null && (

@@ -3,7 +3,7 @@
 import type { Subscription } from '@prisma/client';
 import { PLANS, isPlanId, type Plan } from '../config/plans';
 import { prisma } from '../lib/db';
-import type { BannerDto, BrandExtractData, MeDto, SubscriptionDto, WorkspaceDto } from '../types/business/me';
+import { REALTOR_QUESTION_IDS, type BannerDto, type BrandExtractData, type MeDto, type RealtorQuestionId, type SubscriptionDto, type WorkspaceDto } from '../types/business/me';
 import { getBalance, refundFailedPostsQuietly, type Balance } from './credits/ledger';
 import { ensureWelcomeCredits, refundFailedItemsQuietly } from './credits/itemCharge';
 import { givenConsents } from './onboarding/account';
@@ -28,6 +28,14 @@ const toSubscriptionDto = (sub: Subscription | null): SubscriptionDto | null => 
   };
 };
 
+const answeredQuestions = (ws: StudioWorkspace): RealtorQuestionId[] => {
+  const answers: Record<RealtorQuestionId, string | string[] | null> = {
+    role: ws.obRole, listingCount: ws.listingCount, postingFrequency: ws.postingFrequency, contentStruggles: ws.contentStruggles,
+    contentExpectations: ws.contentExpectations, signupIntent: ws.signupIntent, attribution: ws.attribution, goals: ws.goals,
+  };
+  return REALTOR_QUESTION_IDS.filter((id) => (answers[id]?.length ?? 0) > 0);
+};
+
 const toWorkspaceDto = async (ws: StudioWorkspace): Promise<WorkspaceDto> => {
   const [identities, influencers, setCount, angles] = await Promise.all([
     prisma.identityReference.count({ where: { workspaceId: ws.id, deletedAt: null } }),
@@ -43,6 +51,7 @@ const toWorkspaceDto = async (ws: StudioWorkspace): Promise<WorkspaceDto> => {
     id: ws.id, product: ws.product, name: ws.name, industry: ws.industry, handle: ws.handle,
     brandColors: ws.brandColors, visibleAiTag: ws.visibleAiTag, defaultFormats: ws.defaultFormats,
     onboardingStep: ws.onboardingStep, onboardingCompleted: Boolean(ws.onboardingCompletedAt),
+    answeredQuestions: answeredQuestions(ws),
     // hasIdentity is true when selfies or influencer portraits are available.
     trialUsed: Boolean(ws.trialUsedAt), hasIdentity: identities > 0 || influencers > 0, setCount,
     hasInfluencers: influencers > 0,

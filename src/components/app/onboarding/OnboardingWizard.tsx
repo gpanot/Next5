@@ -15,18 +15,16 @@ import { BusinessLogo } from '../../marketing/shared/MarketingHeader';
 import { ErrorState } from '../../ui/ErrorState';
 import { SkeletonText } from '../../ui/Skeleton';
 import { Stepper } from '../../ui/Stepper';
-import { AboutYouStep } from './AboutYouStep';
 import { AccountStep } from './AccountStep';
 import { AttributionStep } from './AttributionStep';
 import { ConsentStep } from './ConsentStep';
 import { IntentGoalsStep } from './IntentGoalsStep';
 import { ProductIntroStep } from './ProductIntroStep';
-import { RealtorRoleStep } from './RealtorRoleStep';
-import { RealtorSocialProofStep } from './RealtorSocialProofStep';
+import { RealtorConfirmStep } from './RealtorConfirmStep';
 import { RoleStep } from './RoleStep';
 import { SocialProofStep } from './SocialProofStep';
 import { TeamRevenueStep } from './TeamRevenueStep';
-import { BRAND_SERVER_TO_DISPLAY_STEP, BRAND_STEP_LABELS, SERVER_TO_DISPLAY_STEP, STEP_LABELS, type StepProps } from './types';
+import { BRAND_STEP_LABELS, SERVER_TO_DISPLAY_STEP, STEP_LABELS, type StepProps } from './types';
 
 // Server steps 2–8 (step 1 = AccountStep, rendered separately).
 // Index 0 here = server step 2, index 6 = server step 8.
@@ -38,20 +36,6 @@ const STEPS: readonly ((props: StepProps) => React.ReactNode)[] = [
   AttributionStep,  // server step 6
   SocialProofStep,  // server step 7 — displayed but not counted in stepper
   ProductIntroStep, // server step 8
-];
-
-// Brand (real estate only): server steps 2 and 3 are one "About you" screen (consents + content habits).
-// It advances straight to step 3, so step 3 only shows when going back.
-// Step 4 asks business type + listing count; the reviews screen (step 7) finishes onboarding,
-// so the "Two ways to create content" screen (step 8) never shows for realtors.
-const BRAND_STEPS: readonly ((props: StepProps) => React.ReactNode)[] = [
-  AboutYouStep,
-  AboutYouStep,
-  RealtorRoleStep,
-  IntentGoalsStep,
-  AttributionStep,
-  RealtorSocialProofStep,
-  RealtorSocialProofStep,
 ];
 
 // Total server steps (unchanged — the back-end flow is identical).
@@ -71,7 +55,7 @@ export const OnboardingWizard = ({ product }: { product: ProductLineDto }) => {
   // Display step for the stepper (null = Reviews screen, no stepper highlight)
   const isBrand = product === 'brand';
   const stepLabels = isBrand ? BRAND_STEP_LABELS : STEP_LABELS;
-  const displayStep = (isBrand ? BRAND_SERVER_TO_DISPLAY_STEP : SERVER_TO_DISPLAY_STEP)[current] ?? null;
+  const displayStep = isBrand ? Math.min(current, 2) : SERVER_TO_DISPLAY_STEP[current] ?? null;
 
   useEffect(() => {
     if (workspace?.onboardingCompleted) router.replace(studioHref(product));
@@ -97,12 +81,12 @@ export const OnboardingWizard = ({ product }: { product: ProductLineDto }) => {
 
   const hasOtherStudio = Boolean(me.data && me.data.workspaces.length > 0);
   const loading = token === undefined || verifying || (Boolean(token) && me.loading && !me.data);
-  const StepComponent = current > 1 && me.data ? (isBrand ? BRAND_STEPS : STEPS)[current - 2] : null;
+  const StepComponent = current > 1 && me.data ? (isBrand ? RealtorConfirmStep : STEPS[current - 2]) : null;
 
   // Back button: hide on first step, last step, and the Reviews screen (step 7)
   // which has no dedicated stepper slot and flows directly forward.
-  const firstQuestionStep = isBrand ? 3 : 1;
-  const showBack = current > firstQuestionStep && current < TOTAL_SERVER_STEPS && current !== 7;
+  // Realtors have a single screen after the account, so nothing to go back to.
+  const showBack = !isBrand && current > 1 && current < TOTAL_SERVER_STEPS && current !== 7;
 
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 px-5 pb-16 pt-6 sm:px-8">

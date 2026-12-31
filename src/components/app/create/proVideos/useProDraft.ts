@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { ApiError, apiFetch } from '../../../../lib/apiClient';
 import { createLocalStore } from '../../../../lib/localStore';
 import { PRO_DURATIONS } from '../../../../lib/proVideo';
@@ -63,7 +63,9 @@ const syncSaved = async (listingId: string): Promise<void> => {
 /** Format, length and the photo sets for that length of this home's next Pro Video, and her changes to them. */
 export const useProDraft = (listingId: string) => {
   const { draft, suggesting, error } = useSyncExternalStore(subscribe, () => read(listingId), () => EMPTY);
-  useEffect(() => void syncSaved(listingId), [listingId]);
+  /** The home whose saved sets were checked: from then on, no set shows up by itself. */
+  const [syncedFor, setSyncedFor] = useState<string | null>(null);
+  useEffect(() => void syncSaved(listingId).then(() => setSyncedFor(listingId)), [listingId]);
   const { aspect, duration, choices } = draft;
   const choice = choices[duration];
   const set = useCallback((patch: Partial<Pick<ProDraft, 'aspect' | 'duration'>>) => change(listingId, patch), [listingId]);
@@ -74,5 +76,5 @@ export const useProDraft = (listingId: string) => {
   const setPhotos = (index: number, photoIds: string[]) =>
     setChoice({ picked: index, batches: choice.batches.map((batch, i) => (i === index ? { ...batch, photoIds } : batch)) });
 
-  return { aspect, duration, ...choice, suggesting, error, set, setPicked, setPhotos, suggest: () => void suggest(listingId) };
+  return { aspect, duration, ...choice, suggesting, error, synced: syncedFor === listingId, set, setPicked, setPhotos, suggest: () => void suggest(listingId) };
 };

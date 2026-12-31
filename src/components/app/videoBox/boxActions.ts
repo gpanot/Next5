@@ -5,11 +5,12 @@
 import { ApiError, apiFetch } from '../../../lib/apiClient';
 import { compressImage } from '../../../lib/imageCompress';
 import { parseZillowUrl } from '../../../lib/listingPhotos';
+import { landingLinkStore } from '../../../lib/localStore';
 import { maxProPhotos, type ProDuration, type ProRatio } from '../../../lib/proVideo';
 import type { ListingDto } from '../../../types/business/listings';
 import type { StartProVideoBody, SuggestedProSets } from '../../../types/business/proVideos';
 import { BOX_MAX_PHOTOS, UNTITLED_HOME, arrange, moveTo, needsPick, photosForVideo, type BoxUpload } from './boxModel';
-import { listChanged, patchDraft, photoIds, readBox, writeBox } from './boxStore';
+import { clearBox, listChanged, patchDraft, photoIds, readBox, writeBox } from './boxStore';
 
 const AT_ONCE = 3;
 const HOMES = '/api/app/listings';
@@ -44,6 +45,18 @@ export const importLink = async (ws: string, url: string): Promise<void> => {
   } catch (err) {
     failLink(ws, messageOf(err, 'We could not reach Zillow. Try again.'));
   }
+};
+
+/** The link she typed on the homepage before signing up: puts it in the box and gets the home. Used once. */
+export const takeLandingLink = (ws: string): void => {
+  const url = landingLinkStore.get()?.trim();
+  if (!url) return;
+  landingLinkStore.set(null);
+  // A home left in the box from another day must not mix with this one.
+  clearBox(ws);
+  patchDraft(ws, { url });
+  if (parseZillowUrl(url)) void importLink(ws, url);
+  else writeBox(ws, { linkError: 'Open the home on Zillow, then copy that link.' });
 };
 
 /** Takes the link out of the box. Photos she already moved onto that home go with it. */

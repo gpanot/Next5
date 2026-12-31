@@ -6,13 +6,13 @@ import { ChipGroup } from '../../ui/Chip';
 import { StepCard } from './StepCard';
 import { stepError, type StepProps } from './types';
 
-const INTENTS = [
+export const INTENTS = [
   { value: 'content_now', label: 'I need content now' },
   { value: 'content_future', label: 'I need content in the future' },
   { value: 'just_curious', label: 'Just curious' },
 ] as const;
 
-const GOALS = [
+export const GOALS = [
   { value: 'save_time', label: 'Save time on content creation' },
   { value: 'more_views', label: 'Get more views on social media' },
   { value: 'drive_traffic', label: 'Drive traffic to my listings/site' },
