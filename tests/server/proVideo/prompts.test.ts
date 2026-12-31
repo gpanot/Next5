@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/lib/db';
-import { PRO_DEFAULT_PROMPT, PRO_PROMPT_MAX } from '../../../src/lib/proVideo';
+import { PRO_DEFAULT_PROMPT, PRO_OLD_DEFAULT_PROMPT, PRO_PROMPT_MAX } from '../../../src/lib/proVideo';
 import { readPrompts, savePrompt } from '../../../src/server/proVideo/prompts';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
@@ -18,6 +18,14 @@ describe('saved Pro Video prompts', () => {
     expect(await readPrompts(ws)).toEqual([PRO_DEFAULT_PROMPT, 'Two', 'Three', '', 'Five']);
     await savePrompt(ws, { slot: 1, text: '' });
     expect((await readPrompts(ws))[1]).toBe('');
+  });
+
+  it('replaces a saved copy of our old prompt, and keeps her own text', async () => {
+    const ws = await createTestWorkspace('brand');
+    await savePrompt(ws, { slot: 0, text: PRO_OLD_DEFAULT_PROMPT });
+    expect((await readPrompts(ws))[0]).toBe(PRO_DEFAULT_PROMPT);
+    await savePrompt(ws, { slot: 0, text: 'Mine' });
+    expect((await readPrompts(ws))[0]).toBe('Mine');
   });
 
   it('refuses a sixth tab and a prompt that is too long', async () => {

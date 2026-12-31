@@ -43,7 +43,7 @@ the video. There is no final confirmation.
 - Options come from `PRO_DURATIONS` and `PRO_RATIOS` in `src/lib/proVideo.ts`. The app uses the same
   lengths and formats. Check the photo limit and the model's own limits when adding one. Quality is
   not asked: `museVideo.ts` always renders 720p.
-- **The prompt** is always `PRO_CHAT_PROMPT` in `src/lib/proVideo.ts`, followed by the style when the user described one. Prompts
+- **The prompt** is always `PRO_DEFAULT_PROMPT` in `src/lib/proVideo.ts`, followed by the style when the user described one. Prompts
   saved in the app are not used here.
 - The last choice is marked "Last time". It is read from the latest Pro Video of the workspace, made in chat or in the app.
 - The tools always use the user's Real Estate workspace, whichever workspace the connection was made for.

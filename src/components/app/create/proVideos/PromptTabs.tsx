@@ -75,7 +75,7 @@ export const PromptTabs = ({ prompts }: { prompts: ProPrompts }) => {
           placeholder="Write a prompt. It saves here by itself."
           onChange={(e) => change(e.target.value)}
           onBlur={flush}
-          className="max-sm:!text-[16px]"
+          className="max-sm:min-h-56 max-sm:!text-[16px]"
         />
       </div>
       <SaveNote state={state} onRetry={retry} />

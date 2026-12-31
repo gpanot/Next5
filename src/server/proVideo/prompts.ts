@@ -3,7 +3,7 @@
 // One small file per tab, so saving one tab never touches another.
 
 import type { Workspace } from '@prisma/client';
-import { PRO_DEFAULT_PROMPT, PRO_PROMPT_MAX, PRO_PROMPT_SLOTS } from '../../lib/proVideo';
+import { PRO_DEFAULT_PROMPT, PRO_OLD_DEFAULT_PROMPT, PRO_PROMPT_MAX, PRO_PROMPT_SLOTS } from '../../lib/proVideo';
 import { HttpError } from '../http';
 import { proPromptKey } from '../storage/keys';
 import { getObject, putObject } from '../storage/objectStore';
@@ -14,8 +14,9 @@ type OwnerId = Pick<Workspace, 'id'>;
 export const readPrompts = (ws: OwnerId): Promise<string[]> =>
   Promise.all(
     Array.from({ length: PRO_PROMPT_SLOTS }, async (_, slot) => {
-      const saved = await getObject(proPromptKey(ws.id, slot));
-      return saved?.toString('utf8') || (slot === 0 ? PRO_DEFAULT_PROMPT : '');
+      const saved = (await getObject(proPromptKey(ws.id, slot)))?.toString('utf8') ?? '';
+      if (slot > 0) return saved;
+      return saved && saved !== PRO_OLD_DEFAULT_PROMPT ? saved : PRO_DEFAULT_PROMPT;
     }),
   );
 

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../../src/lib/db';
-import { PRO_CHAT_PROMPT, PRO_CREDITS, PRO_DURATIONS, creditsLabel } from '../../../src/lib/proVideo';
+import { PRO_DEFAULT_PROMPT, PRO_CREDITS, PRO_DURATIONS, creditsLabel } from '../../../src/lib/proVideo';
 import type { CardQuestion } from '../../../src/lib/videoCard';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
@@ -111,7 +111,7 @@ describe('the home video card', () => {
     await click(caller, { zillow_url: LINK, style: 'Sunset mood.' }, TEN);
     // The style of the last video does not come back.
     await click(caller, { zillow_url: LINK }, TEN);
-    expect(await prompts()).toEqual([`${PRO_CHAT_PROMPT} Sunset mood.`, PRO_CHAT_PROMPT]);
+    expect(await prompts()).toEqual([`${PRO_DEFAULT_PROMPT} Sunset mood.`, PRO_DEFAULT_PROMPT]);
   });
 
   it('keeps the suggested photo sets for the home page in the app', async () => {

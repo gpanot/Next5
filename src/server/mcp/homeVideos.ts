@@ -5,7 +5,7 @@
 import type { Listing, ListingVideo, PostMaterial } from '@prisma/client';
 import { prisma } from '../../lib/db';
 import { parseZillowUrl } from '../../lib/listingPhotos';
-import { PRO_CHAT_PROMPT, PRO_CREDITS, PRO_MIN_CREDITS, PRO_MIN_PHOTOS, PRO_PRESET, PRO_PROMPT_MAX, PRO_RATIO_USE, creditsLabel, isProDuration, isProRatio, type ProDuration, type ProRatio } from '../../lib/proVideo';
+import { PRO_DEFAULT_PROMPT, PRO_CREDITS, PRO_MIN_CREDITS, PRO_MIN_PHOTOS, PRO_PRESET, PRO_PROMPT_MAX, PRO_RATIO_USE, creditsLabel, isProDuration, isProRatio, type ProDuration, type ProRatio } from '../../lib/proVideo';
 import { ensureWelcomeCredits, refundFailedItemsQuietly } from '../credits/itemCharge';
 import { getBalance } from '../credits/ledger';
 import { appUrl } from '../email/layout';
@@ -102,7 +102,7 @@ const lastSettings = async (ws: StudioWorkspace): Promise<Settings | null> => {
 };
 
 /** Our chat prompt, then what the user asked for in their own words. */
-const promptFor = (style = ''): string => `${PRO_CHAT_PROMPT} ${style.trim()}`.trim().slice(0, PRO_PROMPT_MAX);
+const promptFor = (style = ''): string => `${PRO_DEFAULT_PROMPT} ${style.trim()}`.trim().slice(0, PRO_PROMPT_MAX);
 
 export const billingUrl = () => appUrl('/app/brand/billing');
 
