@@ -1,14 +1,24 @@
 // server-only — never import from a 'use client' file.
 // Muse Video "with references" on reAPI (https://reapi.ai/docs/muse-video): submit, then poll the task.
+// Muse Video 2 (https://reapi.ai/docs/muse-video-2) takes over when Muse Video fails: same price, same photos and prompt.
 
 import type { ProDuration, ProRatio } from '../../lib/proVideo';
 import { reapiRequest } from '../admin/wan3Provider';
 
 export const MUSE_VIDEO_MODEL = 'muse-video';
-/** List price when a finished task reports no credits: $0.10 per 10 s (reapi.ai, 2026-12-27). */
+export const MUSE_FALLBACK_MODEL = 'muse-video-2';
+export type MuseModel = typeof MUSE_VIDEO_MODEL | typeof MUSE_FALLBACK_MODEL;
+
+/** Fields only Muse Video 2 takes. */
+const EXTRA_BODY: Record<MuseModel, Record<string, unknown>> = {
+  [MUSE_VIDEO_MODEL]: {},
+  [MUSE_FALLBACK_MODEL]: { generation_type: 'reference', output_format: 'mp4', mute_voice: false, prompt_policy: 'preserve_intent', content_filter: true },
+};
+
+/** List price of both models when a finished task reports no credits: $0.10 per 10 s (reapi.ai, 2026-12-31). */
 const USD_MICROS_PER_SECOND = 10_000;
 
-type MuseInput = { prompt: string; imageUrls: string[]; aspect: ProRatio; duration: ProDuration };
+type MuseInput = { prompt: string; imageUrls: string[]; aspect: ProRatio; duration: ProDuration; model?: MuseModel };
 
 type MuseTask = {
   id?: string;
@@ -24,9 +34,9 @@ export type MuseState =
   | { state: 'failed'; error: string };
 
 /** Starts one clip and returns its task id. `imageUrls` must be public or signed HTTPS links. */
-export const submitMuseVideo = async ({ prompt, imageUrls, aspect, duration }: MuseInput): Promise<string> => {
+export const submitMuseVideo = async ({ prompt, imageUrls, aspect, duration, model = MUSE_VIDEO_MODEL }: MuseInput): Promise<string> => {
   const task = await reapiRequest<MuseTask>('POST', '/videos/generations', {
-    model: MUSE_VIDEO_MODEL, prompt, image_urls: imageUrls, aspect_ratio: aspect, duration, resolution: '720p', audio: true, n: 1,
+    model, prompt, image_urls: imageUrls, aspect_ratio: aspect, duration, resolution: '720p', audio: true, n: 1, ...EXTRA_BODY[model],
   }, 60_000);
   if (!task.id) throw new Error('Muse Video returned no task id');
   return task.id;

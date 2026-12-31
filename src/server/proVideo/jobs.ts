@@ -19,12 +19,14 @@ import { getListing, roomsFor } from '../listings/listings';
 import { toListingVideoDto } from '../realtorVideo/jobs';
 import { downloadUrl } from '../shorts/download';
 import { getObject } from '../storage/objectStore';
-import { MUSE_VIDEO_MODEL, checkMuseVideo, submitMuseVideo, type MuseState } from './museVideo';
+import { MUSE_FALLBACK_MODEL, MUSE_VIDEO_MODEL, checkMuseVideo, submitMuseVideo, type MuseModel, type MuseState } from './museVideo';
 
 /** What a pro row keeps in listing_videos.props. */
 export type ProProps = StartProVideoBody & {
   photoKeys?: string[];
   taskId?: string;
+  /** The model behind `taskId`. Missing on videos made before Muse Video 2 became the fallback: those are Muse Video. */
+  model?: MuseModel;
   /** From "Make this video" to ready. Only set when someone was watching, so the average stays true. */
   genMs?: number;
   /** When the clip was first seen finished at reAPI, before it was saved. */
@@ -38,6 +40,8 @@ const WATCH_MS = 270_000;
 const LEASE_MS = 8_000;
 /** Time one caller gets to copy the finished clip to our storage: `updatedAt` sits in the future until then. */
 const SAVE_LEASE_MS = 4 * 60_000;
+/** Time one caller gets to send a failed video to the fallback model, held the same way. */
+const FALLBACK_LEASE_MS = 2 * 60_000;
 /** Checked less than this ago: the finish time is accurate enough for the average. */
 const WATCHED_MS = 45_000;
 /** No task id after this long: the request that started it died. */
@@ -85,13 +89,50 @@ const copyPhotos = (rowId: string, photos: readonly PostMaterial[]): Promise<str
     return key;
   }));
 
+/** Sends the copied photos to one model and keeps its task on the row. */
+const sendTo = async (model: MuseModel, id: string, props: ProProps, photoKeys: string[]): Promise<void> => {
+  const urls = await Promise.all(photoKeys.map((key) => getPresignedUrl(key, 24 * 3600)));
+  const imageUrls = urls.filter((url): url is string => url !== null);
+  const taskId = await submitMuseVideo({ model, prompt: props.prompt, imageUrls, aspect: props.aspect, duration: props.duration });
+  const now = new Date();
+  await prisma.listingVideo.updateMany({ where: { id, status: 'preparing' }, data: { props: asJson({ ...props, photoKeys, taskId, model }), renderStartedAt: now, updatedAt: now } });
+};
+
 const submit = async (row: ListingVideo, photos: readonly PostMaterial[]): Promise<void> => {
   const props = propsOf(row);
   const photoKeys = await copyPhotos(row.id, photos);
-  const urls = await Promise.all(photoKeys.map((key) => getPresignedUrl(key, 24 * 3600)));
-  const imageUrls = urls.filter((url): url is string => url !== null);
-  const taskId = await submitMuseVideo({ prompt: props.prompt, imageUrls, aspect: props.aspect, duration: props.duration });
-  await prisma.listingVideo.update({ where: { id: row.id }, data: { props: asJson({ ...props, photoKeys, taskId }), renderStartedAt: new Date() } });
+  try {
+    await sendTo(MUSE_VIDEO_MODEL, row.id, props, photoKeys);
+  } catch (err) {
+    console.error(`[pro-video] ${row.id} Muse Video did not take it, trying ${MUSE_FALLBACK_MODEL}:`, err);
+    await sendTo(MUSE_FALLBACK_MODEL, row.id, props, photoKeys);
+  }
+};
+
+/**
+ * Muse Video failed (reAPI refunds it): the same photos and prompt go to Muse Video 2, once.
+ * Returns true while there is a video to wait for. One caller sends it: `updatedAt` sits in the future until then.
+ */
+const fallBack = async (row: ListingVideo, error: string): Promise<boolean> => {
+  const props = propsOf(row);
+  if (props.model === MUSE_FALLBACK_MODEL || !props.photoKeys?.length) {
+    await fail(row.id, error);
+    return false;
+  }
+  const now = new Date();
+  const { count } = await prisma.listingVideo.updateMany({
+    where: { id: row.id, status: 'preparing', updatedAt: { lte: now } },
+    data: { updatedAt: new Date(now.getTime() + FALLBACK_LEASE_MS) },
+  });
+  if (count === 0) return true;
+  console.warn(`[pro-video] ${row.id} trying ${MUSE_FALLBACK_MODEL} after: ${error}`);
+  try {
+    await sendTo(MUSE_FALLBACK_MODEL, row.id, props, props.photoKeys);
+    return true;
+  } catch (err) {
+    await fail(row.id, `${error} | ${MUSE_FALLBACK_MODEL}: ${err instanceof Error ? err.message : String(err)}`);
+    return false;
+  }
 };
 
 type DoneTask = Extract<MuseState, { state: 'done' }>;
@@ -116,13 +157,13 @@ const claimSave = async (row: ListingVideo, watched: boolean): Promise<ListingVi
 const saveVideo = async (row: ListingVideo, { videoUrl, costMicros }: DoneTask): Promise<void> => {
   const videoKey = await uploadToR2(`listing-videos/${row.id}/video.mp4`, await downloadUrl(videoUrl), 'video/mp4');
   if (!videoKey) throw new Error('R2 is not configured');
-  const { doneAt } = propsOf(row);
+  const { doneAt, model = MUSE_VIDEO_MODEL } = propsOf(row);
   const { count } = await prisma.listingVideo.updateMany({
     where: { id: row.id, status: 'preparing' },
     data: { status: 'ready', videoKey, costUsdMicros: costMicros, renderFinishedAt: doneAt ? new Date(doneAt) : new Date() },
   });
   // A save that outlived its lease can run twice; only the one that saved it books the cost.
-  if (count === 1) recordCost({ provider: 'reapi', model: MUSE_VIDEO_MODEL, usdMicros: costMicros });
+  if (count === 1) recordCost({ provider: 'reapi', model, usdMicros: costMicros });
 };
 
 /** Saves the finished clip unless someone else is doing it. A save that breaks frees the video for the next check. */
@@ -156,7 +197,7 @@ const advance = async (id: string): Promise<boolean> => {
 
   const task = await checkMuseVideo(taskId, duration);
   if (task.state === 'done') await finish(row, task, sinceCheck < WATCHED_MS);
-  else if (task.state === 'failed') await fail(id, task.error);
+  else if (task.state === 'failed') return fallBack(row, task.error);
   else if (age > GIVE_UP_MS) await fail(id, 'Muse took too long');
   else return true;
   return false;

@@ -4,9 +4,9 @@ import type { MuseState } from '../../../src/server/proVideo/museVideo';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
 const later: (() => unknown)[] = [];
-const muse = vi.hoisted(() => ({ check: vi.fn<() => Promise<MuseState>>(), cost: vi.fn(), download: vi.fn<() => Promise<Buffer>>() }));
+const muse = vi.hoisted(() => ({ check: vi.fn<() => Promise<MuseState>>(), submit: vi.fn<(input: { model?: string }) => Promise<string>>(), cost: vi.fn(), download: vi.fn<() => Promise<Buffer>>() }));
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), after: (fn: () => unknown) => later.push(fn) }));
-vi.mock('../../../src/server/proVideo/museVideo', () => ({ MUSE_VIDEO_MODEL: 'muse-video', submitMuseVideo: vi.fn(), checkMuseVideo: muse.check }));
+vi.mock('../../../src/server/proVideo/museVideo', () => ({ MUSE_VIDEO_MODEL: 'muse-video', MUSE_FALLBACK_MODEL: 'muse-video-2', submitMuseVideo: muse.submit, checkMuseVideo: muse.check }));
 // The real one writes without waiting, which can collide with the table reset of the next test.
 vi.mock('../../../src/server/costs/ledger', async (original) => ({ ...(await original<object>()), recordCost: muse.cost }));
 vi.mock('../../../src/server/shorts/download', () => ({ downloadUrl: muse.download }));
@@ -25,6 +25,7 @@ const { refundFailedItems } = await import('../../../src/server/credits/itemChar
 beforeEach(async () => {
   later.length = 0;
   muse.check.mockReset();
+  muse.submit.mockReset().mockResolvedValue('t2');
   muse.cost.mockReset();
   muse.download.mockReset().mockResolvedValue(Buffer.from('mp4'));
   await resetBusinessTables();
@@ -125,6 +126,62 @@ describe('Pro Video jobs', () => {
     const { videos, averageMs } = await listProVideos(ws, listing.id);
     expect(videos[0]?.status).toBe('ready');
     expect(averageMs[10]).toBeLessThan(130_000);
+  });
+
+  /** `started` with its photos copied, so Muse Video 2 can take over. */
+  const startedWithPhotos = async () => {
+    const made = await started(10);
+    await prisma.$executeRaw`UPDATE listing_videos SET props = props || '{"photoKeys":["a.jpg","b.jpg"]}'`;
+    return made;
+  };
+  const checkAgain = async (ws: Parameters<typeof listProVideos>[0], listingId: string) => {
+    await prisma.$executeRaw`UPDATE listing_videos SET updated_at = now() - interval '10 seconds'`;
+    await listProVideos(ws, listingId);
+    await runLater();
+  };
+
+  it('sends a failed video to Muse Video 2 and books the cost on that model', async () => {
+    const { ws, listing } = await startedWithPhotos();
+    const charged = await balance(ws.id);
+    muse.check.mockResolvedValueOnce({ state: 'failed', error: '80003' });
+    await listProVideos(ws, listing.id);
+    await runLater();
+    expect(muse.submit).toHaveBeenCalledExactlyOnceWith({ model: 'muse-video-2', prompt: 'Tour', imageUrls: ['https://r2.test/a.jpg', 'https://r2.test/b.jpg'], aspect: '16:9', duration: 10 });
+    expect((await prisma.listingVideo.findFirstOrThrow()).props).toMatchObject({ taskId: 't2', model: 'muse-video-2' });
+    muse.check.mockResolvedValue({ state: 'done', videoUrl: 'https://v', costMicros: 100_000 });
+    await checkAgain(ws, listing.id);
+    expect((await listProVideos(ws, listing.id)).videos[0]?.status).toBe('ready');
+    expect(muse.cost).toHaveBeenCalledExactlyOnceWith({ provider: 'reapi', model: 'muse-video-2', usdMicros: 100_000 });
+    expect(await refundFailedItems(ws.id)).toBe(0);
+    expect(await balance(ws.id)).toBe(charged);
+  });
+
+  it('fails and refunds when Muse Video 2 fails too, without a third try', async () => {
+    const { ws, listing } = await startedWithPhotos();
+    muse.check.mockResolvedValue({ state: 'failed', error: '80003' });
+    await listProVideos(ws, listing.id);
+    await runLater();
+    await checkAgain(ws, listing.id);
+    expect((await listProVideos(ws, listing.id)).videos[0]?.status).toBe('failed');
+    expect(muse.submit).toHaveBeenCalledOnce();
+    expect(await refundFailedItems(ws.id)).toBe(1);
+  });
+
+  it('sends the fallback once, however many pages are checking', async () => {
+    const { ws, listing } = await startedWithPhotos();
+    muse.check.mockResolvedValue({ state: 'failed', error: '80003' });
+    let release = (): void => undefined;
+    muse.submit.mockImplementation(() => new Promise((resolve) => { release = () => resolve('t2'); }));
+    await listProVideos(ws, listing.id);
+    const sending = runLater();
+    await vi.waitFor(() => expect(muse.submit).toHaveBeenCalledOnce());
+    await prisma.$executeRaw`UPDATE listing_videos SET updated_at = updated_at - interval '60 seconds'`;
+    for (let i = 0; i < 3; i++) await listProVideos(ws, listing.id);
+    await runLater();
+    expect(muse.submit).toHaveBeenCalledOnce();
+    release();
+    await sending;
+    expect((await listProVideos(ws, listing.id)).videos[0]?.status).toBe('preparing');
   });
 
   it('keeps going when a check cannot reach reAPI', async () => {
