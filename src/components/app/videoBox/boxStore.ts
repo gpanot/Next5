@@ -54,6 +54,12 @@ export const clearBox = (ws: string): void => {
   writeBox(ws, { ...EMPTY, changes: changes + 1, restored: true });
 };
 
+/** She removed this home from her list: a box that still holds it starts over. */
+export const forgetHome = (ws: string, listingId: string): void => {
+  const { link, own } = readBox(ws);
+  if (link?.id === listingId || own?.id === listingId) clearBox(ws);
+};
+
 /** After a refresh: finds the homes of the draft in her list. One that is gone is forgotten. */
 export const restoreBox = (ws: string, listings: readonly ListingDto[]): void => {
   const { draft, restored } = readBox(ws);

@@ -53,7 +53,7 @@ type Props = {
   onRemove: () => void;
 };
 
-/** The link half of the box: the field, then the home it leads to. A good link starts by itself. */
+/** Inside the link box: the field, then the home it leads to. A good link starts by itself. */
 export const LinkRow = ({ url, link, busy, error, disabled, onUrl, onRetry, onRemove }: Props) => {
   const input = useRef<HTMLInputElement>(null);
   const [touched, setTouched] = useState(false);

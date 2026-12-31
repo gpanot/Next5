@@ -74,3 +74,5 @@ export const onboardingDraftStore = createLocalStore('next5-onboarding-draft');
 export const onboardingWebsiteStore = createLocalStore('next5-ob-website');
 /** Quickstart onboarding card state (JSON). Keyed by workspace so it resets on workspace switch. */
 export const quickstartStore = createLocalStore('next5-quickstart');
+/** Realtors' Home: "closed" when the property list beside an open property is folded to a strip of thumbnails. */
+export const propertyListStore = createLocalStore('next5-property-list');
