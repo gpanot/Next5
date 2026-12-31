@@ -6,6 +6,7 @@ import { prisma } from '../lib/db';
 import { REALTOR_QUESTION_IDS, type BannerDto, type BrandExtractData, type MeDto, type RealtorQuestionId, type SubscriptionDto, type WorkspaceDto } from '../types/business/me';
 import { getBalance, refundFailedPostsQuietly, type Balance } from './credits/ledger';
 import { ensureWelcomeCredits, refundFailedItemsQuietly } from './credits/itemCharge';
+import { HttpError } from './http';
 import { givenConsents } from './onboarding/account';
 import { getActiveSubscription, getQueuedRenewal } from './subscriptions/subscriptions';
 import { studioWhere, type StudioWorkspace } from './workspaces/workspaces';
@@ -92,10 +93,12 @@ const computeBanners = async ({ ws, active, queued, plan, balance, now }: Banner
 export const buildMe = async (userId: string, product?: 'brand' | 'shop', now = new Date()): Promise<MeDto> => {
   // Independent queries run together: each one is a network round trip to the database.
   const [user, workspaces, consents] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, email: true, displayName: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true, displayName: true } }),
     prisma.workspace.findMany({ where: { ownerUserId: userId, ...studioWhere }, orderBy: { createdAt: 'asc' } }) as Promise<StudioWorkspace[]>,
     givenConsents(userId),
   ]);
+  // A session outlives an account that was deleted: ask to sign in again instead of failing.
+  if (!user) throw new HttpError(401, 'session_expired', 'Your session has expired. Sign in again.');
   const ws = workspaces.find((w) => w.product === product) ?? workspaces[0] ?? null;
   const emptyBalance = { total: 0, trial: 0, plan: 0, topup: 0, bonus: 0, nextExpiry: null };
   const base = { user: { ...user, consents }, workspaces: workspaces.map((w) => ({ id: w.id, product: w.product, name: w.name })) };

@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useApi } from '../../../hooks/useApi';
 import { useMagicToken } from '../../../hooks/useMagicToken';
-import { apiFetch } from '../../../lib/apiClient';
+import { UNAUTHORIZED_EVENT, apiFetch } from '../../../lib/apiClient';
 import { onboardingDraftStore, sessionTokenStore } from '../../../lib/localStore';
 import { studioHref } from '../../../lib/studioPaths';
 import type { MeDto, ProductLineDto } from '../../../types/business/me';
@@ -43,7 +43,14 @@ const TOTAL_SERVER_STEPS = 8;
 export const OnboardingWizard = ({ product }: { product: ProductLineDto }) => {
   const token = sessionTokenStore.useValue();
   const { verifying, failed: linkFailed } = useMagicToken();
-  const me = useApi<MeDto>(token ? `/api/app/me?product=${product}&s=${token.slice(-10)}` : null);
+  const me = useApi<MeDto>(token && !verifying ? `/api/app/me?product=${product}&s=${token.slice(-10)}` : null);
+  // An old session on this device must not block a sign-up: forget it, and the email form shows.
+  // While a magic link is being checked nothing is asked with the old session, so this never drops the new one.
+  useEffect(() => {
+    const forget = () => sessionTokenStore.set(null);
+    window.addEventListener(UNAUTHORIZED_EVENT, forget);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, forget);
+  }, []);
   const [viewStep, setViewStep] = useState<number | null>(null);
   const router = useRouter();
 
