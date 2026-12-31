@@ -24,6 +24,9 @@ export const creditsLabel = (credits: number): string => `${credits} credit${cre
 export const PRO_PRICE_LINE = PRO_DURATIONS.map((d) => `${creditsLabel(PRO_CREDITS[d])} for ${d} seconds`).join(', ');
 
 export const PRO_DEFAULT_PROMPT = 'Create a cinematic tour video with these real estate images. Each shot feels like viewing it live.';
+/** Videos asked for in a chat (Claude, ChatGPT) always use this one, whatever prompts are saved in the app. */
+export const PRO_CHAT_PROMPT = 'Create a cinematic tour video with these real estate images. Use accelerated camera fly-through effect between shots. '
+  + 'Add animations (trees moving naturally, water moving, fan rotating, etc.) to make the video more real. Music for real estate tour.';
 export const PRO_PROMPT_MAX = 2_000;
 /** Prompts she can keep, one per small tab. */
 export const PRO_PROMPT_SLOTS = 5;

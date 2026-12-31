@@ -19,7 +19,6 @@ vi.mock('../../../src/server/proVideo/batches', () => ({
     return { sets: Object.fromEntries(PRO_DURATIONS.map((d) => [d, { batches, checked: true }])) };
   },
 }));
-vi.mock('../../../src/server/proVideo/prompts', () => ({ readPrompts: async () => ['Our style'] }));
 
 const { createNext5Server } = await import('../../../src/server/mcp/server');
 const { mintUploadPass, readUploadPass } = await import('../../../src/server/mcp/uploadTokens');

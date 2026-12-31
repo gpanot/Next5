@@ -5,7 +5,7 @@
 import type { Listing, ListingVideo, PostMaterial } from '@prisma/client';
 import { prisma } from '../../lib/db';
 import { parseZillowUrl } from '../../lib/listingPhotos';
-import { PRO_CREDITS, PRO_MIN_CREDITS, PRO_MIN_PHOTOS, PRO_PRESET, PRO_RATIO_USE, creditsLabel, isProDuration, isProRatio, type ProDuration, type ProRatio } from '../../lib/proVideo';
+import { PRO_CHAT_PROMPT, PRO_CREDITS, PRO_MIN_CREDITS, PRO_MIN_PHOTOS, PRO_PRESET, PRO_PROMPT_MAX, PRO_RATIO_USE, creditsLabel, isProDuration, isProRatio, type ProDuration, type ProRatio } from '../../lib/proVideo';
 import { ensureWelcomeCredits, refundFailedItemsQuietly } from '../credits/itemCharge';
 import { getBalance } from '../credits/ledger';
 import { appUrl } from '../email/layout';
@@ -15,7 +15,6 @@ import { refreshZillowImport, startZillowImport } from '../listings/zillowImport
 import { labelFromUrl } from '../listings/zillowNormalize';
 import { suggestBatches } from '../proVideo/batches';
 import { advanceProVideosLater, expectedTimes, propsOf, startProVideo } from '../proVideo/jobs';
-import { readPrompts } from '../proVideo/prompts';
 import { saveSets } from '../proVideo/savedSets';
 import { enforceRateLimit } from '../rateLimit';
 import { toListingVideoDto } from '../realtorVideo/jobs';
@@ -102,7 +101,8 @@ const lastSettings = async (ws: StudioWorkspace): Promise<Settings | null> => {
   return isProDuration(duration) && isProRatio(aspect) && prompt ? { duration, aspect, prompt } : null;
 };
 
-const defaultStyle = async (ws: StudioWorkspace, last: Settings | null): Promise<string> => last?.prompt ?? (await readPrompts(ws))[0]!;
+/** Our chat prompt, then what the user asked for in their own words. */
+const promptFor = (style = ''): string => `${PRO_CHAT_PROMPT} ${style.trim()}`.trim().slice(0, PRO_PROMPT_MAX);
 
 export const billingUrl = () => appUrl('/app/brand/billing');
 
@@ -204,7 +204,7 @@ export async function startHomeVideo(caller: McpCaller, order: VideoOrder) {
   // The user can still add photos to their own home. One from Zillow with no photos is an error.
   if (!listing && roomsFor(home).length < PRO_MIN_PHOTOS) return { status: 'needs_photos' as const, home: home.label, homeId: home.id };
   const rooms = requirePhotos(home);
-  const settings: Settings = { duration: order.duration, aspect: order.aspect, prompt: order.style?.trim() || (await defaultStyle(ws, await lastSettings(ws))) };
+  const settings: Settings = { duration: order.duration, aspect: order.aspect, prompt: promptFor(order.style) };
   const started = async () => {
     const row = await alreadyStarted(ws, home.id, settings, order.askedAt);
     return row && (row.status === 'ready' ? getHomeVideo(caller, row.id) : startedView(row, home));

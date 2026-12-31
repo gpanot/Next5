@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../../src/lib/db';
-import { PRO_CREDITS, PRO_DURATIONS, creditsLabel } from '../../../src/lib/proVideo';
+import { PRO_CHAT_PROMPT, PRO_CREDITS, PRO_DURATIONS, creditsLabel } from '../../../src/lib/proVideo';
 import type { CardQuestion } from '../../../src/lib/videoCard';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
@@ -17,7 +17,6 @@ vi.mock('../../../src/server/proVideo/batches', () => ({ suggestBatches: suggest
 const zillow = vi.hoisted(() => ({ start: vi.fn(), refresh: vi.fn() }));
 vi.mock('../../../src/server/listings/zillowImport', () => ({ startZillowImport: zillow.start, refreshZillowImport: zillow.refresh }));
 vi.mock('../../../src/lib/r2', async (original) => ({ ...(await original<object>()), getCachedMediaUrl: async (key: string) => `https://r2.test/${key}` }));
-vi.mock('../../../src/server/proVideo/prompts', () => ({ readPrompts: async () => ['Our style'] }));
 
 const { addHomeByAddress, getHomeVideo } = await import('../../../src/server/mcp/homeVideos');
 const { addRoom } = await import('../../../src/server/listings/listings');
@@ -103,6 +102,16 @@ describe('the home video card', () => {
     expect(reply.structuredContent).toMatchObject({ status: 'making', average_minutes: 5 });
     expect(await prisma.listingVideo.findFirst({ where: { workspaceId: ws.id } })).toMatchObject({ durationS: 20 });
     expect(zillow.start).toHaveBeenCalledWith(expect.objectContaining({ id: ws.id }), LINK, true);
+  });
+
+  it('uses our chat prompt every time, and adds the style the user asked for', async () => {
+    const { ws, caller } = await setup();
+    const TEN = { ...ALL, length_seconds: 10 };
+    const prompts = async () => (await prisma.listingVideo.findMany({ where: { workspaceId: ws.id }, orderBy: { createdAt: 'asc' } })).map((v) => (v.props as { prompt: string }).prompt);
+    await click(caller, { zillow_url: LINK, style: 'Sunset mood.' }, TEN);
+    // The style of the last video does not come back.
+    await click(caller, { zillow_url: LINK }, TEN);
+    expect(await prompts()).toEqual([`${PRO_CHAT_PROMPT} Sunset mood.`, PRO_CHAT_PROMPT]);
   });
 
   it('keeps the suggested photo sets for the home page in the app', async () => {
