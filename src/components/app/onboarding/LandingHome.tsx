@@ -1,13 +1,13 @@
 'use client';
 
 import { Home } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useApi } from '../../../hooks/useApi';
 import { listingName } from '../../../lib/listingPhotos';
 import type { ListingDto } from '../../../types/business/listings';
 import { Checkbox } from '../../ui/Checkbox';
 import { importLink, removeLink } from '../videoBox/boxActions';
-import { patchDraft, readBox } from '../videoBox/boxStore';
+import { patchDraft } from '../videoBox/boxStore';
 import { useVideoBox } from '../videoBox/useVideoBox';
 
 const photosLine = (count: number): string => `${count} ${count === 1 ? 'photo' : 'photos'} ready`;
@@ -29,11 +29,6 @@ const LandingHomeCard = ({ ws, listings }: { ws: string; listings: readonly List
   const box = useVideoBox(ws, listings, () => undefined);
   /** The link she took out by unchecking, to bring back when she checks again. */
   const [parked, setParked] = useState<string | null>(null);
-  // A refresh while Zillow was answering keeps the link but loses the home. Asking again returns the same home.
-  useEffect(() => {
-    const { draft, link, linkError } = readBox(ws);
-    if (draft.url && !draft.linkId && !link && !linkError) void importLink(ws, draft.url);
-  }, [ws]);
   if (!parked && !box.linkBusy && !box.link && !box.linkError) return null;
 
   const confirm = (yes: boolean) => {

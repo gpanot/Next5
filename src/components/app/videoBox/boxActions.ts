@@ -59,6 +59,15 @@ export const takeLandingLink = (ws: string): void => {
   else writeBox(ws, { linkError: 'Open the home on Zillow, then copy that link.' });
 };
 
+/**
+ * A refresh, or a second tab (the sign-in email opens one), while the link was being sent keeps the link but loses
+ * its home. Asking again returns the same home.
+ */
+export const resumeLink = (ws: string): void => {
+  const { draft, link, linkError } = readBox(ws);
+  if (draft.url && !draft.linkId && !link && !linkError) void importLink(ws, draft.url);
+};
+
 /** Takes the link out of the box. Photos she already moved onto that home go with it. */
 export const removeLink = (ws: string): void => {
   writeBox(ws, { link: null, linking: false, linkError: null, draft: { ...readBox(ws).draft, url: '', linkId: null, sorted: false } });

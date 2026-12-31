@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
 import { useApi } from '../../../hooks/useApi';
+import { useListingImport } from '../../../hooks/useListingImport';
 import { useShallowPush } from '../../../hooks/useShallowPush';
 import { propertyListStore } from '../../../lib/localStore';
 import type { ListingDto } from '../../../types/business/listings';
@@ -45,6 +46,8 @@ export const PropertiesView = () => {
   const { value: param, set } = useListingParam();
   const collapsed = propertyListStore.useValue() === 'closed';
   const listings = data?.listings ?? [];
+  // An open property follows its own import. The cards follow theirs here, whoever started it (another tab, the chat).
+  useListingImport(listings.find((l) => l.importStatus === 'fetching' && l.id !== param) ?? null, refresh);
 
   if (loading && !data) return <LoadingProperties />;
   if (error && !data) return <ErrorState message={error} onRetry={refresh} />;

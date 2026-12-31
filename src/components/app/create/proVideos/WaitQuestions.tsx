@@ -49,7 +49,7 @@ const Question = ({ question, onAnswer, onSkip }: QuestionProps) => {
   );
 };
 
-/** Realtors: the sign-up questions, one at a time, once a video is being made. It stays until she is done, even if the video is ready first. */
+/** Realtors: the sign-up questions, one at a time, once a home is being imported or a video is being made. It stays until she is done, even if the wait ends first. */
 export const WaitQuestions = ({ making }: { making: boolean }) => {
   const workspace = useWorkspace().me?.workspace;
   const stored = waitQuestionsStore.useValue();

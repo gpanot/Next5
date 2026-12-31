@@ -6,6 +6,7 @@ import { parseZillowUrl } from '../../../lib/listingPhotos';
 import type { ListingDto } from '../../../types/business/listings';
 import { AppButton } from '../../ui/AppButton';
 import { Checkbox } from '../../ui/Checkbox';
+import { WaitQuestions } from '../create/proVideos/WaitQuestions';
 import { addPhotos, importLink, joinHomes, movePhoto, removeLink, removePhoto, retryPhoto } from './boxActions';
 import { clearBox, patchDraft, writeBox } from './boxStore';
 import { LinkRow } from './LinkRow';
@@ -75,6 +76,9 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
           />
         </div>
       </div>
+
+      {/* The first wait is the Zillow import. What she leaves open comes back while the video is made. */}
+      <WaitQuestions making={box.linkBusy} />
 
       {choosing && (
         <VideoOptionsDialog

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { isImportBusy, useListingImport } from '../../../hooks/useListingImport';
 import { PRO_MIN_PHOTOS } from '../../../lib/proVideo';
 import type { ListingDto } from '../../../types/business/listings';
-import { failLink, joinHomes, linkSettled, takeLandingLink } from './boxActions';
+import { failLink, joinHomes, linkSettled, resumeLink, takeLandingLink } from './boxActions';
 import { arrange, roomsOf, type BoxTile } from './boxModel';
 import { photoIds, restoreBox, useBoxState, type BoxState } from './boxStore';
 
@@ -22,6 +22,7 @@ export const useVideoBox = (ws: string, listings: readonly ListingDto[], onChang
   useEffect(() => restoreBox(ws, listings), [ws, listings]);
   // After the restore, so a link from the homepage wins over an old draft.
   useEffect(() => takeLandingLink(ws), [ws]);
+  useEffect(() => resumeLink(ws), [ws]);
 
   const loading = box.link && isImportBusy(box.link) && box.link.importStatus === 'fetching' ? box.link : null;
   useListingImport(loading, (result) => (result.error !== null ? failLink(ws, result.error) : linkSettled(ws, result.listing)));

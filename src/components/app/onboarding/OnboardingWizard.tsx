@@ -80,7 +80,8 @@ export const OnboardingWizard = ({ product }: { product: ProductLineDto }) => {
   }, [product, me]);
 
   const hasOtherStudio = Boolean(me.data && me.data.workspaces.length > 0);
-  const loading = token === undefined || verifying || (Boolean(token) && me.loading && !me.data);
+  // A finished studio is on its way to Home: no setup screen in between.
+  const loading = token === undefined || verifying || Boolean(workspace?.onboardingCompleted) || (Boolean(token) && me.loading && !me.data);
   const StepComponent = current > 1 && me.data ? (isBrand ? RealtorConfirmStep : STEPS[current - 2]) : null;
 
   // Back button: hide on first step, last step, and the Reviews screen (step 7)
