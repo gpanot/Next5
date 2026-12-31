@@ -166,7 +166,7 @@ describe('Claude connector flow', () => {
     expect(initBody.result.instructions).toContain('approval');
 
     const list = (await (await rpc(access, 'tools/list', {}, 2)).json()) as { result: { tools: Array<{ name: string; inputSchema: { properties?: Record<string, { enum?: unknown[] }> } }> } };
-    expect(list.result.tools.map((t) => t.name).sort()).toEqual(['add_home', 'add_to_calendar', 'get_approval_link', 'get_calendar', 'get_home_video', 'get_post_ideas', 'list_workspaces', 'make_home_video', 'request_slideshow_ideas', 'skip_ideas']);
+    expect(list.result.tools.map((t) => t.name).sort()).toEqual(['add_home', 'add_to_calendar', 'get_approval_link', 'get_calendar', 'get_home_video', 'get_post_ideas', 'list_workspaces', 'make_home_video', 'open_photo_step', 'request_slideshow_ideas', 'send_photo', 'skip_ideas']);
 
     // The chat offers exactly the lengths and formats of the app.
     const make = list.result.tools.find((t) => t.name === 'make_home_video')!.inputSchema.properties!;
