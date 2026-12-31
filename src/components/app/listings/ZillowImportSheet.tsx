@@ -18,7 +18,7 @@ type Props = {
 
 /**
  * "More photos from Zillow" for a property she already added. Adding a new property happens inline in
- * the create page (ListingPicker → ZillowLinkStep). Mount it only while open: each opening starts fresh.
+ * the create page (VideoBox). Mount it only while open: each opening starts fresh.
  */
 export const ZillowImportSheet = ({ resume, onClose, onDone }: Props) => {
   const [busy, setBusy] = useState(false);

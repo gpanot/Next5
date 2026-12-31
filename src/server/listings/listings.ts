@@ -128,15 +128,16 @@ export const addRoom = async (
   return prisma.postMaterial.update({ where: { id: material.id }, data: { r2Key: key } });
 };
 
-/** Adds several photos, a few at a time. A millisecond apart per photo keeps her order on the property. */
-export const addRooms = async (ws: Workspace, listingId: string, photos: readonly { load: () => Promise<Buffer>; label: string | null }[]): Promise<void> => {
+/** Adds several photos, a few at a time, and answers their ids. A millisecond apart per photo keeps her order on the property. */
+export const addRooms = async (ws: Workspace, listingId: string, photos: readonly { load: () => Promise<Buffer>; label: string | null }[]): Promise<string[]> => {
   const listing = await getListing(ws.id, listingId);
   const space = MAX_ROOMS_PER_LISTING - listing.materials.length;
   if (photos.length > space) {
     throw new HttpError(400, 'too_many_rooms', `A property can hold up to ${MAX_ROOMS_PER_LISTING} photos. You can add ${Math.max(0, space)} more.`);
   }
   const base = Date.now();
-  await mapLimit(photos.map((photo, i) => ({ photo, i })), 4, async ({ photo, i }) => addRoom(ws, listingId, await photo.load(), photo.label, new Date(base + i)));
+  const added = await mapLimit(photos.map((photo, i) => ({ photo, i })), 4, async ({ photo, i }) => addRoom(ws, listingId, await photo.load(), photo.label, new Date(base + i)));
+  return added.map((m) => m.id);
 };
 
 /** "Replace with your original": same slot and key, her file instead of the Zillow copy. */

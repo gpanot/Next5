@@ -12,7 +12,7 @@ type Ctx = { params: Promise<{ listingId: string; materialId: string }> };
 
 /** PUT — multipart: file. "Replace with your original": her file takes the place of an imported photo. */
 export const PUT = authedRoute(async (req, session, { params }: Ctx) => {
-  await enforceRateLimit(`rooms:${session.userId}`, 200, 86400);
+  await enforceRateLimit(`rooms:${session.userId}`, 600, 86400);
   const ws = await requireWorkspace(session.userId, 'brand');
   const { listingId, materialId } = await params;
   const file = (await readForm(req)).get('file');

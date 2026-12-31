@@ -45,29 +45,26 @@ export const PropertiesView = () => {
   }
   if (error && !data) return <ErrorState message={error} onRetry={refresh} />;
 
-  // No property yet: just the add form, full width.
-  if (listings.length === 0) {
-    return <BrandCreateFlow listings={[]} onRefresh={refresh} listingId={null} onSelect={(id) => set(id ?? NEW)} />;
-  }
-
-  // Landing (no ?listing=) shows the "Add a property" form; she picks a property from the list.
+  // Landing (no ?listing=) shows the video box; she picks a property from the list.
   const picked = param === null || param === NEW || param === LIST ? null : param;
-  // Phones show the form or property; "All properties" brings the list back.
-  const detailOpen = param !== LIST;
+  // Phones show the box or property; "All properties" brings the list back.
+  const detailOpen = param !== LIST || listings.length === 0;
+  // No property yet: the box alone. Same tree either way, so the first upload does not reset the box.
+  const hasList = listings.length > 0;
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[320px_minmax(0,1fr)]">
-      <div className={`lg:sticky lg:top-20 ${detailOpen ? 'hidden lg:block' : ''}`}>
+    <div className={`grid grid-cols-1 items-start gap-5 ${hasList ? 'lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[320px_minmax(0,1fr)]' : ''}`}>
+      {hasList && <div className={`lg:sticky lg:top-20 ${detailOpen ? 'hidden lg:block' : ''}`}>
         <PropertyList listings={listings} value={picked} onPick={set} onNew={() => set(NEW)} />
-      </div>
+      </div>}
       <div className={`min-w-0 flex-col gap-3 ${detailOpen ? 'flex' : 'hidden lg:flex'}`}>
-        <button
+        {hasList && <button
           type="button"
           onClick={() => set(LIST)}
           className="flex h-11 w-fit items-center gap-1 rounded-lg pr-2 text-[14px] font-medium text-app-muted transition-colors duration-200 hover:text-app-ink lg:hidden"
         >
           <ChevronLeft aria-hidden className="h-4 w-4" /> All properties
-        </button>
+        </button>}
         <BrandCreateFlow listings={listings} onRefresh={refresh} listingId={picked} onSelect={(id) => set(id ?? NEW)} />
       </div>
     </div>
