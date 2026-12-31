@@ -3,6 +3,7 @@ import {
   getEffectiveMonthlyUsdCents,
   getTermPriceUsdCents,
   getTermSavingsUsdCents,
+  priceSuffix,
   type Plan,
   type TermMonths,
 } from '../../../config/plans';
@@ -30,7 +31,7 @@ export const PlanCard = ({ plan, term }: PlanCardProps) => {
         <p className="text-[14px] font-medium text-app-muted">{productLabel} {plan.name} · <span className="text-app-accent">{plan.audience}</span></p>
         <p className="mt-2 flex items-baseline gap-1">
           <span className="text-[44px] font-semibold leading-none tabular-nums text-app-ink">{formatUsd(monthly)}</span>
-          <span className="text-[15px] text-app-muted">/mo</span>
+          <span className="text-[15px] text-app-muted">{priceSuffix(plan)}</span>
         </p>
         <p className="mt-2 min-h-5 text-[13px] text-app-muted">
           {term === 1 ? 'Billed monthly, prepaid' : `Billed ${formatUsd(total)} once a year`}

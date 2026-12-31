@@ -6,7 +6,6 @@ import { ApiError, apiFetch } from '../../../lib/apiClient';
 import { sessionTokenStore } from '../../../lib/localStore';
 import { REAL_ESTATE_HOME } from '../../marketing/shared/sitePaths';
 import { AppButton } from '../../ui/AppButton';
-import { Card, CardBody } from '../../ui/Card';
 
 // ─── Confirmation dialog ──────────────────────────────────────────────────────
 
@@ -68,7 +67,7 @@ const ConfirmDialog = ({ title, body, confirmLabel, confirmPhrase, onCancel, onC
   );
 };
 
-// ─── Danger zone card ─────────────────────────────────────────────────────────
+// ─── Danger zone ─────────────────────────────────────────────────────────
 
 type Dialog = 'account' | null;
 
@@ -95,31 +94,21 @@ export const DangerZoneCard = () => {
 
   return (
     <>
-      <Card>
-        <CardBody className="flex flex-col gap-4">
-          <p className="text-[16px] font-semibold text-app-ink">Danger zone</p>
-
-          {/* Delete account */}
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-red-200 bg-red-50/40 p-4">
-            <div className="flex flex-col gap-0.5">
-              <p className="text-[13px] font-medium text-red-700">Delete my account</p>
-              <p className="text-[12px] text-app-muted">
-                Permanently deletes all your data AND your account. This cannot be undone.
-              </p>
-            </div>
-            <AppButton
-              variant="danger"
-              size="sm"
-              className="mt-3 shrink-0 sm:mt-0 sm:ml-4"
-              onClick={() => { setError(null); setDialog('account'); }}
-            >
-              Delete account
-            </AppButton>
-          </div>
-
-          {error && <p className="text-[12px] text-red-600">{error}</p>}
-        </CardBody>
-      </Card>
+      <section aria-label="Danger zone" className="flex flex-col gap-1 px-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[12px] text-app-muted">
+            <span className="font-medium text-app-ink">Danger zone</span> · Deletes your account and all your data for good.
+          </p>
+          <button
+            type="button"
+            onClick={() => { setError(null); setDialog('account'); }}
+            className="min-h-11 shrink-0 rounded-lg px-2 text-[12px] font-medium text-app-danger transition-colors duration-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-danger"
+          >
+            Delete account
+          </button>
+        </div>
+        {error && <p className="text-[12px] text-app-danger">{error}</p>}
+      </section>
 
       {/* Confirmation dialogs */}
       {dialog === 'account' && (

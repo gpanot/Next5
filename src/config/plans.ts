@@ -22,6 +22,8 @@ export type Plan = {
   /** Who it is for, shown on plan cards. */
   audience: string;
   monthlyUsdCents: number;
+  /** The price is for one seat. Checkout sells one seat until team members ship. */
+  perSeat?: boolean;
   monthlyCredits: number;
   highRes: boolean;
   /** Post Kit: hook, caption, hashtags (and a product description on Shop) for every video. */
@@ -38,7 +40,7 @@ export type Plan = {
 
 /** Sold on the plan cards but not built yet: shown with a "Coming soon" tag. When one ships, move its text into the plan's features. */
 const COMING_SOON = {
-  members: 'Up to 10 members',
+  members: 'Add up to 10 members',
   tiktokAutoPost: 'Post on TikTok automatically',
   thumbnails: 'Thumbnails for your videos',
 } as const;
@@ -94,7 +96,8 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Pro',
     tagline: 'Videos and posts for your whole team.',
     audience: 'For brokerages and teams',
-    monthlyUsdCents: 49_900,
+    monthlyUsdCents: 24_900,
+    perSeat: true,
     monthlyCredits: 300,
     highRes: true,
     postKit: true,
@@ -202,6 +205,9 @@ export const isTopupId = (value: string): value is TopupId => value in TOPUPS;
 
 export const isTermMonths = (value: number): value is TermMonths =>
   (TERMS as readonly number[]).includes(value);
+
+/** Text after a monthly price: "/mo", or "/mo per seat" on plans sold by the seat. */
+export const priceSuffix = (plan: Plan): string => (plan.perSeat ? '/mo per seat' : '/mo');
 
 /** Full price for a prepaid term, in cents. Yearly = the discounted monthly price, rounded to a whole dollar, × 12. */
 export const getTermPriceUsdCents = (planId: PlanId, term: TermMonths): number => {

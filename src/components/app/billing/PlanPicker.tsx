@@ -8,6 +8,7 @@ import {
   getTermSavingsUsdCents,
   DEFAULT_TERM,
   plansForProduct,
+  priceSuffix,
   termLabel,
   type PlanId,
   type TermMonths,
@@ -45,7 +46,7 @@ export const PlanPicker = ({ open, product, currentPlanId, onClose, onChoose }: 
                   <p className="text-[16px] font-semibold text-app-ink">{plan.name}</p>
                   {isCurrent && <span className="text-[12px] text-app-muted">Current plan</span>}
                 </div>
-                <p className="text-[28px] font-semibold tabular-nums text-app-ink">{formatUsd(getEffectiveMonthlyUsdCents(plan.id, term))}<span className="text-[14px] font-normal text-app-muted">/mo</span></p>
+                <p className="text-[28px] font-semibold tabular-nums text-app-ink">{formatUsd(getEffectiveMonthlyUsdCents(plan.id, term))}<span className="text-[14px] font-normal text-app-muted">{priceSuffix(plan)}</span></p>
                 <p className="text-[13px] text-app-muted">{formatUsd(getTermPriceUsdCents(plan.id, term))} {termLabel(term).toLowerCase()}{savings > 0 ? ` · save ${formatUsd(savings)}` : ''}</p>
                 <ul className="flex flex-col gap-1.5 text-[13px] text-app-ink">
                   {plan.features.map((f) => <li key={f} className="flex gap-2"><Check aria-hidden className="mt-0.5 h-3.5 w-3.5 text-app-accent" /><PlanFeatureLabel feature={f} /></li>)}

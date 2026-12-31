@@ -5,7 +5,9 @@ import {
   getTermPriceUsdCents,
   getTermSavingsUsdCents,
   isTermMonths,
+  PLANS,
   plansForProduct,
+  priceSuffix,
   TERMS,
 } from '../../src/config/plans';
 import { packForCategory, shotsForProduct } from '../../src/config/shots';
@@ -16,8 +18,8 @@ describe('term pricing', () => {
     ['brand_starter', 1, 2_900],
     ['brand_starter', 12, 31_200], // $26.10/mo rounds to $26 × 12
     ['brand_pro', 12, 106_800], // $89 × 12
-    ['brand_agency', 1, 49_900],
-    ['brand_agency', 12, 538_800], // $449 × 12
+    ['brand_agency', 1, 24_900],
+    ['brand_agency', 12, 268_800], // $224 × 12
     ['shop_starter', 12, 52_800], // $44 × 12
     ['shop_pro', 12, 214_800], // $179 × 12
     ['shop_scale', 1, 39_900],
@@ -30,6 +32,10 @@ describe('term pricing', () => {
     expect(getTermSavingsUsdCents('brand_pro', 12)).toBe(12_000);
     expect(getEffectiveMonthlyUsdCents('brand_pro', 12)).toBe(8_900);
     expect(getTermSavingsUsdCents('brand_starter', 1)).toBe(0);
+  });
+
+  it('labels only the seat-based plan per seat', () => {
+    expect(Object.values(PLANS).filter((p) => priceSuffix(p) === '/mo per seat').map((p) => p.id)).toEqual(['brand_agency']);
   });
 
   it('computes price per video', () => {

@@ -81,7 +81,7 @@ export const describePaymentItem = (payment: Pick<Payment, 'purpose' | 'itemId'>
   if (planId && planId in PLANS) {
     const plan = PLANS[planId as PlanId];
     const product = plan.product === 'brand' ? 'Brand' : 'Shop';
-    return `${product} ${plan.name} · ${termLabel(Number(term))}`;
+    return `${product} ${plan.name}${plan.perSeat ? ' · 1 seat' : ''} · ${termLabel(Number(term))}`;
   }
   return payment.purpose === 'consumer_booking' ? 'Next5 Photos shoot' : payment.itemId;
 };

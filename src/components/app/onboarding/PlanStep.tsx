@@ -9,6 +9,7 @@ import {
   isPlanId,
   isTermMonths,
   plansForProduct,
+  priceSuffix,
   termLabel,
   type TermMonths,
 } from '../../../config/plans';
@@ -48,7 +49,7 @@ export const PlanStep = ({ product, advance }: StepProps) => {
         {plansForProduct(product).map((plan) => (
           <div key={plan.id} className={`flex flex-col gap-3 rounded-2xl border p-5 ${plan.id === urlPlan || (!isPlanId(urlPlan) && plan.mostPopular) ? 'border-app-accent ring-1 ring-app-accent' : 'border-app-line'}`}>
             <p className="text-[16px] font-semibold text-app-ink">{plan.name}</p>
-            <p className="text-[30px] font-semibold tabular-nums text-app-ink">{formatUsd(getEffectiveMonthlyUsdCents(plan.id, term))}<span className="text-[14px] font-normal text-app-muted">/mo</span></p>
+            <p className="text-[30px] font-semibold tabular-nums text-app-ink">{formatUsd(getEffectiveMonthlyUsdCents(plan.id, term))}<span className="text-[14px] font-normal text-app-muted">{priceSuffix(plan)}</span></p>
             <p className="text-[13px] text-app-muted">{plan.monthlyCredits} photos a month · {formatUsd(getTermPriceUsdCents(plan.id, term))} {termLabel(term).toLowerCase()}</p>
             <AppButton variant={plan.mostPopular ? 'primary' : 'secondary'} fullWidth onClick={() => setRequest({ purpose: 'subscription', planId: plan.id, termMonths: term })}>Choose {plan.name}</AppButton>
           </div>
