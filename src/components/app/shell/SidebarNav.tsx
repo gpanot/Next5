@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { formatShortDate } from '../../../lib/dates';
 import { BusinessLogo } from '../../marketing/shared/MarketingHeader';
+import { CreditsBadge } from './CreditsPill';
 import { StudioSwitcher } from './StudioSwitcher';
 import { useWorkspace } from './WorkspaceProvider';
 import { isActive, navFor, type NavItem } from './nav';
@@ -21,6 +22,7 @@ const NavLink = ({ item, active }: { item: NavItem; active: boolean }) => {
     >
       <Icon aria-hidden className="h-4.5 w-4.5" />
       {label}
+      {label === 'Billing' && <CreditsBadge />}
     </Link>
   );
 };

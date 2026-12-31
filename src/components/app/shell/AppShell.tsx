@@ -19,12 +19,13 @@ import { SidebarNav } from './SidebarNav';
 import { useWorkspace } from './WorkspaceProvider';
 import { VideoProgressPill } from '../listingVideos/VideoProgressPill';
 
-/** Header shortcut: realtors (brand) add a listing; shops create photos. */
+/** Header shortcut for shops. Realtors (brand) add a property from the list on their home. */
 const CreateButton = () => {
   const { product } = useWorkspace();
+  if (product === 'brand') return null;
   return (
     <Link href="/app/create" className="hidden h-9 items-center gap-1.5 rounded-xl bg-app-cta px-3 text-[13px] font-medium text-app-cta-ink transition-opacity duration-200 hover:opacity-90 sm:flex">
-      <Plus aria-hidden className="h-4 w-4" /> {product === 'brand' ? 'New property' : 'Create'}
+      <Plus aria-hidden className="h-4 w-4" /> Create
     </Link>
   );
 };

@@ -6,8 +6,32 @@ import { formatShortDate } from '../../../lib/dates';
 import { ProgressMeter } from '../../ui/ProgressMeter';
 import { useWorkspace } from './WorkspaceProvider';
 
-export const CreditsPill = () => {
+/** What is left to spend, as text, and whether this month's plan is nearly used up. */
+const useCreditsLeft = () => {
   const { me, product } = useWorkspace();
+  if (!me) return null;
+  const { balance, subscription } = me;
+  const monthly = subscription?.monthlyCredits ?? 0;
+  const label = balance.trial > 0 && balance.total === 0 ? `${balance.trial} free` : `${balance.total} ${product === 'brand' ? 'videos' : 'photos'}`;
+  return { label, dotClass: monthly && balance.plan < monthly * 0.2 ? 'bg-app-warning' : 'bg-app-success' };
+};
+
+/** The count beside Billing in the desktop sidebar. */
+export const CreditsBadge = () => {
+  const credits = useCreditsLeft();
+  if (!credits) return null;
+  return (
+    <span className="ml-auto flex shrink-0 items-center gap-1.5 text-[12px] font-medium tabular-nums text-app-ink">
+      <span className={`h-1.5 w-1.5 rounded-full ${credits.dotClass}`} aria-hidden />
+      {credits.label}
+    </span>
+  );
+};
+
+/** Phones and tablets: the count in the top bar, where there is no sidebar. */
+export const CreditsPill = () => {
+  const { me } = useWorkspace();
+  const credits = useCreditsLeft();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -23,21 +47,20 @@ export const CreditsPill = () => {
     };
   }, [open]);
 
-  if (!me) return null;
+  if (!me || !credits) return null;
   const { balance, subscription } = me;
   const monthly = subscription?.monthlyCredits ?? 0;
-  const label = balance.trial > 0 && balance.total === 0 ? `${balance.trial} free` : `${balance.total} ${product === 'brand' ? 'videos' : 'photos'}`;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative lg:hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="flex h-9 items-center gap-2 rounded-full border border-app-line bg-app-panel px-3 text-[13px] font-medium tabular-nums text-app-ink transition-colors duration-200 hover:bg-app-sunken"
       >
-        <span className={`h-2 w-2 rounded-full ${monthly && balance.plan < monthly * 0.2 ? 'bg-app-warning' : 'bg-app-success'}`} aria-hidden />
-        {label}
+        <span className={`h-2 w-2 rounded-full ${credits.dotClass}`} aria-hidden />
+        {credits.label}
       </button>
       {open && (
         <div className="absolute right-0 top-11 z-40 w-72 rounded-2xl border border-app-line bg-app-panel p-4 shadow-lg animate-fade-in">
