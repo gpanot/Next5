@@ -32,7 +32,6 @@ const toSubscriptionDto = (sub: Subscription | null): SubscriptionDto | null => 
 const answeredQuestions = (ws: StudioWorkspace): RealtorQuestionId[] => {
   const answers: Record<RealtorQuestionId, string | string[] | null> = {
     role: ws.obRole, listingCount: ws.listingCount, postingFrequency: ws.postingFrequency, contentStruggles: ws.contentStruggles,
-    contentExpectations: ws.contentExpectations, signupIntent: ws.signupIntent,
   };
   return REALTOR_QUESTION_IDS.filter((id) => (answers[id]?.length ?? 0) > 0);
 };

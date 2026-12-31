@@ -1,5 +1,4 @@
 import type { RealtorQuestionId } from '../../../types/business/me';
-import { INTENTS } from './IntentGoalsStep';
 
 export type RealtorQuestion = { id: RealtorQuestionId; label: string; /** Saved as a list, though she picks one. */ list?: boolean; options: readonly { value: string; label: string }[] };
 
@@ -40,17 +39,6 @@ export const REALTOR_QUESTIONS: readonly RealtorQuestion[] = [
       { value: 'consistency', label: 'Hard to stay consistent' },
     ],
   },
-  {
-    id: 'contentExpectations', label: 'What do you want from Next5?', list: true, options: [
-      { value: 'more_attention', label: 'Get more attention' },
-      { value: 'more_leads', label: 'Get more leads' },
-      { value: 'more_listings', label: 'Win more listings' },
-      { value: 'save_time', label: 'Save time' },
-      { value: 'look_pro', label: 'Look more professional' },
-      { value: 'stay_consistent', label: 'Post every day' },
-    ],
-  },
-  { id: 'signupIntent', label: 'Why did you sign up?', options: INTENTS },
 ];
 
 /** Reads the stored "workspaceId:questionId" list. Anything odd counts as empty. */

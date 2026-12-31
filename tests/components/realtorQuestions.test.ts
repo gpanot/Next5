@@ -8,10 +8,10 @@ describe('realtor questions', () => {
   });
 
   it('leaves out what was answered, and what was answered on this device in this workspace only', () => {
-    const ids = openQuestions('w1', ['role'], ['w1:listingCount', 'w2:signupIntent']).map((q) => q.id);
+    const ids = openQuestions('w1', ['role'], ['w1:listingCount', 'w2:contentStruggles']).map((q) => q.id);
     expect(ids).not.toContain('role');
     expect(ids).not.toContain('listingCount');
-    expect(ids).toContain('signupIntent');
+    expect(ids).toContain('contentStruggles');
   });
 
   it('reads odd storage as empty', () => {

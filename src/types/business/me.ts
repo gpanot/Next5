@@ -64,7 +64,7 @@ export type WorkspaceAngleDto = {
 };
 
 /** What we ask a realtor while her photos arrive or a video is being made. */
-export const REALTOR_QUESTION_IDS = ['role', 'listingCount', 'postingFrequency', 'contentStruggles', 'contentExpectations', 'signupIntent'] as const;
+export const REALTOR_QUESTION_IDS = ['role', 'listingCount', 'postingFrequency', 'contentStruggles'] as const;
 export type RealtorQuestionId = (typeof REALTOR_QUESTION_IDS)[number];
 
 export type WorkspaceDto = {
