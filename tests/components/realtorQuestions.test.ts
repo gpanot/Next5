@@ -7,11 +7,11 @@ describe('realtor questions', () => {
     expect(REALTOR_QUESTIONS.map((q) => q.id)).toEqual([...REALTOR_QUESTION_IDS]);
   });
 
-  it('leaves out what was answered, and what was skipped in this workspace only', () => {
-    const ids = openQuestions('w1', ['role'], ['w1:listingCount', 'w2:goals']).map((q) => q.id);
+  it('leaves out what was answered, and what was answered on this device in this workspace only', () => {
+    const ids = openQuestions('w1', ['role'], ['w1:listingCount', 'w2:signupIntent']).map((q) => q.id);
     expect(ids).not.toContain('role');
     expect(ids).not.toContain('listingCount');
-    expect(ids).toContain('goals');
+    expect(ids).toContain('signupIntent');
   });
 
   it('reads odd storage as empty', () => {

@@ -138,7 +138,7 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
       {pro.loadError && pro.videos.length === 0 && <ErrorState message={pro.loadError} onRetry={pro.refresh} />}
       <div ref={list} className="flex scroll-mt-20 flex-col gap-5 empty:hidden">
         {pro.videos.length > 0 && <ProVideoList videos={pro.videos} averageMs={pro.averageMs} failed={pro.failed} onRefresh={pro.refresh} />}
-        <WaitQuestions making={making} />
+        <WaitQuestions waiting={making} />
       </div>
 
       {adding && addingTo !== null && (

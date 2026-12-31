@@ -13,7 +13,6 @@
 export const MOTION_CSS = String.raw`
 @keyframes v3rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes v3pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
-@keyframes v3bump{0%,100%{transform:scale(1)}40%{transform:scale(1.05)}}
 @keyframes v3float{0%,100%{translate:0 0}50%{translate:0 -8px}}
 @keyframes v3ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--signal) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 @keyframes v3sheen{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(320%) skewX(-20deg)}}
@@ -45,8 +44,6 @@ export const MOTION_CSS = String.raw`
 
 /* hero: the player floats with the translate property; GSAP tilts it with transform */
 .v3tour{animation:v3float 6s ease-in-out 1.4s infinite;transform-style:preserve-3d}
-.v3side-card.done{animation:v3bump .5s var(--ease-out)}
-.v3steps-live li.ok .dot{animation:v3pop .35s var(--ease-out)}
 
 /* revealed blocks: only hover properties transition here, GSAP moves the rest */
 [data-reveal]{transition:translate .3s var(--ease-out),box-shadow .3s ease}

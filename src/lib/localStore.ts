@@ -70,7 +70,7 @@ export const lastProPromptStore = createLocalStore('next5-pro-prompt');
 export const postingTipsStore = createLocalStore('next5-posting-tips-dismissed');
 /** The Zillow link typed on the real estate homepage (written by home/v3/script.ts). The video box takes it once she has a studio. */
 export const landingLinkStore = createLocalStore('next5-landing-link');
-/** Questions asked while a video is being made that she answered or skipped here: a JSON list of "workspaceId:questionId". */
+/** Questions asked during a wait that she answered here: a JSON list of "workspaceId:questionId". */
 export const waitQuestionsStore = createLocalStore('next5-wait-questions');
 /** Step-1 details typed before an email check, so the magic link can finish setup without asking again. */
 export const onboardingDraftStore = createLocalStore('next5-onboarding-draft');

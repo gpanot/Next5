@@ -7,7 +7,8 @@ import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 
 type DialogProps = {
   open: boolean;
-  onClose: () => void;
+  /** Leave out for a dialog that must be answered: no close button, Escape or click outside. */
+  onClose?: () => void;
   title?: string;
   description?: string;
   className?: string;
@@ -27,7 +28,7 @@ export const Dialog = ({
   useLockBodyScroll(open);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !onClose) return;
     const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -64,14 +65,14 @@ export const Dialog = ({
             {title && <h2 className="text-[18px] font-semibold text-app-ink">{title}</h2>}
             {description && <p id="dialog-desc" className="mt-1 text-[13px] text-app-muted">{description}</p>}
           </div>
-          <button
+          {onClose && <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
             className="ml-4 flex h-8 w-8 items-center justify-center rounded-lg text-app-muted transition-colors hover:bg-app-sunken hover:text-app-ink focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:outline-none"
           >
             <X className="h-4 w-4" />
-          </button>
+          </button>}
         </div>
         <div className="p-6">{children}</div>
       </div>

@@ -5,8 +5,7 @@ import { CheckIcon, VolumeOffIcon, VolumeOnIcon, ZillowIcon } from './icons';
 /** Home videos made with Next5 on 2026-12-30, 20 seconds each. They play one after the other (script.ts). */
 const TOURS = ['tour-meridian', 'tour-bell', 'tour-nw78'] as const;
 
-function HeroDemo({ audience }: { audience: Audience }) {
-  const c = AUDIENCE_COPY[audience];
+function HeroDemo() {
   return (
     <div className="v3stage" data-intro="2" data-intro-lift="64" data-tilt-zone="">
       <div className="v3tour js-tour" data-tilt="">
@@ -31,32 +30,11 @@ function HeroDemo({ audience }: { audience: Audience }) {
           <div className="v3tour-bars" aria-hidden="true">
             {TOURS.map((name) => <span key={name}><i className="js-tour-bar" /></span>)}
           </div>
-
-          {/* ── Build animation (z-index:2, fades out on .done) ── */}
-          <div className="v3build js-build" aria-live="polite">
-            <div>
-              <h4>Making your video</h4>
-              <ul className="v3steps-live">
-                <li><i className="dot" /><span className="js-s0">{c.s0}</span></li>
-                <li><i className="dot" /><span>Picking the best photos</span></li>
-                <li><i className="dot" /><span>Putting it together</span></li>
-                <li><i className="dot" /><span>Your video is ready</span></li>
-              </ul>
-              {/* Progress bar — animated by JS via CSS custom property */}
-              <div className="v3progress" aria-hidden="true">
-                <div className="v3progress-bar js-progress-bar" />
-              </div>
-            </div>
-            <div className="v3thumbs js-thumbs">
-              <div /><div /><div /><div /><div /><div /><div /><div />
-            </div>
-          </div>
         </div>
       </div>
-      <div className="v3side-card v3timer">
+      <div className="v3side-card v3timer mini">
         <b>Time you spent</b>
         <div className="big-n">3 clicks</div>
-        <span>no filming, no editing, no captions to write</span>
       </div>
     </div>
   );
@@ -95,7 +73,7 @@ export function HeroSection({ audience }: { audience: Audience }) {
             <span className="v3src js-src">{c.src}</span>
           </div>
         </div>
-        <HeroDemo audience={audience} />
+        <HeroDemo />
       </div>
     </section>
   );

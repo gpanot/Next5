@@ -28,6 +28,12 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
   const box = useVideoBox(ws, listings, onRefresh);
   const [attest, setAttest] = useState(true);
   const [choosing, setChoosing] = useState(false);
+  // The questions are done: the video options open by themselves, as soon as the photos are in.
+  const [upNext, setUpNext] = useState(false);
+  if (upNext && attest && box.canMake) {
+    setUpNext(false);
+    setChoosing(true);
+  }
   const add = (files: File[]) => { if (attest && files.length > 0) addPhotos(ws, files); };
   const over = usePageDrop(add);
 
@@ -77,8 +83,8 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
         </div>
       </div>
 
-      {/* The first wait is the Zillow import. What she leaves open comes back while the video is made. */}
-      <WaitQuestions making={box.linkBusy} />
+      {/* A home in the box counts too, so a reload does not skip what is left. */}
+      <WaitQuestions waiting={box.linkBusy || box.link !== null} onDone={() => setUpNext(true)} />
 
       {choosing && (
         <VideoOptionsDialog

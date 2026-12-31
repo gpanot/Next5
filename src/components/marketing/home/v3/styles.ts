@@ -123,25 +123,7 @@ export const BASE_CSS = String.raw`
 .v3tour-bars{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;display:flex;gap:6px}
 .v3tour-bars span{flex:1;height:3px;border-radius:999px;background:rgba(255,255,255,.4);overflow:hidden;box-shadow:0 0 2px rgba(0,0,0,.3)}
 .v3tour-bars i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
-.v3build{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:24px;padding:20px 24px;background:var(--paper);transition:opacity .5s ease}
-.v3build>*{flex:1;min-width:0}
-.v3build.done{opacity:0;pointer-events:none}
-.v3build h4{margin:0 0 14px;font-size:15px;color:var(--ink);font-weight:700}
-.v3steps-live{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.v3steps-live li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);transition:color .3s ease}
-.v3steps-live li .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;position:relative}
-.v3steps-live li.on{color:var(--ink)}
-.v3steps-live li.on .dot{border-color:var(--signal);border-right-color:transparent;animation:v3spin .8s linear infinite}
-.v3steps-live li.ok{color:var(--ink)}
-.v3steps-live li.ok .dot{border-color:var(--ready);background:var(--ready)}
-.v3steps-live li.ok .dot::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @keyframes v3spin{to{transform:rotate(360deg)}}
-.v3thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.v3thumbs div{aspect-ratio:1;border-radius:6px;background:var(--soft);opacity:0;transform:scale(.9);transition:all .3s ease}
-.v3thumbs div.in{opacity:1;transform:none}
-/* Progress bar */
-.v3progress{margin-top:18px;height:4px;border-radius:999px;background:var(--soft);overflow:hidden}
-.v3progress-bar{height:100%;border-radius:999px;background:var(--signal);width:0%;transition:width .25s ease}
 /* Mute/unmute toggle button */
 .v3mute-btn{position:absolute;top:10px;right:10px;z-index:1;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.52);color:#fff;border:none;cursor:pointer;backdrop-filter:blur(4px);padding:0;transition:background .2s ease}
 .v3mute-btn:hover{background:rgba(0,0,0,.75)}
@@ -156,12 +138,10 @@ export const BASE_CSS = String.raw`
 .v3side-card b{color:var(--ink);display:block;font-size:13.5px;margin-bottom:2px;transition:font-size .3s ease,margin .3s ease}
 .v3timer .big-n{font-size:38px;font-weight:800;color:var(--ready);letter-spacing:-.04em;line-height:1.1;margin:2px 0;
   transition:font-size .3s ease,margin .3s ease}
-.v3timer > span{transition:opacity .3s ease,height .3s ease}
-/* Shrink card when video plays — display:inline-block lets it hug its content */
+/* Small card over the playing video: display:inline-block lets it hug its content */
 .v3side-card.mini{bottom:-14px;display:inline-block;width:auto!important;max-width:none;padding:8px 12px;border-radius:10px}
 .v3side-card.mini b{font-size:11px;margin-bottom:0;white-space:nowrap;display:block}
 .v3side-card.mini .big-n{font-size:20px;margin:0;white-space:nowrap;line-height:1.2}
-.v3side-card.mini > span{display:none}
 @media (max-width:900px){
   .v3stage{padding-bottom:0}
   .v3tour{width:auto;margin:0 -12px;padding:3px;border-radius:18px}
@@ -173,8 +153,6 @@ export const BASE_CSS = String.raw`
   .v3timer .big-n{font-size:30px}
   .v3side-card.mini .big-n{font-size:20px;white-space:nowrap}
 }
-@media (max-width:520px){.v3build{gap:14px;padding:12px 14px}.v3build h4{margin-bottom:8px;font-size:14px}.v3steps-live{gap:6px}.v3steps-live li{font-size:12px;gap:7px}.v3build .v3progress{margin-top:10px}
-  .v3build .v3thumbs{flex:.6;grid-template-columns:repeat(2,1fr)}}
 
 /* PAINS */
 .v3pains{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}

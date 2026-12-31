@@ -1,10 +1,9 @@
 import type { RealtorQuestionId } from '../../../types/business/me';
-import { SOURCES } from './AttributionStep';
-import { GOALS, INTENTS } from './IntentGoalsStep';
+import { INTENTS } from './IntentGoalsStep';
 
-export type RealtorQuestion = { id: RealtorQuestionId; label: string; multi?: boolean; options: readonly { value: string; label: string }[] };
+export type RealtorQuestion = { id: RealtorQuestionId; label: string; /** Saved as a list, though she picks one. */ list?: boolean; options: readonly { value: string; label: string }[] };
 
-/** Asked one at a time while a realtor waits for a video. The ids are the fields PATCH /api/app/onboarding/step saves. */
+/** Asked one at a time while a realtor waits for her photos or a video. The ids are the fields PATCH /api/app/onboarding/step saves. */
 export const REALTOR_QUESTIONS: readonly RealtorQuestion[] = [
   {
     id: 'role', label: 'What describes you best?', options: [
@@ -31,7 +30,7 @@ export const REALTOR_QUESTIONS: readonly RealtorQuestion[] = [
     ],
   },
   {
-    id: 'contentStruggles', label: 'What’s hard about your content right now?', multi: true, options: [
+    id: 'contentStruggles', label: 'What’s hard about your content right now?', list: true, options: [
       { value: 'no_time', label: 'No time to make content' },
       { value: 'no_ideas', label: 'I run out of ideas' },
       { value: 'camera_shy', label: 'I don’t like being on camera' },
@@ -42,7 +41,7 @@ export const REALTOR_QUESTIONS: readonly RealtorQuestion[] = [
     ],
   },
   {
-    id: 'contentExpectations', label: 'What do you want from Next5?', multi: true, options: [
+    id: 'contentExpectations', label: 'What do you want from Next5?', list: true, options: [
       { value: 'more_attention', label: 'Get more attention' },
       { value: 'more_leads', label: 'Get more leads' },
       { value: 'more_listings', label: 'Win more listings' },
@@ -52,8 +51,6 @@ export const REALTOR_QUESTIONS: readonly RealtorQuestion[] = [
     ],
   },
   { id: 'signupIntent', label: 'Why did you sign up?', options: INTENTS },
-  { id: 'attribution', label: 'How did you hear about us?', multi: true, options: SOURCES },
-  { id: 'goals', label: 'What do you expect from the platform?', multi: true, options: GOALS },
 ];
 
 /** Reads the stored "workspaceId:questionId" list. Anything odd counts as empty. */

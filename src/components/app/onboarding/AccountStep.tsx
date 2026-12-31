@@ -1,6 +1,7 @@
 'use client';
 
 import { MailCheck } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SIGN_UP_CONSENTS, hasSignUpConsents, type ConsentType } from '../../../config/consents';
 import { track } from '../../../lib/analytics';
@@ -11,11 +12,10 @@ import { AppButton } from '../../ui/AppButton';
 import { Field } from '../../ui/Field';
 import { SkeletonText } from '../../ui/Skeleton';
 import { TextInput } from '../../ui/TextInput';
-import { ConsentChecks } from './ConsentChecks';
 import { StepCard } from './StepCard';
 
 type AccountResponse = { status: 'session'; token: string } | { status: 'check_email' };
-type Draft = { product: ProductLineDto; firstName: string; /** Both boxes were checked before the email link was sent. */ agreed?: boolean };
+type Draft = { product: ProductLineDto; firstName: string; /** The agreement was shown before the email link was sent. */ agreed?: boolean };
 
 export type SignedInUser = { email: string; displayName: string | null };
 
@@ -63,6 +63,17 @@ const trackDone = (product: ProductLineDto): void => {
 
 const FIELD_ERRORS = ['invalid_email'];
 
+const LegalLink = ({ to, children }: { to: string; children: string }) => (
+  <Link href={`/legal/${to}`} target="_blank" className="underline transition-colors duration-200 hover:text-app-ink">{children}</Link>
+);
+
+/** What the "Continue" button agrees to (SIGN_UP_CONSENTS). No boxes to check. */
+const AgreementNotice = () => (
+  <p className="text-[12px] leading-relaxed text-app-muted">
+    By continuing, you agree to our <LegalLink to="terms">Terms</LegalLink>, <LegalLink to="privacy">Privacy Policy</LegalLink> and <LegalLink to="ai-and-face-data">AI & face data</LegalLink> notice. Your videos are made with AI and carry an AI label.
+  </p>
+);
+
 export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, consents, onSession }: AccountStepProps) => {
   const draft = readDraft(onboardingDraftStore.useValue(), product);
   const [form, setForm] = useState({ email: '' });
@@ -70,11 +81,10 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
   const [autoFailed, setAutoFailed] = useState(false);
-  const [terms, setTerms] = useState(false);
-  const [labels, setLabels] = useState(false);
   const isBrand = product === 'brand';
   const needsConsent = isBrand && !hasSignUpConsents(consents);
-  const agreed = isBrand && terms && labels;
+  // Continuing is agreeing: the button sits right under the notice.
+  const agreed = needsConsent;
   const autoStarted = useRef(false);
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -138,9 +148,9 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
   return (
     <form onSubmit={submit}>
       <StepCard
-        title={isBrand ? "Let\u2019s set up your Brand Studio" : "Let\u2019s set up your Shop Studio"}
+        title={isBrand ? "Let\u2019s make your first home video" : "Let\u2019s set up your Shop Studio"}
         sub={isBrand ? 'Takes a few seconds. No card needed.' : 'Takes about 3 minutes. No card needed.'}
-        footer={<AppButton type="submit" size="lg" loading={busy} disabled={needsConsent && !agreed}>{needsConsent ? 'Agree and continue' : 'Continue'}</AppButton>}
+        footer={<AppButton type="submit" size="lg" loading={busy}>Continue</AppButton>}
       >
         {linkFailed && !signedIn && <p role="alert" className="rounded-xl bg-app-sunken px-4 py-3 text-[14px] text-app-ink">That link has expired or was already used. Enter your email again and we’ll send a new one.</p>}
         {signedIn && (
@@ -156,7 +166,7 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
             </Field>
           )}
         </div>
-        {needsConsent && <ConsentChecks labels={labels} terms={terms} onLabels={setLabels} onTerms={setTerms} />}
+        {needsConsent && <AgreementNotice />}
         {error && !FIELD_ERRORS.includes(error.field ?? '') && <p role="alert" className="text-[14px] text-app-danger">{error.message}</p>}
       </StepCard>
     </form>
