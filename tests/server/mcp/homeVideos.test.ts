@@ -70,7 +70,7 @@ const send = async <T>(caller: Caller, method: string, name: string, params: obj
 };
 const call = (caller: Caller, name: string, args: object, capabilities: object = CARDS) => send<Reply>(caller, 'tools/call', name, { name, arguments: args }, capabilities);
 const data = (r: Reply) => JSON.parse(r.content![0]!.text) as Data;
-const ALL = { represents_home: true, length_seconds: 20, format: '16:9', quality: '720p' };
+const ALL = { represents_home: true, length_seconds: 20, format: '16:9' };
 /** Answers the card like a user: the questions, then every answer at once. */
 const click = async (caller: Caller, args: object, answers: object = ALL) => {
   const asked = data(await call(caller, 'make_home_video', args));
@@ -91,7 +91,7 @@ describe('the home video card', () => {
     expect((await readFile('src/server/mcp/videoCardHtml.generated.ts', 'utf8')) === (await buildCardFile())).toBe(true);
   });
 
-  it('asks four questions with only our options, then the answers start the video', async () => {
+  it('asks three questions with only our options, then the answers start the video', async () => {
     const { ws, caller } = await setup();
     const { asked, reply } = await click(caller, { zillow_url: LINK });
     expect(asked).toMatchObject({ status: 'questions', home: '1 Main St', can_pay: true });
@@ -99,7 +99,6 @@ describe('the home video card', () => {
       ['Do you represent this home, as its agent or owner?', ['Yes, I represent it', "No, I don't"]],
       ['How long should the video be?', PRO_DURATIONS.map((d) => `${d} seconds / ${creditsLabel(PRO_CREDITS[d])}`)],
       ['Which format do you want?', ['For Instagram and TikTok / Vertical 9:16', 'For YouTube and LinkedIn / Wide 16:9']],
-      ['Select the quality', ['720p - High Quality']],
     ]);
     expect(reply.structuredContent).toMatchObject({ status: 'making', average_minutes: 5 });
     expect(await prisma.listingVideo.findFirst({ where: { workspaceId: ws.id } })).toMatchObject({ durationS: 20 });
@@ -135,8 +134,8 @@ describe('the home video card', () => {
     const { caller, homeId } = await setup();
     await click(caller, { zillow_url: LINK });
     const { asked } = await click(caller, { zillow_url: LINK });
-    expect(asked.questions.map((q) => q.last_choice)).toEqual([undefined, 20, '16:9', undefined]);
-    expect((await click(caller, { home_id: homeId })).asked.questions).toHaveLength(3);
+    expect(asked.questions.map((q) => q.last_choice)).toEqual([undefined, 20, '16:9']);
+    expect((await click(caller, { home_id: homeId })).asked.questions).toHaveLength(2);
   });
 
   it('makes nothing when they do not represent it, an answer is missing, or it is not one of ours', async () => {

@@ -48,17 +48,17 @@ const homeView = async (ws: StudioWorkspace, listingId: string) => {
   };
 };
 
-const homeByAddress = (ws: StudioWorkspace, address: string): Promise<Listing | null> =>
+const homeByAddress = (ws: StudioWorkspace, address: string, newHomeId?: string): Promise<Listing | null> =>
   prisma.listing.findFirst({
-    where: { workspaceId: ws.id, archivedAt: null, importStatus: 'ready', label: { equals: cleanAddress(address), mode: 'insensitive' } },
+    where: { workspaceId: ws.id, archivedAt: null, importStatus: 'ready', ...(newHomeId ? { id: newHomeId } : { label: { equals: cleanAddress(address), mode: 'insensitive' } }) },
     orderBy: { createdAt: 'desc' },
   });
 
 /** Adds a home by its address, or finds it when it is already there. The user said they represent it. Free. */
-export async function addHomeByAddress(caller: McpCaller, address: string) {
+export async function addHomeByAddress(caller: McpCaller, address: string, newHomeId?: string) {
   const ws = await requireRealEstate(caller.userId);
-  const known = await homeByAddress(ws, address);
-  return homeView(ws, (known ?? (await createListing(ws, { label: cleanAddress(address), attest: true, visibleAiTag: false }))).id);
+  const known = await homeByAddress(ws, address, newHomeId);
+  return homeView(ws, (known ?? (await createListing(ws, { id: newHomeId, label: cleanAddress(address), attest: true, visibleAiTag: false }))).id);
 }
 
 const waitForImport = async (first: Listing): Promise<Listing> => {
@@ -84,8 +84,11 @@ const importHome = async (ws: StudioWorkspace, url: string): Promise<Listing> =>
 
 // ---------- make_home_video ----------
 
-/** A home the user asks a video of: one already in Next5, a Zillow link, or an address with the user's own photos. */
-export type HomeTarget = { homeId: string } | { zillowUrl: string } | { address: string };
+/**
+ * A home the user asks a video of: one already in Next5, a Zillow link, or an address with the user's own photos.
+ * `newHomeId`: the user gave no address, so `address` is only a name and the home is found by this id.
+ */
+export type HomeTarget = { homeId: string } | { zillowUrl: string } | { address: string; newHomeId?: string };
 export type VideoChoices = { duration: ProDuration; aspect: ProRatio };
 export type VideoOrder = VideoChoices & { target: HomeTarget; style?: string; askedAt: number };
 
@@ -153,7 +156,7 @@ const alreadyStarted = async (ws: StudioWorkspace, listingId: string, s: Setting
 
 /** The home, when it is already in Next5. */
 const knownHome = (ws: StudioWorkspace, target: HomeTarget): Promise<{ id: string } | null> => {
-  if ('address' in target) return homeByAddress(ws, target.address);
+  if ('address' in target) return homeByAddress(ws, target.address, target.newHomeId);
   const which = 'homeId' in target ? { id: target.homeId } : { zpid: parseZillowUrl(target.zillowUrl)?.zpid ?? '' };
   return prisma.listing.findFirst({ where: { workspaceId: ws.id, ...which }, select: { id: true } });
 };
@@ -196,7 +199,7 @@ export async function startHomeVideo(caller: McpCaller, order: VideoOrder) {
   const listing = 'zillowUrl' in target ? await importHome(ws, target.zillowUrl) : null;
   if (listing && (listing.importStatus !== 'ready' || Date.now() - since > IMPORT_WAIT_MS)) return { status: 'loading' as const, home: listing.label };
 
-  const homeId = listing?.id ?? ('homeId' in target ? target.homeId : 'address' in target ? (await addHomeByAddress(caller, target.address)).home_id : '');
+  const homeId = listing?.id ?? ('homeId' in target ? target.homeId : 'address' in target ? (await addHomeByAddress(caller, target.address, target.newHomeId)).home_id : '');
   const home = await getListing(ws.id, homeId);
   // The user can still add photos to their own home. One from Zillow with no photos is an error.
   if (!listing && roomsFor(home).length < PRO_MIN_PHOTOS) return { status: 'needs_photos' as const, home: home.label, homeId: home.id };

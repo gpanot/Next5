@@ -4,8 +4,8 @@ const LONGEST = PRO_DURATIONS[PRO_DURATIONS.length - 1];
 
 const CHAT = [
   { from: 'You', text: 'Make a video of this home. [your Zillow link]' },
-  { from: 'Claude', text: 'Do you represent this home? How long should the video be? Which format? Which quality?' },
-  { from: 'You', text: `Yes. ${LONGEST} seconds. For ${PRO_RATIO_USE['9:16'].replace(', ', ' and ')}. 720p.` },
+  { from: 'Claude', text: 'Do you represent this home? How long should the video be? Which format?' },
+  { from: 'You', text: `Yes. ${LONGEST} seconds. For ${PRO_RATIO_USE['9:16'].replace(', ', ' and ')}.` },
   { from: 'Claude', text: 'Your video is being made. It takes about 5 minutes.' },
   { from: 'You', text: 'Is my video ready?' },
   { from: 'Claude', text: 'Yes. Here is the link to watch it and download it.' },

@@ -26,7 +26,7 @@ const CLAUDE_STEPS: readonly GuideStep[] = [
 
 const FAQ = [
   { q: 'What does it cost?', a: `A video costs ${PRO_PRICE_LINE}. If a video fails, you get your credits back. Adding a home is free.` },
-  { q: 'Can I use my own photos?', a: `Yes. Give Claude the address of the home. A Next5 card opens in the chat, and you add your photos there. You need at least ${PRO_MIN_PHOTOS}. Photos you attach to your message do not reach Next5, so put them on the card.` },
+  { q: 'Can I use my own photos?', a: `Yes. Ask Claude for a video of your home and say you have photos. You can add the address, but you don’t have to. A Next5 card opens in the chat, and you add your photos there. You need at least ${PRO_MIN_PHOTOS}. Photos you attach to your message do not reach Next5, so put them on the card.` },
   { q: 'Will it post without asking me?', a: 'No. You get the video, and you choose where to post it.' },
   { q: 'Where do my videos go?', a: 'They stay in your Next5 account. The links in the chat stop working within a day, so open Next5 to find an older video.' },
   { q: 'Can I use it on my phone?', a: 'Yes, with Claude. Connect it on your computer first. Then open the Claude app on your phone and log in to the same account.' },

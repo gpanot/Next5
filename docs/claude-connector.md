@@ -4,12 +4,13 @@ Two jobs: make a home video (Real Estate workspace), and plan a week of posts (p
 
 ## Home videos
 
-> "Make a video of this home: <Zillow link>" → a Next5 card with four questions, one at a time → the video starts
+> "Make a video of this home: <Zillow link>" → a Next5 card with three questions, one at a time → the video starts
 > (1 credit for 10 seconds, 2 for 20) and the card gives the average time → the card shows the links when it is ready.
 
-> "Make a video of 12 Main St, I have my own photos" → the same card, with a place to add photos after the first question.
+> "Make a video of this home, I have my own photos" (the address is optional) → the same card, with a place to add photos after the
+> first question. Without an address, each request adds a new home named "New home, Dec 31".
 
-The questions, in order: do you represent this home (not for a `home_id`), length, format, quality. The last answer starts
+The questions, in order: do you represent this home (not for a `home_id`), length, format. The last answer starts
 the video. There is no final confirmation.
 
 | Tool | What it does | Cost |
@@ -39,13 +40,14 @@ the video. There is no final confirmation.
   opened again still finds its video.
 - **No credits**: checked before the first question. The card has a button to `/app/brand/billing`. Other apps get the link.
 - **Slow Zillow import** (over 30 s): the tool answers with a `continue_token`, and the next call keeps the answers.
-- Options come from `PRO_DURATIONS`, `PRO_RATIOS` and `PRO_QUALITIES` in `src/lib/proVideo.ts`. The app uses the same
-  lengths and formats. Check the photo limit and the model's own limits when adding one. `PRO_QUALITIES` is only a
-  label today: `museVideo.ts` always renders 720p, so a second quality must also be passed there.
+- Options come from `PRO_DURATIONS` and `PRO_RATIOS` in `src/lib/proVideo.ts`. The app uses the same
+  lengths and formats. Check the photo limit and the model's own limits when adding one. Quality is
+  not asked: `museVideo.ts` always renders 720p.
 - The last choice is marked "Last time". It is read from the latest Pro Video of the workspace, made in chat or in the app.
 - The tools always use the user's Real Estate workspace, whichever workspace the connection was made for.
-- **The user's own photos**: photos attached to the chat message are not received, because Claude does not send files to custom
-  connectors. The user adds them on the card instead (pick or drop), and they are saved on the home like photos uploaded in
+- **The user's own photos**: photos attached to the chat message are not received, because Claude sends files
+  only to connectors listed in its Connectors Directory that support
+  [file transfers](https://claude.com/docs/connectors/building/files), never to one added by URL. The user adds them on the card instead (pick or drop), and they are saved on the home like photos uploaded in
   Next5. A home with fewer than 2 photos also gets this step.
   - The card makes each photo smaller (2048 px JPEG), then sends it to `POST /api/mcp/photos`, 4 at a time. It signs in with a
     pass for one user and one home, valid 2 hours (`uploadTokens.ts`). The card may only reach that address because

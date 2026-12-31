@@ -3,12 +3,12 @@
 // Options come from src/lib/proVideo.ts, so chat and app always offer the same.
 
 import {
-  PRO_CREDITS, PRO_DURATIONS, PRO_QUALITIES, PRO_QUALITY_LABEL, PRO_RATIOS, PRO_RATIO_SHAPE, PRO_RATIO_USE, creditsLabel,
-  type ProDuration, type ProQuality, type ProRatio,
+  PRO_CREDITS, PRO_DURATIONS, PRO_RATIOS, PRO_RATIO_SHAPE, PRO_RATIO_USE, creditsLabel,
+  type ProDuration, type ProRatio,
 } from '../../lib/proVideo';
 import type { CardOption, CardQuestion } from '../../lib/videoCard';
 
-export type VideoAnswers = { represents?: boolean; duration?: ProDuration; aspect?: ProRatio; quality?: ProQuality };
+export type VideoAnswers = { represents?: boolean; duration?: ProDuration; aspect?: ProRatio };
 type StepKey = keyof VideoAnswers;
 type Step = { key: StepKey; question: string; argument: string; options: CardOption[] };
 
@@ -22,7 +22,6 @@ const STEPS: readonly Step[] = [
     key: 'aspect', argument: 'format', question: 'Which format do you want?',
     options: PRO_RATIOS.map((r) => ({ value: r, title: `For ${PRO_RATIO_USE[r].replace(', ', ' and ')}`, subtitle: PRO_RATIO_SHAPE[r] })),
   },
-  { key: 'quality', argument: 'quality', question: 'Select the quality', options: PRO_QUALITIES.map((q) => ({ value: q, title: PRO_QUALITY_LABEL[q] })) },
 ];
 
 /** A home already in Next5 was confirmed when it was added, so only a Zillow link gets the first question. */

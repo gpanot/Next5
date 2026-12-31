@@ -28,7 +28,7 @@ const { removeRoom } = await import('../../../src/server/listings/roomTrash');
 const route = await import('../../../app/api/mcp/photos/route');
 
 const ORIGIN = 'https://next5.test';
-const ANSWERS = { represents_home: true, length_seconds: 20, format: '16:9', quality: '720p' };
+const ANSWERS = { represents_home: true, length_seconds: 20, format: '16:9' };
 
 beforeEach(resetBusinessTables);
 afterAll(async () => { await rm(dir, { recursive: true, force: true }); await prisma.$disconnect(); });
@@ -80,7 +80,7 @@ describe('a video from the user\'s own photos', () => {
     const { ws, caller } = await setup();
     const { asked, step } = await openStep(caller);
     expect(asked).toMatchObject({ add_photos: true });
-    expect(asked.questions).toHaveLength(4);
+    expect(asked.questions).toHaveLength(3);
     expect(step).toMatchObject({ status: 'photos', home: '12 Main St', have: 0, min: 2, upload_url: `${ORIGIN}/api/mcp/photos` });
     const photos = await Promise.all(Array.from({ length: 20 }, (_, i) => jpeg(i * 10)));
     // Last one first: the order comes from the position, not from when a photo arrives.
@@ -110,6 +110,21 @@ describe('a video from the user\'s own photos', () => {
     expect(roomsFor(await homeOf(ws))).toHaveLength(0);
     await upload(step, photo);
     expect(roomsFor(await homeOf(ws))).toHaveLength(1);
+  });
+
+  it('needs no address: each request gets a home of its own, and opening it again finds the same one', async () => {
+    const { ws, caller } = await setup();
+    const first = await openStep(caller, {});
+    const second = await openStep(caller, {});
+    expect(first.asked).toMatchObject({ add_photos: true, home: expect.stringMatching(/^New home, /) });
+    for (const n of [0, 1]) await upload(first.step, await jpeg(n * 50), n);
+    const haves = await Promise.all([first, second].map(({ asked }) => call<CardPhotos>(caller, 'open_photo_step', { continue_token: asked.continue_token, represents_home: true })));
+    expect(haves.map((s) => s.have)).toEqual([2, 0]);
+    expect(await prisma.listing.count({ where: { workspaceId: ws.id } })).toBe(2);
+    // A card opened before this change still sends a quality.
+    expect(await call(caller, 'make_home_video', { continue_token: haves[0]!.continue_token, ...ANSWERS, quality: '720p' })).toMatchObject({ status: 'making' });
+    expect(await call(caller, 'get_home_video', { continue_token: first.asked.continue_token })).toMatchObject({ status: 'making' });
+    expect(await call(caller, 'get_home_video', { continue_token: second.asked.continue_token })).toMatchObject({ status: 'not_started' });
   });
 
   it('adds no home before they say they represent it', async () => {

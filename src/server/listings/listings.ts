@@ -60,13 +60,13 @@ export const getListing = async (workspaceId: string, listingId: string): Promis
  */
 export const createListing = async (
   ws: Workspace,
-  input: { label: string; attest: boolean; visibleAiTag: boolean },
+  input: { id?: string; label: string; attest: boolean; visibleAiTag: boolean },
 ): Promise<Listing> => {
   brandOnly(ws);
   const label = input.label.trim().slice(0, 120);
   if (!label) throw new HttpError(400, 'invalid_label', 'Give the property a name, like the street address.');
   if (!input.attest) throw new HttpError(400, 'attest_required', 'Confirm you represent this property.');
-  return prisma.listing.create({ data: { workspaceId: ws.id, label, visibleAiTag: input.visibleAiTag, attestedAt: new Date() } });
+  return prisma.listing.create({ data: { id: input.id, workspaceId: ws.id, label, visibleAiTag: input.visibleAiTag, attestedAt: new Date() } });
 };
 
 /** Home facts she types for an uploaded property (Zillow ones come from the import). */

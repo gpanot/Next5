@@ -4,18 +4,19 @@
 import { registerAppTool } from '@modelcontextprotocol/ext-apps/server';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { PRO_DURATIONS, PRO_PRICE_LINE, PRO_PROMPT_MAX, PRO_QUALITIES, PRO_RATIOS } from '../../lib/proVideo';
+import { PRO_DURATIONS, PRO_PRICE_LINE, PRO_PROMPT_MAX, PRO_RATIOS } from '../../lib/proVideo';
 import { addHomeFlow, getVideoFlow, makeVideoFlow, photoStepFlow, sendPhotoFlow } from './makeVideoFlow';
 import type { McpCaller } from './oauthStore';
 import { VIDEO_CARD_URI } from './videoCard';
 import type { VideoTokens } from './videoTokens';
 
 export const HOME_INSTRUCTIONS = `Home videos (real estate): a short cinematic tour made from a home's own photos.
-With a Zillow link: call make_home_video with zillow_url right away. Ask the user nothing first: Next5 shows a card in the chat with its own questions (do they represent the home, length, format, quality), and the card starts the video. Never ask those questions yourself unless the tool's answer tells you to, and never ask for a final confirmation.
-Without a Zillow link: call make_home_video with the address right away. The same card then has a place to add the user's own photos. Only ask for the address when you do not have it.
+With a Zillow link: call make_home_video with zillow_url right away. Ask the user nothing first: Next5 shows a card in the chat with its own questions (do they represent the home, length, format), and the card starts the video. Never ask those questions yourself unless the tool's answer tells you to, and never ask for a final confirmation.
+With the user's own photos: call make_home_video right away, with the address when they gave one. Never ask for an address: it is optional. The same card then has a place to add the photos.
+With no link, no address and no photos: ask the user for the Zillow link of the home, or if they have their own photos.
 A video costs ${PRO_PRICE_LINE}, given back if it fails.
 The card shows the average time and the finished video. Use get_home_video when they ask if it is ready.
-Photos attached to the chat do not reach Next5. When the user attached some, open the card and ask them to add the photos there.`;
+Photos attached to the chat do not reach Next5. When the user attached some, still call make_home_video, then ask them to add the same photos on the card.`;
 
 const FROM_QUESTIONS = 'What the user answered, sent with continue_token. Leave out otherwise.';
 
@@ -54,18 +55,17 @@ export function registerHomeTools(server: McpServer, caller: McpCaller, tokens: 
 
   registerAppTool(server, 'make_home_video', {
     title: 'Make a home video',
-    description: 'Makes a video of a home. Call it at once with zillow_url, or with address when the user has their own photos: Next5 shows the user a card with its own questions, takes their own photos when there is no Zillow link, then picks the best ones and starts the video. '
+    description: 'Makes a video of a home. Call it at once with zillow_url, or without it when the user has or attached their own photos (the address is optional): Next5 shows the user a card with its own questions, takes their own photos when there is no Zillow link, then picks the best ones and starts the video. '
       + 'Do not ask the user for settings or a confirmation first. Follow next_step in the result. '
       + `Can take up to a minute. Costs ${PRO_PRICE_LINE}, given back if it fails.`,
     inputSchema: z.object({
       zillow_url: z.string().max(500).optional().describe('The Zillow page of one home.'),
-      address: z.string().max(120).optional().describe('Street address of the home, when there is no Zillow link. The user adds their photos on the card.'),
+      address: z.string().max(120).optional().describe('Street address of the home, only when the user gave it and there is no Zillow link. Leave out otherwise, and do not ask for it.'),
       home_id: z.string().optional().describe('A home already in Next5, from add_home.'),
       style: z.string().max(PRO_PROMPT_MAX).optional().describe('Only when the user described how the video should look, in their words.'),
       represents_home: z.boolean().optional().describe(FROM_QUESTIONS),
       length_seconds: z.literal([...PRO_DURATIONS]).optional().describe(FROM_QUESTIONS),
       format: z.enum(PRO_RATIOS).optional().describe(FROM_QUESTIONS),
-      quality: z.enum(PRO_QUALITIES).optional().describe(FROM_QUESTIONS),
       continue_token: z.string().max(8_000).optional().describe('From an earlier result of this tool, copied exactly.'),
     }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
@@ -74,7 +74,7 @@ export function registerHomeTools(server: McpServer, caller: McpCaller, tokens: 
     zillowUrl: a.zillow_url, homeId: a.home_id, address: a.address, style: a.style, continueToken: a.continue_token,
     answers: {
       ...(a.represents_home === undefined ? {} : { represents: a.represents_home }),
-      ...(a.length_seconds ? { duration: a.length_seconds } : {}), ...(a.format ? { aspect: a.format } : {}), ...(a.quality ? { quality: a.quality } : {}),
+      ...(a.length_seconds ? { duration: a.length_seconds } : {}), ...(a.format ? { aspect: a.format } : {}),
     },
   }));
 

@@ -2,6 +2,7 @@
 // make_home_video, from the question to the video: our questions, then the video starts. No extra confirmation.
 // Our card (src/mcpCard) shows them with visible buttons. A chat app without cards asks the same ones in words.
 
+import { randomUUID } from 'node:crypto';
 import { getUiCapability } from '@modelcontextprotocol/ext-apps/server';
 import { CLIENT_CAPABILITIES_META_KEY, type CallToolResult, type ClientCapabilities, type ServerContext } from '@modelcontextprotocol/server';
 import { PRO_MIN_CREDITS, PRO_MIN_PHOTOS, creditsLabel } from '../../lib/proVideo';
@@ -99,11 +100,14 @@ const onToken = async (chat: Chat, token: string, given: VideoAnswers): Promise<
   return start(chat, { ...state, answers: given });
 };
 
+const newHomeName = () => `New home, ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+
 const targetOf = (args: MakeVideoArgs): HomeTarget => {
   if (args.homeId?.trim()) return { homeId: args.homeId.trim() };
   if (args.zillowUrl?.trim()) return { zillowUrl: args.zillowUrl.trim() };
   if (args.address?.trim()) return { address: args.address.trim() };
-  throw new HttpError(400, 'home_required', 'Ask the user for the Zillow link of the home, or its address when they have their own photos.');
+  // Only photos, no address: a new home of its own, so photos of two homes never mix.
+  return { address: newHomeName(), newHomeId: randomUUID() };
 };
 
 export const makeVideoFlow = (chat: Chat, args: MakeVideoArgs): Promise<CallToolResult> => guarded(async () => (
@@ -126,7 +130,7 @@ export const photoStepFlow = (chat: Chat, token: string, origin: string, represe
   const state = await readToken(chat, token);
   if ('zillowUrl' in state.target) throw new HttpError(400, 'has_link', 'The photos of this home come from Zillow.');
   if ('address' in state.target && !represents) return okCard({ status: 'not_possible', message: NOT_THEIRS });
-  const homeId = 'homeId' in state.target ? state.target.homeId : (await addHomeByAddress(chat.caller, state.target.address)).home_id;
+  const homeId = 'homeId' in state.target ? state.target.homeId : (await addHomeByAddress(chat.caller, state.target.address, state.target.newHomeId)).home_id;
   const step = await openPhotoStep(chat.caller, homeId, origin);
   if (done) await tagPhotosLater(chat.caller, homeId);
   return okCard({ status: 'photos', ...step, continue_token: await chat.tokens.mint({ ...state, target: { homeId } }, chat.ctx) });

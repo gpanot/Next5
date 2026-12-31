@@ -15,11 +15,6 @@ export const PRO_RATIO_SHAPE: Record<ProRatio, string> = { '9:16': 'Vertical 9:1
 export const PRO_DURATIONS = [10, 20] as const;
 export type ProDuration = (typeof PRO_DURATIONS)[number];
 
-/** What the model renders (museVideo.ts). The chat connector asks for it, so a second quality only needs a line here. */
-export const PRO_QUALITIES = ['720p'] as const;
-export type ProQuality = (typeof PRO_QUALITIES)[number];
-export const PRO_QUALITY_LABEL: Record<ProQuality, string> = { '720p': '720p - High Quality' };
-
 /** What one video costs. The app, the chat connector and the charge itself all read it here. */
 export const PRO_CREDITS: Record<ProDuration, number> = { 10: 1, 20: 2 };
 /** The cheapest video: with less than this, nothing can be made. */
@@ -44,5 +39,3 @@ export const maxProPhotos = (duration: ProDuration): number => Math.min(MODEL_MA
 
 export const isProRatio = (v: unknown): v is ProRatio => PRO_RATIOS.includes(v as ProRatio);
 export const isProDuration = (v: unknown): v is ProDuration => PRO_DURATIONS.includes(v as ProDuration);
-
-export const isProQuality = (v: unknown): v is ProQuality => PRO_QUALITIES.includes(v as ProQuality);
