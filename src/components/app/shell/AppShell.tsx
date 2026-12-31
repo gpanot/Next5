@@ -36,6 +36,8 @@ type PageFrameProps = {
   children: ReactNode;
   /** Show the studio switcher on phones (the sidebar has it on desktop). */
   studioSwitcher?: boolean;
+  /** Page tabs shown beside the title. They take the title's place on phones, where there is no room for both. */
+  tabs?: ReactNode;
   /** A step tracker shown in the top bar (wizards). */
   progress?: ReactNode;
   /** Use the whole pane instead of a centered column. */
@@ -43,10 +45,12 @@ type PageFrameProps = {
 };
 
 /** Page chrome inside the shell: title row, credits pill, banner, content. */
-export const AppPage = ({ title, actions, children, studioSwitcher = false, progress, wide = false }: PageFrameProps) => (
+export const AppPage = ({ title, actions, children, studioSwitcher = false, tabs, progress, wide = false }: PageFrameProps) => (
   <div className="flex min-w-0 flex-1 flex-col">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-app-line bg-app-bg/90 px-5 backdrop-blur-md sm:px-8">
-      <h1 className="truncate text-[20px] font-semibold text-app-ink sm:text-[22px]">{title}</h1>
+      <h1 className={`truncate text-[20px] font-semibold text-app-ink sm:text-[22px] ${tabs ? 'max-sm:sr-only' : ''}`}>{title}</h1>
+      {/* Sits on the header's bottom line, so the picked tab underlines it. */}
+      {tabs && <div className="-mb-px mr-auto min-w-0 self-end sm:ml-3">{tabs}</div>}
       {progress && <div className="flex min-w-0 flex-1 justify-center">{progress}</div>}
       <div className="flex shrink-0 items-center gap-2">
         {actions}

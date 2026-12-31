@@ -11,9 +11,12 @@ const LISTING_TABS = [
   { value: 'library', label: 'Library' },
 ] as const;
 
+/** Shown in the top bar of Home, beside the title. */
+export const BrandHomeTabs = () => <UrlTabs tabs={LISTING_TABS} defaultTab="properties" className="h-16" />;
+
 /**
  * Realtors' Home: Properties (each home and what was made from it) and Library (everything made) share one page,
- * switched by ?tab=. The old ?tab=listing links land on Properties.
+ * switched by ?tab= (BrandHomeTabs). The old ?tab=listing links land on Properties.
  */
 export const BrandListings = () => {
   const params = useSearchParams();
@@ -27,10 +30,5 @@ export const BrandListings = () => {
     next.set('tab', 'properties');
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   }, [params, router, pathname]);
-  return (
-    <>
-      <UrlTabs tabs={LISTING_TABS} defaultTab="properties" />
-      {tab === 'library' ? <LibraryView /> : <PropertiesView />}
-    </>
-  );
+  return tab === 'library' ? <LibraryView /> : <PropertiesView />;
 };

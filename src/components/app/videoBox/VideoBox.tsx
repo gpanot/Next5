@@ -61,7 +61,7 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
           />
         </div>
         <AppButton size="lg" className="order-last min-h-14 sm:order-none sm:min-h-[70px] sm:px-8 sm:text-[16px]" disabled={!attest || !box.canMake} iconLeft={<Play className="h-4 w-4" />} onClick={() => setChoosing(true)}>Make my video</AppButton>
-        <div className="flex min-w-0 flex-col gap-3 sm:col-span-2">
+        <div className="min-w-0 sm:col-span-2">
           <PhotosRow
             box={box}
             disabled={!attest}
@@ -71,8 +71,8 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
             onMove={(id, overId) => movePhoto(ws, id, overId)}
             onAddress={(address) => patchDraft(ws, { address })}
             onJoin={() => void joinHomes(ws)}
+            confirm={<Checkbox checked={attest} onChange={confirm} className="min-h-6 items-center max-sm:gap-2" label={<span className="mt-0.5 block text-[13px] sm:text-[14px]">{attest ? 'I represent this property.' : 'I represent this property. Check this to add a link or photos.'}</span>} />}
           />
-          <Checkbox checked={attest} onChange={confirm} className="min-h-6 px-3" label={attest ? 'I represent this property.' : 'I represent this property. Check this to add a link or photos.'} />
         </div>
       </div>
 
