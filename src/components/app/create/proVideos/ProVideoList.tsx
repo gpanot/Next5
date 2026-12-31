@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PRO_CREDITS, creditsLabel, isProDuration } from '../../../../lib/proVideo';
 import type { ListingVideoDto } from '../../../../types/business/listingVideos';
 import type { ProAverages, ProVideoDto } from '../../../../types/business/proVideos';
 import { DownloadLink, VideoFrame } from '../../listingVideos/VideoFrame';
@@ -16,6 +17,8 @@ type Props = { videos: ProVideoDto[]; averageMs: ProAverages | null; failed: Fai
 
 const expectedOf = (video: ListingVideoDto, averageMs: ProAverages | null): number | undefined =>
   (video.durationS === 10 || video.durationS === 20 ? averageMs?.[video.durationS] : null) ?? undefined;
+
+const priceOf = ({ durationS }: ListingVideoDto): string => creditsLabel(PRO_CREDITS[isProDuration(durationS) ? durationS : 10]);
 
 /** The Pro Videos of this home, newest first, including the ones being made. */
 export const ProVideoList = ({ videos, averageMs, failed, onRefresh }: Props) => {
@@ -34,7 +37,7 @@ export const ProVideoList = ({ videos, averageMs, failed, onRefresh }: Props) =>
             </div>
             <div className="flex items-center justify-between gap-2">
               <div className={`flex min-w-0 flex-wrap items-center gap-x-1 text-[12px] ${video.status === 'failed' ? 'text-app-danger' : 'text-app-muted'}`}>
-                <span>{video.status === 'failed' ? 'Your credit is back. Try again or change the photos.' : `${video.durationS} s · ${video.aspect}`}</span>
+                <span>{video.status === 'failed' ? 'You were not charged. Try again or change the photos.' : `${video.durationS} s · ${video.aspect}`}</span>
                 {video.prompt && (
                   <button
                     type="button"
@@ -50,7 +53,7 @@ export const ProVideoList = ({ videos, averageMs, failed, onRefresh }: Props) =>
             </div>
             {video.status === 'failed' && (
               <RetryButton
-                price={"1 credit"}
+                price={priceOf(video)}
                 loading={failed.acting?.id === video.id && failed.acting.kind === 'retry'}
                 disabled={failed.acting !== null}
                 onClick={() => failed.retry(video.id)}

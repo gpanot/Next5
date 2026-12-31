@@ -8,7 +8,7 @@ import { after } from 'next/server';
 import type { ListingVideo, PostMaterial, Prisma, Workspace } from '@prisma/client';
 import sharp from 'sharp';
 import { prisma } from '../../lib/db';
-import { PRO_DURATIONS, PRO_MIN_PHOTOS, PRO_PRESET, PRO_PROMPT_MAX, isProDuration, isProRatio, maxProPhotos } from '../../lib/proVideo';
+import { PRO_CREDITS, PRO_DURATIONS, PRO_MIN_PHOTOS, PRO_PRESET, PRO_PROMPT_MAX, isProDuration, isProRatio, maxProPhotos } from '../../lib/proVideo';
 import { getPresignedUrl, uploadToR2 } from '../../lib/r2';
 import type { ProAverages, ProVideosResponse, StartProVideoBody } from '../../types/business/proVideos';
 import { recordCost } from '../costs/ledger';
@@ -232,7 +232,7 @@ export const advanceProVideosLater = (rows: readonly Pick<ListingVideo, 'id' | '
 /** The failed video is not there any more: removed or already tried again, maybe from another page. */
 export const failedVideoGone = (): HttpError => new HttpError(404, 'video_not_found', 'This video is no longer in your list. Refresh the page.');
 
-/** Starts one Pro Video and returns its row. It costs 1 credit, given back if it fails.
+/** Starts one Pro Video and returns its row. It costs PRO_CREDITS for its length, given back if it fails.
  * `replaces`: a failed video this one takes the place of. It goes in the same transaction, so a double tap starts one video,
  * and a short balance keeps the failed one. */
 export const startProVideo = async (ws: Workspace, listingId: string, body: Record<string, unknown>, replaces?: string): Promise<ListingVideo> => {
@@ -245,7 +245,7 @@ export const startProVideo = async (ws: Workspace, listingId: string, body: Reco
       if (count === 0) throw failedVideoGone();
     }
     return [await tx.listingVideo.create({ data: { workspaceId: ws.id, listingId, preset: PRO_PRESET, durationS: input.duration, props: asJson(input) } })];
-  });
+  }, PRO_CREDITS[input.duration]);
   if (!row) throw new Error('The video row was not created');
   after(() => makeVideo(row, photos));
   return row;

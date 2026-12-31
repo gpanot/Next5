@@ -1,6 +1,6 @@
 import { createMcpHandler, isLegacyRequest, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
 import { CORS_HEADERS, preflight, unauthorized } from '../../../src/server/mcp/oauthHttp';
-import { resolveAccessToken, type McpCaller } from '../../../src/server/mcp/oauthStore';
+import { publicOrigin, resolveAccessToken, type McpCaller } from '../../../src/server/mcp/oauthStore';
 import { createNext5Server } from '../../../src/server/mcp/server';
 
 // get_post_ideas may write a new batch of ideas (the Content page's route allows 300 s too).
@@ -8,7 +8,7 @@ export const maxDuration = 300;
 
 /** Chat apps on MCP 2025-11-25 and before (`initialize` first). They cannot show our forms. */
 async function answerOlder(req: Request, caller: McpCaller): Promise<Response> {
-  const server = createNext5Server(caller);
+  const server = createNext5Server(caller, publicOrigin(req));
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   try {
@@ -22,7 +22,7 @@ async function answerOlder(req: Request, caller: McpCaller): Promise<Response> {
 
 /** MCP 2026-07-28: every request stands alone, and a tool can ask the user questions. */
 const answerCurrent = (req: Request, caller: McpCaller): Promise<Response> =>
-  createMcpHandler(() => createNext5Server(caller), { legacy: 'reject', responseMode: 'json' }).fetch(req);
+  createMcpHandler(() => createNext5Server(caller, publicOrigin(req)), { legacy: 'reject', responseMode: 'json' }).fetch(req);
 
 /**
  * /api/mcp — Next5 for Claude: a stateless MCP server over HTTP (JSON responses). Every request carries a bearer token

@@ -3,7 +3,7 @@
 // Options come from src/lib/proVideo.ts, so chat and app always offer the same.
 
 import {
-  PRO_CREDITS, PRO_DURATIONS, PRO_QUALITIES, PRO_QUALITY_LABEL, PRO_RATIOS, PRO_RATIO_SHAPE, PRO_RATIO_USE,
+  PRO_CREDITS, PRO_DURATIONS, PRO_QUALITIES, PRO_QUALITY_LABEL, PRO_RATIOS, PRO_RATIO_SHAPE, PRO_RATIO_USE, creditsLabel,
   type ProDuration, type ProQuality, type ProRatio,
 } from '../../lib/proVideo';
 import type { CardOption, CardQuestion } from '../../lib/videoCard';
@@ -12,19 +12,17 @@ export type VideoAnswers = { represents?: boolean; duration?: ProDuration; aspec
 type StepKey = keyof VideoAnswers;
 type Step = { key: StepKey; question: string; argument: string; options: CardOption[] };
 
-const credits = `${PRO_CREDITS} credit${PRO_CREDITS === 1 ? '' : 's'}`;
-
 const STEPS: readonly Step[] = [
   {
     key: 'represents', argument: 'represents_home', question: 'Do you represent this home, as its agent or owner?',
     options: [{ value: true, title: 'Yes, I represent it' }, { value: false, title: "No, I don't" }],
   },
-  { key: 'duration', argument: 'length_seconds', question: 'How long should the video be?', options: PRO_DURATIONS.map((d) => ({ value: d, title: `${d} seconds` })) },
+  { key: 'duration', argument: 'length_seconds', question: 'How long should the video be?', options: PRO_DURATIONS.map((d) => ({ value: d, title: `${d} seconds`, subtitle: creditsLabel(PRO_CREDITS[d]) })) },
   {
     key: 'aspect', argument: 'format', question: 'Which format do you want?',
     options: PRO_RATIOS.map((r) => ({ value: r, title: `For ${PRO_RATIO_USE[r].replace(', ', ' and ')}`, subtitle: PRO_RATIO_SHAPE[r] })),
   },
-  { key: 'quality', argument: 'quality', question: 'Select the quality', options: PRO_QUALITIES.map((q) => ({ value: q, title: `${PRO_QUALITY_LABEL[q]} (${credits})` })) },
+  { key: 'quality', argument: 'quality', question: 'Select the quality', options: PRO_QUALITIES.map((q) => ({ value: q, title: PRO_QUALITY_LABEL[q] })) },
 ];
 
 /** A home already in Next5 was confirmed when it was added, so only a Zillow link gets the first question. */

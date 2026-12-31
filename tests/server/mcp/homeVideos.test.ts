@@ -1,11 +1,16 @@
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../../src/lib/db';
-import { PRO_DURATIONS } from '../../../src/lib/proVideo';
+import { PRO_CREDITS, PRO_DURATIONS, creditsLabel } from '../../../src/lib/proVideo';
 import type { CardQuestion } from '../../../src/lib/videoCard';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
+const dir = await mkdtemp(join(tmpdir(), 'next5-home-videos-'));
+process.env.NEXT5_STORAGE = 'local';
+process.env.NEXT5_STORAGE_DIR = dir;
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), after: () => undefined }));
 const suggest = vi.hoisted(() => vi.fn());
 vi.mock('../../../src/server/proVideo/batches', () => ({ suggestBatches: suggest }));
@@ -16,6 +21,7 @@ vi.mock('../../../src/server/proVideo/prompts', () => ({ readPrompts: async () =
 
 const { addHomeByAddress, getHomeVideo } = await import('../../../src/server/mcp/homeVideos');
 const { addRoom } = await import('../../../src/server/listings/listings');
+const { readSets } = await import('../../../src/server/proVideo/savedSets');
 const { createNext5Server } = await import('../../../src/server/mcp/server');
 
 beforeEach(async () => {
@@ -26,7 +32,7 @@ beforeEach(async () => {
     return { sets: Object.fromEntries(PRO_DURATIONS.map((d) => [d, { batches, checked: true }])) };
   });
 });
-afterAll(() => prisma.$disconnect());
+afterAll(async () => { await rm(dir, { recursive: true, force: true }); await prisma.$disconnect(); });
 
 const setup = async (photos = 2) => {
   const ws = await createTestWorkspace('brand');
@@ -91,13 +97,38 @@ describe('the home video card', () => {
     expect(asked).toMatchObject({ status: 'questions', home: '1 Main St', can_pay: true });
     expect(asked.questions.map((q) => [q.question, q.options.map((o) => [o.title, o.subtitle].filter(Boolean).join(' / '))])).toEqual([
       ['Do you represent this home, as its agent or owner?', ['Yes, I represent it', "No, I don't"]],
-      ['How long should the video be?', PRO_DURATIONS.map((d) => `${d} seconds`)],
+      ['How long should the video be?', PRO_DURATIONS.map((d) => `${d} seconds / ${creditsLabel(PRO_CREDITS[d])}`)],
       ['Which format do you want?', ['For Instagram and TikTok / Vertical 9:16', 'For YouTube and LinkedIn / Wide 16:9']],
-      ['Select the quality', ['720p - High Quality (1 credit)']],
+      ['Select the quality', ['720p - High Quality']],
     ]);
     expect(reply.structuredContent).toMatchObject({ status: 'making', average_minutes: 5 });
     expect(await prisma.listingVideo.findFirst({ where: { workspaceId: ws.id } })).toMatchObject({ durationS: 20 });
     expect(zillow.start).toHaveBeenCalledWith(expect.objectContaining({ id: ws.id }), LINK, true);
+  });
+
+  it('keeps the suggested photo sets for the home page in the app', async () => {
+    const { ws, caller, homeId } = await setup();
+    expect(await readSets(ws, homeId)).toBeNull();
+    await click(caller, { zillow_url: LINK });
+    const saved = await readSets(ws, homeId);
+    expect(saved).toMatchObject({ aspect: '16:9', duration: 20 });
+    expect(saved?.sets[20].batches[0]?.photoIds).toHaveLength(2);
+    expect(saved?.fromVideo).toBeUndefined();
+    // A home whose sets were never kept shows the photos of its last video.
+    await rm(dir, { recursive: true, force: true });
+    expect(await readSets(ws, homeId)).toMatchObject({ duration: 20, fromVideo: true, sets: { 10: { batches: [] }, 20: { batches: [{ photoIds: saved?.sets[20].batches[0]?.photoIds }] } } });
+  });
+
+  it('needs 2 credits for 20 seconds: with 1 left, only 10 seconds can start', async () => {
+    const { ws, caller } = await setup();
+    const credits = await import('../../../src/server/credits/ledger');
+    const one = vi.spyOn(credits, 'getBalance').mockResolvedValue({ byBucket: { trial: 1 } } as Awaited<ReturnType<typeof credits.getBalance>>);
+    const { asked, reply } = await click(caller, { zillow_url: LINK });
+    expect(asked.can_pay).toBe(true);
+    expect(data(reply)).toMatchObject({ status: 'no_credits', needed: 2, available: 1 });
+    expect(await videos(ws.id)).toBe(0);
+    expect(data((await click(caller, { zillow_url: LINK }, { ...ALL, length_seconds: 10 })).reply)).toMatchObject({ status: 'making' });
+    one.mockRestore();
   });
 
   it('shows the last choice, and skips the first question for a home already in Next5', async () => {

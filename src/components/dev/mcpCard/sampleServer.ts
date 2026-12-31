@@ -4,6 +4,7 @@ import type { CardData, CardQuestion, CardQuestions } from '../../../lib/videoCa
 
 export const CASES = {
   normal: 'Normal',
+  ownPhotos: 'Own photos',
   noCredits: 'No credits',
   slowZillow: 'Slow Zillow',
   failed: 'Video fails',
@@ -24,11 +25,13 @@ export const createSampleServer = (sample: Case, questions: CardQuestion[]) => {
   // A chat opened again finds a video started 2 minutes ago, or 4 when it takes longer than usual.
   let startedAt = sample === 'reopened' ? Date.now() - 125_000 : sample === 'late' ? Date.now() - 245_000 : 0;
   let polls = 0;
+  const saved = new Set<string>();
 
   const making = (): CardData => ({ status: 'making', video_id: 'sample', home: HOME, average_minutes: 3, seconds_so_far: Math.round((Date.now() - startedAt) / 1000) });
 
   const first: CardQuestions = {
     status: 'questions', home: HOME, can_pay: paid, billing_url: `${window.location.origin}/app/brand/billing`, questions, continue_token: 'sample',
+    ...(sample === 'ownPhotos' ? { add_photos: true } : {}),
   };
 
   const makeVideo = async (): Promise<CardData> => {
@@ -50,9 +53,27 @@ export const createSampleServer = (sample: Case, questions: CardQuestion[]) => {
     return { status: 'ready', video_id: 'sample', home: HOME, home_url: `${window.location.origin}/app/brand`, download_url: 'https://example.com/download' };
   };
 
+  /** No upload address here, so the card sends the photos through the chat app. They are only counted. */
+  const photoStep = (): CardData => ({
+    status: 'photos', home: HOME, have: saved.size, min: 2, max: 60, home_url: `${window.location.origin}/app/brand`,
+    upload_url: '', upload_token: 'sample', continue_token: 'sample',
+  });
+
+  const savePhoto = async (args: Record<string, unknown>) => {
+    await pause(400);
+    saved.add(String(args.photo));
+    return { status: 'saved' as const };
+  };
+
+  const call = async (name: string, args: Record<string, unknown>) => {
+    if (name === 'make_home_video') return makeVideo();
+    if (name === 'open_photo_step') return photoStep();
+    return name === 'send_photo' ? savePhoto(args) : getVideo(args);
+  };
+
   return {
     first,
-    call: (name: string, args: Record<string, unknown>) => (name === 'make_home_video' ? makeVideo() : getVideo(args)),
+    call,
     /** Opening the billing page stands for buying credits. */
     opened: () => { paid = true; },
   };

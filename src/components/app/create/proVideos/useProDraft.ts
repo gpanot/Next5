@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { ApiError, apiFetch } from '../../../../lib/apiClient';
 import { createLocalStore } from '../../../../lib/localStore';
 import { PRO_DURATIONS } from '../../../../lib/proVideo';
-import type { ProBatchesResponse, SuggestProBody } from '../../../../types/business/proVideos';
-import { EMPTY_DRAFT, parseDraft, type ProChoice, type ProDraft } from './proDraft';
+import type { SavedProSetsResponse, SuggestProBody, SuggestedProSets } from '../../../../types/business/proVideos';
+import { EMPTY_DRAFT, adoptSaved, choicesFrom, parseDraft, type ProChoice, type ProDraft } from './proDraft';
 
 type State = { draft: ProDraft; suggesting: boolean; error: string | null };
 
@@ -43,8 +43,8 @@ const suggest = async (listingId: string): Promise<void> => {
   write(listingId, { suggesting: true, error: null });
   try {
     const json: SuggestProBody = { aspect: draft.aspect, seen: PRO_DURATIONS.flatMap((d) => draft.choices[d].batches.map((b) => b.photoIds)) };
-    const { sets } = await apiFetch<ProBatchesResponse>(`/api/app/listings/${listingId}/pro-videos/suggest`, { method: 'POST', json });
-    change(listingId, { choices: { 10: { ...sets[10], picked: 0 }, 20: { ...sets[20], picked: 0 } } });
+    const suggested = await apiFetch<SuggestedProSets>(`/api/app/listings/${listingId}/pro-videos/suggest`, { method: 'POST', json });
+    change(listingId, { choices: choicesFrom(suggested), at: suggested.at });
   } catch (err) {
     write(listingId, { error: err instanceof ApiError ? err.message : 'Could not check the photos. Try again.' });
   } finally {
@@ -52,9 +52,18 @@ const suggest = async (listingId: string): Promise<void> => {
   }
 };
 
+/** Brings in sets suggested in chat or on another device. Without an answer, this browser's own draft stays. */
+const syncSaved = async (listingId: string): Promise<void> => {
+  const reply = await apiFetch<SavedProSetsResponse>(`/api/app/listings/${listingId}/pro-videos/suggest`).catch(() => null);
+  const { draft, suggesting } = read(listingId);
+  const newer = suggesting || !reply ? null : adoptSaved(draft, reply.saved);
+  if (newer) change(listingId, newer);
+};
+
 /** Format, length and the photo sets for that length of this home's next Pro Video, and her changes to them. */
 export const useProDraft = (listingId: string) => {
   const { draft, suggesting, error } = useSyncExternalStore(subscribe, () => read(listingId), () => EMPTY);
+  useEffect(() => void syncSaved(listingId), [listingId]);
   const { aspect, duration, choices } = draft;
   const choice = choices[duration];
   const set = useCallback((patch: Partial<Pick<ProDraft, 'aspect' | 'duration'>>) => change(listingId, patch), [listingId]);

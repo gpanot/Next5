@@ -84,15 +84,10 @@ export const BASE_CSS = String.raw`
 .v3ph[data-kind="video"]::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
   background:color-mix(in srgb,var(--paper) 85%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='%23777'/%3E%3C/svg%3E") center/22px no-repeat}
 
-/* phone frame */
-.v3phone{position:relative;width:100%;max-width:300px;aspect-ratio:9/19.2;border-radius:42px;background:var(--ink);padding:10px;
-  box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
-.v3phone-screen{position:relative;width:100%;height:100%;border-radius:33px;overflow:hidden;background:var(--soft)}
-.v3phone-notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:84px;height:24px;border-radius:14px;background:var(--ink);z-index:3}
 
 /* HERO */
 .v3hero{padding:56px 0 88px}
-.v3hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.v3hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
 @media (max-width:900px){.v3hero-grid{grid-template-columns:1fr;gap:40px}}
 .v3aud{display:inline-flex;padding:4px;border-radius:999px;background:var(--soft);margin-bottom:28px}
 .v3aud button{border:0;background:transparent;font:600 14px/1 var(--font);color:var(--body);padding:0 16px;min-height:40px;border-radius:999px;cursor:pointer}
@@ -116,12 +111,20 @@ export const BASE_CSS = String.raw`
 .v3fine span{display:inline-flex;align-items:center;gap:6px}
 .v3fine svg{color:var(--ready)}
 
-.v3stage{position:relative;display:flex;justify-content:center;padding:10px 0 30px}
-.v3stage .v3phone{max-width:290px}
-.v3build{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;background:var(--paper);transition:opacity .5s ease}
+.v3stage{position:relative;padding:10px 0 34px}
+/* hero player: three home videos, one after the other */
+.v3tour{position:relative;width:100%;border-radius:24px;background:var(--paper);border:1px solid var(--line);padding:8px}
+.v3tour-screen{position:relative;aspect-ratio:16/9;border-radius:17px;overflow:hidden;background:#000}
+.v3tour-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.v3tour-vid.on{opacity:1}
+.v3tour-bars{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;display:flex;gap:6px}
+.v3tour-bars span{flex:1;height:3px;border-radius:999px;background:rgba(255,255,255,.4);overflow:hidden;box-shadow:0 0 2px rgba(0,0,0,.3)}
+.v3tour-bars i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.v3build{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:24px;padding:20px 24px;background:var(--paper);transition:opacity .5s ease}
+.v3build>*{flex:1;min-width:0}
 .v3build.done{opacity:0;pointer-events:none}
-.v3build h4{margin:0 0 18px;font-size:15px;color:var(--ink);font-weight:700}
-.v3steps-live{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.v3build h4{margin:0 0 14px;font-size:15px;color:var(--ink);font-weight:700}
+.v3steps-live{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .v3steps-live li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);transition:color .3s ease}
 .v3steps-live li .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;position:relative}
 .v3steps-live li.on{color:var(--ink)}
@@ -130,56 +133,21 @@ export const BASE_CSS = String.raw`
 .v3steps-live li.ok .dot{border-color:var(--ready);background:var(--ready)}
 .v3steps-live li.ok .dot::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @keyframes v3spin{to{transform:rotate(360deg)}}
-.v3thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:22px}
+.v3thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .v3thumbs div{aspect-ratio:1;border-radius:6px;background:var(--soft);opacity:0;transform:scale(.9);transition:all .3s ease}
 .v3thumbs div.in{opacity:1;transform:none}
 /* Progress bar */
 .v3progress{margin-top:18px;height:4px;border-radius:999px;background:var(--soft);overflow:hidden}
 .v3progress-bar{height:100%;border-radius:999px;background:var(--signal);width:0%;transition:width .25s ease}
-.v3video-ov{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;padding:58px 16px 30px;pointer-events:none}
-/* When realtor, hook is hidden — push facts to bottom */
-[data-aud="realtor"] .v3video-ov{justify-content:flex-end}
-.v3hook{align-self:center;text-align:center;background:var(--paper);color:var(--ink);font-weight:800;font-size:19px;line-height:1.15;padding:8px 12px;border-radius:10px;max-width:92%;letter-spacing:-.02em}
-.v3facts{display:flex;gap:6px;flex-wrap:wrap}
-.v3facts span{background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:8px}
-.v3hookdots{display:flex;justify-content:center;gap:6px;margin-top:10px}
-.v3hookdots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.25)}
-.v3hookdots i.on{background:var(--signal);width:18px;border-radius:4px}
-/* ── Realtor hero video ── */
-.v3phone-screen:has(.v3ugc-vid){background:#000}
-.v3ugc-vid{position:absolute;top:28px;left:0;width:100%;height:calc(100% - 78px);object-fit:contain;background:#000;z-index:0}
-.v3sbar{position:absolute;top:0;left:0;right:0;height:28px;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 5px;color:#fff;font-size:11px;font-weight:700;background:#000;opacity:0;transition:opacity .4s ease;pointer-events:none}
-.v3sbar-r{display:flex;align-items:center;gap:5px}
-.v3tknav{position:absolute;bottom:0;left:0;right:0;height:50px;z-index:3;display:flex;align-items:flex-start;justify-content:space-around;padding:6px 4px 0;background:#000;color:rgba(255,255,255,.6);font-size:10px;font-weight:600;opacity:0;transition:opacity .4s ease;pointer-events:none}
-.v3tknav .on{color:#fff}
-.v3tknav span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-.v3tknav-ib em{position:absolute;top:-4px;left:50%;margin-left:4px;background:#fe2c55;color:#fff;font-style:normal;font-size:8px;font-weight:700;line-height:1;padding:2px 4px;border-radius:8px}
-.v3tknav-plus{display:flex;justify-content:center}
-.v3tknav-plus i{display:block;width:34px;height:24px;margin-top:2px;border-radius:8px;background:#c8c8cc;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;position:relative}
-.v3tknav-plus i:before,.v3tknav-plus i:after{content:"";position:absolute;left:50%;top:50%;background:#000;transform:translate(-50%,-50%)}
-.v3tknav-plus i:before{width:14px;height:2.5px}
-.v3tknav-plus i:after{width:2.5px;height:14px}
-.v3tkrail{position:absolute;right:8px;bottom:62px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:11px;color:#fff;font-size:10px;font-weight:600;opacity:0;transition:opacity .4s ease;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.v3tkrail span{display:flex;flex-direction:column;align-items:center;gap:1px}
-.v3tkrail svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
-.v3tkrail-av{position:relative;width:34px;height:34px;border-radius:50%;background:#9a9a9f;border:1.5px solid #fff;justify-content:center;margin-bottom:8px}
-.v3tkrail-av i{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#fe2c55;color:#fff;font-style:normal;font-size:13px;line-height:16px;text-align:center;font-weight:700;text-shadow:none}
-.v3phone.playing .v3sbar,.v3phone.playing .v3tknav,.v3phone.playing .v3tkrail{opacity:1}
 /* Mute/unmute toggle button */
-.v3mute-btn{position:absolute;top:36px;right:10px;z-index:3;display:none;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.52);color:#fff;border:none;cursor:pointer;backdrop-filter:blur(4px);padding:0;transition:background .2s ease}
+.v3mute-btn{position:absolute;top:10px;right:10px;z-index:1;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.52);color:#fff;border:none;cursor:pointer;backdrop-filter:blur(4px);padding:0;transition:background .2s ease}
 .v3mute-btn:hover{background:rgba(0,0,0,.75)}
 .v3mute-btn .v3mute-on{display:none}
 .v3mute-btn .v3mute-off{display:flex}
 .v3mute-btn.sounding .v3mute-on{display:flex}
 .v3mute-btn.sounding .v3mute-off{display:none}
-/* Show the button only once the video is playing */
-.v3phone.playing .v3mute-btn{display:flex}
-/* TikTok badge — top-left of phone screen */
-.v3tktk-badge{position:absolute;top:36px;left:10px;z-index:1;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.58);color:#fff;font-size:11px;font-weight:600;padding:5px 9px;border-radius:999px;backdrop-filter:blur(4px);pointer-events:none}
-/* Realtor headshot inset — bottom-right corner, above facts */
-.v3headshot{position:absolute;bottom:46px;right:8px;z-index:1;width:26%;aspect-ratio:9/16;overflow:hidden;border-radius:8px;box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.3);pointer-events:none}
-.v3headshot img{width:100%;height:100%;object-fit:cover;object-position:top}
-.v3side-card{position:absolute;left:0;top:56%;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;
+.v3tour.playing .v3mute-btn{display:flex}
+.v3side-card{position:absolute;left:-18px;bottom:-76px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;
   width:200px;box-shadow:0 14px 30px -18px rgba(0,0,0,.35);font-size:13px;z-index:4;
   transition:all .4s cubic-bezier(.2,.8,.2,1)}
 .v3side-card b{color:var(--ink);display:block;font-size:13.5px;margin-bottom:2px;transition:font-size .3s ease,margin .3s ease}
@@ -187,23 +155,23 @@ export const BASE_CSS = String.raw`
   transition:font-size .3s ease,margin .3s ease}
 .v3timer > span{transition:opacity .3s ease,height .3s ease}
 /* Shrink card when video plays — display:inline-block lets it hug its content */
-.v3side-card.mini{display:inline-block;width:auto!important;max-width:none;padding:8px 12px;border-radius:10px}
+.v3side-card.mini{bottom:-14px;display:inline-block;width:auto!important;max-width:none;padding:8px 12px;border-radius:10px}
 .v3side-card.mini b{font-size:11px;margin-bottom:0;white-space:nowrap;display:block}
 .v3side-card.mini .big-n{font-size:20px;margin:0;white-space:nowrap;line-height:1.2}
 .v3side-card.mini > span{display:none}
-/* Hide phone notch when video plays */
-.v3phone.playing .v3phone-notch{opacity:0;transition:opacity .4s ease}
-.v3phone-notch{transition:opacity .4s ease}
 @media (max-width:900px){
-  .v3stage{flex-direction:column;align-items:center;padding-bottom:0}
-  .v3side-card{position:relative;left:auto;top:auto;margin:16px auto 0;width:calc(100% - 40px);max-width:260px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .v3side-card.mini{width:auto;max-width:fit-content;border-radius:10px;margin:10px auto 0;flex-direction:row;padding:8px 12px}
+  .v3stage{padding-bottom:0}
+  .v3tour{width:auto;margin:0 -12px;padding:3px;border-radius:18px}
+  .v3tour-screen{border-radius:14px}
+  .v3side-card{position:relative;left:auto;bottom:auto;margin:16px auto 0;width:calc(100% - 40px);max-width:260px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .v3side-card.mini{bottom:auto;width:auto;max-width:fit-content;border-radius:10px;margin:10px auto 0;flex-direction:row;padding:8px 12px}
   .v3side-card b{width:100%}
   .v3side-card.mini b{width:auto;white-space:nowrap}
   .v3timer .big-n{font-size:30px}
   .v3side-card.mini .big-n{font-size:20px;white-space:nowrap}
 }
-@media (max-width:520px){.v3stage .v3phone{max-width:236px;border-radius:36px;padding:8px}.v3phone-screen{border-radius:29px}}
+@media (max-width:520px){.v3build{gap:14px;padding:12px 14px}.v3build h4{margin-bottom:8px;font-size:14px}.v3steps-live{gap:6px}.v3steps-live li{font-size:12px;gap:7px}.v3build .v3progress{margin-top:10px}
+  .v3build .v3thumbs{flex:.6;grid-template-columns:repeat(2,1fr)}}
 
 /* PAINS */
 .v3pains{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}

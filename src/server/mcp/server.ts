@@ -3,6 +3,7 @@
 
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
+import { appUrl } from '../email/layout';
 import { HOME_INSTRUCTIONS, registerHomeTools } from './homeTools';
 import { NEXT5_ICON } from './icon';
 import type { McpCaller } from './oauthStore';
@@ -21,7 +22,8 @@ Times are in the workspace's local time zone.`;
 
 const workspaceArg = z.string().optional().describe('Workspace id from list_workspaces. Omit to use the workspace picked when Next5 was connected.');
 
-export function createNext5Server(caller: McpCaller): McpServer {
+/** `origin`: the address the chat app reached us on. The card sends photos there. */
+export function createNext5Server(caller: McpCaller, origin = appUrl('')): McpServer {
   const tokens = createVideoTokens(caller.userId);
   const server = new McpServer({ name: 'next5', version: '1.0.0', title: 'Next5', websiteUrl: 'https://next5.giinger.com', icons: [NEXT5_ICON] }, { instructions: INSTRUCTIONS, capabilities: CARD_CAPABILITIES });
 
@@ -96,7 +98,7 @@ export function createNext5Server(caller: McpCaller): McpServer {
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, (a) => run(() => approvalInfo(caller, a.workspace_id)));
 
-  registerVideoCard(server);
-  registerHomeTools(server, caller, tokens);
+  registerVideoCard(server, origin);
+  registerHomeTools(server, caller, tokens, origin);
   return server;
 }

@@ -12,12 +12,12 @@ export const VIDEO_CARD_URI = 'ui://next5/home-video.html';
 /** Says we have cards. MCP asks for it, or a chat app may treat cards as not supported. registerAppTool does not add it. */
 export const CARD_CAPABILITIES = { extensions: { [EXTENSION_ID]: {} } };
 
-export const registerVideoCard = (server: McpServer): void => {
+export const registerVideoCard = (server: McpServer, origin: string): void => {
   registerAppResource(server, 'Home video card', VIDEO_CARD_URI, { description: 'The questions before a home video, then its progress.' }, async () => ({
     contents: [{
       uri: VIDEO_CARD_URI, mimeType: RESOURCE_MIME_TYPE, text: VIDEO_CARD_HTML,
-      // Only Claude's own font comes from outside. Everything else is in the page.
-      _meta: { ui: { prefersBorder: false, csp: { resourceDomains: ['https://assets.claude.ai'] } } },
+      // Claude's own font comes from outside, and the user's photos go to Next5. Everything else is in the page.
+      _meta: { ui: { prefersBorder: false, csp: { connectDomains: [origin], resourceDomains: ['https://assets.claude.ai'] } } },
     }],
   }));
 };

@@ -28,5 +28,8 @@ export const materialKey = (workspaceId: string, materialId: string): string =>
 /** One saved Pro Video prompt (tab 0 to 4). */
 export const proPromptKey = (workspaceId: string, slot: number): string => `ws/${workspaceId}/pro-prompts/${slot}.txt`;
 
+/** The last photo sets suggested for one home's Pro Videos. */
+export const proSetsKey = (workspaceId: string, listingId: string): string => `ws/${workspaceId}/pro-sets/${listingId}.json`;
+
 export const proPromptKeys = (workspaceId: string): string[] =>
   Array.from({ length: PRO_PROMPT_SLOTS }, (_, slot) => proPromptKey(workspaceId, slot));

@@ -4,7 +4,7 @@
  * Server component — no 'use client'. Audience is server-read from ?for= URL param.
  * Interactivity (audience toggle, demo animation, forms) is handled by the inline
  * vanilla script in v3/script.ts. Motion (hero intro, split headings, scroll
- * reveals, phone tilt) is GSAP via <PageMotion>; smooth scroll is Lenis.
+ * reveals, player tilt) is GSAP via <PageMotion>; smooth scroll is Lenis.
  */
 import Script from 'next/script';
 import { MotionPrepaint } from '../../motion/MotionPrepaint';

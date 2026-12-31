@@ -5,14 +5,14 @@ import type { CardData, CardOption, CardQuestion } from '../lib/videoCard';
 const LETTERS = 'ABCDEFGH';
 
 type Child = Node | string | null;
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', ...children: Child[]): HTMLElementTagNameMap[K] => {
+export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', ...children: Child[]): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   if (className) node.className = className;
   node.append(...children.filter((c) => c !== null));
   return node;
 };
 
-const button = (className: string, onClick: () => void, ...children: Child[]): HTMLButtonElement => {
+export const button = (className: string, onClick: () => void, ...children: Child[]): HTMLButtonElement => {
   const node = el('button', className, ...children);
   node.type = 'button';
   node.addEventListener('click', onClick);
@@ -20,19 +20,19 @@ const button = (className: string, onClick: () => void, ...children: Child[]): H
 };
 
 /** Replaces the screen. The title takes the focus after a click, so keyboards and screen readers follow. */
-const show = (...children: Child[]) => {
+export const show = (...children: Child[]) => {
   const card = document.getElementById('card')!;
   const wasInside = card.contains(document.activeElement);
   card.replaceChildren(...children.filter((c) => c !== null));
   if (wasInside) card.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
 };
 
-const title = (text: string) => {
+export const title = (text: string) => {
   const node = el('h1', '', text);
   node.tabIndex = -1;
   return node;
 };
-const small = (text: string | null) => (text ? el('p', 'small', text) : null);
+export const small = (text: string | null) => (text ? el('p', 'small', text) : null);
 
 export type Step = { home: string; question: CardQuestion; index: number; total: number };
 

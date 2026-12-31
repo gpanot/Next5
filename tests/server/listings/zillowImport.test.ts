@@ -4,14 +4,17 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../../src/lib/db';
+import { momentLine } from '../../../src/lib/playbookMoment';
 import { expandDraft } from '../../../src/server/generation/expand';
 import { parseDraft } from '../../../src/server/generation/draft';
 import { archiveListing, getListing, listListings, replaceRoom, toListingDto } from '../../../src/server/listings/listings';
 import { removeRoom } from '../../../src/server/listings/roomTrash';
 import { addZillowPhotos, refreshZillowImport, startZillowImport, startZillowSync } from '../../../src/server/listings/zillowImport';
+import { factsOf } from '../../../src/server/realtorVideo/jobs';
 import { createTestWorkspace, resetBusinessTables } from '../../helpers/db';
 
 const LINK = 'https://www.zillow.com/homedetails/2720-Carolyn-Dr-SE-Smyrna-GA-30080/14312548_zpid/?utm_campaign=share';
+const LUXURY = 'https://www.zillow.com/homedetails/1420-W-23rd-St-Miami-Beach-FL-33140/43894818_zpid/';
 const SOLD = 'https://www.zillow.com/homedetails/7314-E-Fillmore-St-Scottsdale-AZ-85257/7579008_zpid/';
 
 let dir = '';
@@ -63,7 +66,7 @@ describe('Zillow import', () => {
 
     await Promise.all([refreshZillowImport(started), refreshZillowImport(started)]);
     const listing = await getListing(ws.id, started.id);
-    expect(listing).toMatchObject({ importStatus: 'ready', runId: null, label: '2720 Carolyn Dr SE', priceCents: 39_900_000, beds: 3, status: 'just_listed' });
+    expect(listing).toMatchObject({ importStatus: 'ready', runId: null, label: '2720 Carolyn Dr SE', priceCents: BigInt(39_900_000), beds: 3, status: 'just_listed' });
     expect(listing.materials).toHaveLength(20);
     expect(listing.materials[0]).toMatchObject({ kind: 'listing', width: 800, height: 532 });
     expect(listing.materials.map((m) => m.sourceUrl)).toEqual((listing.candidates as { url: string }[]).map((c) => c.url));
@@ -76,6 +79,25 @@ describe('Zillow import', () => {
 
     // The same home again returns the property she has.
     expect((await startZillowImport(ws, LINK, true)).id).toBe(listing.id);
+  });
+
+  it('imports a $110M home, whose price in cents is above the integer limit', async () => {
+    const { ws, listing } = await imported(LUXURY);
+    expect(listing).toMatchObject({ importStatus: 'ready', importError: null, label: '1420 W 23rd St', priceCents: BigInt(11_000_000_000) });
+    const dto = await toListingDto(await getListing(ws.id, listing.id));
+    expect(dto).toMatchObject({ priceUsd: 110_000_000, facts: '$110,000,000 · 9 bd · 11 ba · 10,791 sqft' });
+    // The API sends this as JSON, which throws on a bigint.
+    expect(() => JSON.stringify(dto)).not.toThrow();
+    expect((await factsOf(listing)).priceUsd).toBe(110_000_000);
+  });
+
+  it('stores a price drop on a home above the integer limit', async () => {
+    const { ws, listing } = await imported(LUXURY);
+    const { id } = await prisma.campaign.create({
+      data: { workspaceId: ws.id, goal: 'leads', playbook: 'price_drop', listingId: listing.id, startDate: new Date('2026-12-30T00:00:00Z'), newPriceCents: 9_900_000_000, oldPriceCents: listing.priceCents },
+    });
+    const c = await prisma.campaign.findUniqueOrThrow({ where: { id } });
+    expect(momentLine('price_drop', { ...c, daysOnMarket: null })).toBe('New price $99,000,000. Old price $110,000,000.');
   });
 
   it('caps a big gallery at 60 photos', async () => {
@@ -118,7 +140,7 @@ describe('Zillow import', () => {
     const syncing = await startZillowSync(ws, listing.id);
     expect((await toListingDto(syncing)).syncing).toBe(true);
     const synced = await refreshZillowImport(syncing);
-    expect(synced).toMatchObject({ importStatus: 'ready', label: 'My listing', status: 'just_listed', priceCents: 39_900_000, runId: null });
+    expect(synced).toMatchObject({ importStatus: 'ready', label: 'My listing', status: 'just_listed', priceCents: BigInt(39_900_000), runId: null });
     expect((await getListing(ws.id, listing.id)).materials).toHaveLength(19);
   });
 

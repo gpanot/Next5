@@ -15,7 +15,7 @@ export const GET = authedRoute(async (_req, session, { params }: Ctx) => {
   return NextResponse.json(await listProVideos(ws, listingId));
 });
 
-/** POST StartProVideoBody — makes one Pro Video for 1 credit (402 insufficient_credits when the balance is short). */
+/** POST StartProVideoBody — makes one Pro Video for 1 or 2 credits, by length (402 insufficient_credits when the balance is short). */
 export const POST = authedRoute(async (req, session, { params }: Ctx) => {
   const ws = await requireWorkspace(session.userId, 'brand');
   const { listingId } = await params;

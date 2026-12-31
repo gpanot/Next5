@@ -16,6 +16,20 @@ export type CardQuestions = {
   can_pay: boolean;
   billing_url: string;
   questions: CardQuestion[];
+  /** The home needs photos: the card asks for them before the length. */
+  add_photos?: boolean;
+  continue_token: string;
+};
+/** The photo step: where the card sends photos, and how many the home has. */
+export type CardPhotos = {
+  status: 'photos';
+  home: string;
+  have: number;
+  min: number;
+  max: number;
+  home_url: string;
+  upload_url: string;
+  upload_token: string;
   continue_token: string;
 };
 export type CardMaking = { status: 'making'; video_id: string; home: string | null; average_minutes: number; seconds_so_far: number };
@@ -23,11 +37,13 @@ export type CardReady = { status: 'ready'; video_id: string; home: string | null
 
 export type CardData =
   | CardQuestions
+  | CardPhotos
   | CardMaking
   | CardReady
   | { status: 'loading_photos'; home: string; continue_token: string }
+  | { status: 'needs_photos'; home: string; home_url: string; continue_token: string }
   | { status: 'failed'; message: string }
   | { status: 'not_possible'; message: string }
   /** Nothing was started from this card yet. */
   | { status: 'not_started'; can_pay: boolean }
-  | { status: 'no_credits'; billing_url: string };
+  | { status: 'no_credits'; billing_url: string; needed: number; available: number };

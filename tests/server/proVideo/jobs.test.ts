@@ -36,11 +36,11 @@ const runLater = async () => { for (const fn of later.splice(0)) await fn(); };
 const balance = async (workspaceId: string) => (await prisma.creditLedger.aggregate({ where: { workspaceId }, _sum: { delta: true } }))._sum.delta ?? 0;
 
 /** A started video whose Muse task was sent 2 minutes ago and last checked `checkedS` ago. */
-const started = async (checkedS: number) => {
+const started = async (checkedS: number, duration: 10 | 20 = 10) => {
   const ws = await createTestWorkspace('brand');
   const listing = await createListing(ws, { label: '1 Main St', attest: true, visibleAiTag: false });
   const rooms = await Promise.all([1, 2].map(() => addRoom(ws, listing.id, Buffer.from('89504e47', 'hex'), null)));
-  await startProVideo(ws, listing.id, { photoIds: rooms.map((r) => r.id), duration: 10, aspect: '16:9', prompt: 'Tour' });
+  await startProVideo(ws, listing.id, { photoIds: rooms.map((r) => r.id), duration, aspect: '16:9', prompt: 'Tour' });
   later.length = 0;
   await prisma.$executeRaw`UPDATE listing_videos SET props = props || '{"taskId":"t1"}', created_at = now() - interval '120 seconds', updated_at = now() - make_interval(secs => ${checkedS})`;
   return { ws, listing };
@@ -92,6 +92,18 @@ describe('Pro Video jobs', () => {
     expect((await listProVideos(ws, listing.id)).videos[0]?.status).toBe('failed');
     expect(await refundFailedItems(ws.id)).toBe(1);
     expect(await balance(ws.id)).toBe(before + 1);
+  });
+
+  it('charges 2 credits for 20 seconds, and gives both back when it fails', async () => {
+    const { ws, listing } = await started(10, 20);
+    const charge = await prisma.creditLedger.aggregate({ where: { workspaceId: ws.id, refType: 'listing_video' }, _sum: { delta: true } });
+    expect(charge._sum.delta).toBe(-2);
+    const before = await balance(ws.id);
+    muse.check.mockResolvedValue({ state: 'failed', error: 'refused' });
+    await listProVideos(ws, listing.id);
+    await runLater();
+    await refundFailedItems(ws.id);
+    expect(await balance(ws.id)).toBe(before + 2);
   });
 
   it('copies a finished clip once, however many pages are checking it', async () => {

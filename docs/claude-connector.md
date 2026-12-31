@@ -5,17 +5,21 @@ Two jobs: make a home video (Real Estate workspace), and plan a week of posts (p
 ## Home videos
 
 > "Make a video of this home: <Zillow link>" → a Next5 card with four questions, one at a time → the video starts
-> (1 credit) and the card gives the average time → the card shows the links when it is ready.
+> (1 credit for 10 seconds, 2 for 20) and the card gives the average time → the card shows the links when it is ready.
 
-The questions, in order: do you represent this home (Zillow links only), length, format, quality. The last answer starts
+> "Make a video of 12 Main St, I have my own photos" → the same card, with a place to add photos after the first question.
+
+The questions, in order: do you represent this home (not for a `home_id`), length, format, quality. The last answer starts
 the video. There is no final confirmation.
 
 | Tool | What it does | Cost |
 |---|---|---|
-| `make_home_video` | Takes a Zillow link or a `home_id`, asks the questions, imports the photos, starts the video | 1 credit, given back if it fails |
-| `add_home` | Adds a home by address when there is no Zillow link (photos are then uploaded in Next5 at `home_url`) | free |
+| `make_home_video` | Takes a Zillow link, an address or a `home_id`, asks the questions, gets the photos (from Zillow or from the user), starts the video | 1 credit for 10 seconds, 2 for 20, given back if it fails |
+| `add_home` | Adds a home by address without making a video (photos are then uploaded in Next5 at `home_url`) | free |
 | `get_home_video` | Status, then the watch and download links | free |
 
+- **Photos**: `make_home_video` runs the same photo check as "Suggest photos" in the app (`proVideo/batches.ts`) and uses its
+  first set. The sets are kept (`proVideo/savedSets.ts`), so the home's page in Next5 shows them.
 - Code: `homeTools.ts` (tools), `makeVideoFlow.ts` (the flow), `videoQuestions.ts` (questions and options),
   `videoTokens.ts` (signed state between calls) and `homeVideos.ts` (the work, on top of Pro Videos), in `src/server/mcp/`.
 - **The card** is an [MCP App](https://claude.com/docs/connectors/building/mcp-apps/getting-started): a page of ours that the
@@ -40,7 +44,18 @@ the video. There is no final confirmation.
   label today: `museVideo.ts` always renders 720p, so a second quality must also be passed there.
 - The last choice is marked "Last time". It is read from the latest Pro Video of the workspace, made in chat or in the app.
 - The tools always use the user's Real Estate workspace, whichever workspace the connection was made for.
-- Photos attached to a chat are not received: Claude does not send files to custom connectors.
+- **The user's own photos**: photos attached to the chat message are not received, because Claude does not send files to custom
+  connectors. The user adds them on the card instead (pick or drop), and they are saved on the home like photos uploaded in
+  Next5. A home with fewer than 2 photos also gets this step.
+  - The card makes each photo smaller (2048 px JPEG), then sends it to `POST /api/mcp/photos`, 4 at a time. It signs in with a
+    pass for one user and one home, valid 2 hours (`uploadTokens.ts`). The card may only reach that address because
+    `videoCard.ts` lists it in `connectDomains`.
+  - When a chat app blocks that request, the card sends the photo through the `send_photo` tool. `open_photo_step` and
+    `send_photo` are for the card only: chat apps hide them from the model.
+  - The photo id comes from the photo itself, so the same photo sent twice is saved once (`listings/chatPhotos.ts`).
+  - Limits: 60 photos per home, 300 per user per day. HEIC works only where the browser can read it (Safari). Elsewhere the
+    card asks for JPG or PNG.
+  - Apps without cards get the `home_url` link to add photos in Next5.
 
 ## Posts
 

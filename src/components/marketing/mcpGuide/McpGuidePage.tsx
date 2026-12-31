@@ -1,6 +1,6 @@
 /** The guide for using Next5 from Claude or ChatGPT (MCP). Same look as homepage v3. Setup steps checked 2026-12-30 on the official Claude and OpenAI help pages. */
 import Link from 'next/link';
-import { PRO_MIN_PHOTOS } from '../../../lib/proVideo';
+import { PRO_MIN_PHOTOS, PRO_PRICE_LINE } from '../../../lib/proVideo';
 import { schibsted } from '../home/v3/font';
 import { SiteFooter, SiteNav } from '../home/v3/SiteChrome';
 import { BASE_CSS } from '../home/v3/styles';
@@ -25,7 +25,7 @@ const CLAUDE_STEPS: readonly GuideStep[] = [
 ];
 
 const FAQ = [
-  { q: 'What does it cost?', a: 'Each video costs 1 credit. If a video fails, you get the credit back. Adding a home is free.' },
+  { q: 'What does it cost?', a: `A video costs ${PRO_PRICE_LINE}. If a video fails, you get your credits back. Adding a home is free.` },
   { q: 'Can I use my own photos?', a: `Yes. Give Claude the address of the home. It sends you a Next5 page where you add at least ${PRO_MIN_PHOTOS} photos. Photos you drop in the chat do not reach Next5.` },
   { q: 'Will it post without asking me?', a: 'No. You get the video, and you choose where to post it.' },
   { q: 'Where do my videos go?', a: 'They stay in your Next5 account. The links in the chat stop working within a day, so open Next5 to find an older video.' },

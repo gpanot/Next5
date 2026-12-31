@@ -42,7 +42,7 @@ export const factsOf = async (listing: Listing): Promise<RealtorFacts> => {
   const run = listing.zpid ? await prisma.blitzListingRun.findFirst({ where: { zpid: listing.zpid }, orderBy: { createdAt: 'desc' } }) : null;
   const extra = (run?.facts ?? {}) as Partial<Pick<RealtorFacts, 'description' | 'street' | 'yearBuilt' | 'lotSqft' | 'homeType' | 'neighborhood' | 'highlights'>>;
   return {
-    city: address.city, state: address.state, priceUsd: listing.priceCents / 100,
+    city: address.city, state: address.state, priceUsd: Number(listing.priceCents) / 100,
     beds: listing.beds ?? 0, baths: listing.baths ?? 0, sqft: listing.sqft ?? 0, status: listing.status,
     description: extra.description ?? '',
     street: extra.street ?? null, yearBuilt: extra.yearBuilt ?? null, lotSqft: extra.lotSqft ?? null,

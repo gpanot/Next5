@@ -1,6 +1,6 @@
 /**
  * Art-direction layer for homepage v3, loaded after BASE_CSS and MOTION_CSS.
- * Real photos in the phone and hero depth.
+ * Real photos and hero depth.
  */
 export const ART_CSS = String.raw`
 /* phone-filmed stills (service / seller hero, swipe deck) */
@@ -11,9 +11,9 @@ export const ART_CSS = String.raw`
 .v3dd-hook{z-index:1;top:auto;bottom:22px;left:14px;right:14px;width:auto;
   background:var(--paper);color:var(--ink);font-size:18px;padding:10px 12px;border-radius:12px;letter-spacing:-.02em}
 
-/* hero depth: soft floor shadow under the tilting phone */
+/* hero depth: soft floor shadow under the tilting player */
 .v3stage::after{content:"";position:absolute;left:50%;bottom:6px;width:62%;height:26px;transform:translateX(-50%);
   background:radial-gradient(closest-side,rgba(0,0,0,.18),transparent);filter:blur(6px);pointer-events:none;z-index:-1}
-.v3phone{box-shadow:0 40px 80px -40px rgba(0,0,0,.55)}
+.v3tour{box-shadow:0 40px 80px -40px rgba(0,0,0,.55)}
 
 `;

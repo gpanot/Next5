@@ -19,7 +19,14 @@ export type ProDuration = (typeof PRO_DURATIONS)[number];
 export const PRO_QUALITIES = ['720p'] as const;
 export type ProQuality = (typeof PRO_QUALITIES)[number];
 export const PRO_QUALITY_LABEL: Record<ProQuality, string> = { '720p': '720p - High Quality' };
-export const PRO_CREDITS = 1;
+
+/** What one video costs. The app, the chat connector and the charge itself all read it here. */
+export const PRO_CREDITS: Record<ProDuration, number> = { 10: 1, 20: 2 };
+/** The cheapest video: with less than this, nothing can be made. */
+export const PRO_MIN_CREDITS = Math.min(...Object.values(PRO_CREDITS));
+export const creditsLabel = (credits: number): string => `${credits} credit${credits === 1 ? '' : 's'}`;
+/** "1 credit for 10 seconds, 2 credits for 20 seconds" */
+export const PRO_PRICE_LINE = PRO_DURATIONS.map((d) => `${creditsLabel(PRO_CREDITS[d])} for ${d} seconds`).join(', ');
 
 export const PRO_DEFAULT_PROMPT = 'Create a cinematic tour video with these real estate images. Each shot feels like viewing it live.';
 export const PRO_PROMPT_MAX = 2_000;

@@ -1,8 +1,5 @@
 /** CSS for the month calendar (MonthCalendar.tsx) and the Autopilots section (AutopilotSection.tsx). Uses v3 tokens. */
 export const OUTCOME_CSS = String.raw`
-/* hero: the listing video carries its own captions, so the fact chips leave once it plays */
-.v3phone.playing .v3video-ov{opacity:0;transition:opacity .4s ease}
-
 /* month calendar */
 .v3cal-sec{background:var(--soft)}
 .v3cal-body>.v3wrap{width:100%;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"head cal" "stats cal";

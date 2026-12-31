@@ -551,7 +551,7 @@
   "livingArea": 1813,
   "yearBuilt": 1955,
   "homeType": "SINGLE_FAMILY",
-  "description": "Right in the heart of Ashford Park, 1631 Tryon Rd NE is a beautifully updated 5-bedroom, 3-bath home offering flexible living space and a backyard designed for entertaining. With approximately 1,800 square feet, this Brookhaven home combines thoughtful renovations with features that are hard to find at this price point.    The kitchen and bathrooms were renovated in 2020, along with refinished hardwood floors that bring warmth and character throughout the main living areas. The home's versatile layout includes a separate basement with its own kitchen, full bathroom, and laundry\u2014ideal for guest",
+  "description": "Right in the heart of Ashford Park, 1631 Tryon Rd NE is a beautifully updated 5-bedroom, 3-bath home offering flexible living space and a backyard designed for entertaining. With approximately 1,800 square feet, this Brookhaven home combines thoughtful renovations with features that are hard to find at this price point.    The kitchen and bathrooms were renovated in 2020, along with refinished hardwood floors that bring warmth and character throughout the main living areas. The home's versatile layout includes a separate basement with its own kitchen, full bathroom, and laundry—ideal for guest",
   "daysOnZillow": 1,
   "onMarketDate": "2026-09-15T00:00:00.000Z",
   "photoCount": 45,
@@ -846,5 +846,45 @@
    "id": "26874523",
    "name": "CLAW"
   }
+ },
+ {
+  "zpid": 43894818,
+  "propertyUrl": "https://www.zillow.com/homedetails/1420-W-23rd-St-Miami-Beach-FL-33140/43894818_zpid/",
+  "listingStatus": "forSale",
+  "listingType": {
+   "isFSBA": true,
+   "isFSBO": false,
+   "isComingSoon": false,
+   "isPending": false,
+   "isOpenHouse": false,
+   "isNewHome": false,
+   "isForAuction": false,
+   "isForeclosure": false,
+   "isBankOwned": false
+  },
+  "listingAddress": {
+   "street": "1420 W 23rd St",
+   "city": "Miami Beach",
+   "state": "FL",
+   "zipCode": "33140",
+   "full": "1420 W 23rd St, Miami Beach, FL 33140"
+  },
+  "listingPrice": {
+   "amount": 110000000,
+   "currency": "USD",
+   "formatted": "$110,000,000"
+  },
+  "bedrooms": 9,
+  "bathrooms": 11,
+  "livingArea": 10791,
+  "daysOnZillow": 224,
+  "listingPhotos": [
+   {
+    "url": "https://photos.zillowstatic.com/fp/dcf4a8c7ede14a15c3b4179502975233-uncropped_scaled_within_1536_1152.jpg"
+   },
+   {
+    "url": "https://photos.zillowstatic.com/fp/f672f53d2d406117381959691dc8d2b3-uncropped_scaled_within_1536_1152.jpg"
+   }
+  ]
  }
 ]

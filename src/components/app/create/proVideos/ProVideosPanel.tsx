@@ -2,7 +2,7 @@
 
 import { Clapperboard, Clock } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
-import { PRO_MIN_PHOTOS, maxProPhotos } from '../../../../lib/proVideo';
+import { PRO_CREDITS, PRO_MIN_PHOTOS, creditsLabel, maxProPhotos } from '../../../../lib/proVideo';
 import type { ListingDto } from '../../../../types/business/listings';
 import { AppButton } from '../../../ui/AppButton';
 import { ErrorState } from '../../../ui/ErrorState';
@@ -109,7 +109,7 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
               {pro.problem && <StartError {...pro.problem} />}
               <div className="flex flex-wrap items-center gap-3">
                 <AppButton size="lg" loading={pro.starting} disabled={!canMake} onClick={() => void make()} iconLeft={<Clapperboard aria-hidden className="h-4 w-4" />}>
-                  Make this video · 1 credit
+                  Make this video · {creditsLabel(PRO_CREDITS[duration])}
                 </AppButton>
                 <span className="inline-flex items-center gap-1.5 text-[13px] text-app-muted">
                   <Clock aria-hidden className="h-4 w-4" />

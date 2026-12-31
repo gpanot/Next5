@@ -13,6 +13,16 @@ export type ProSetsDto = { batches: ProBatchDto[]; checked: boolean };
 /** POST /api/app/listings/:id/pro-videos/suggest: sets for every length at once, so changing the length needs no new call. */
 export type ProBatchesResponse = { sets: Record<ProDuration, ProSetsDto> };
 
+/** The last sets suggested for a home, in the app or in chat. `duration` is null when they were not asked for one length.
+ * `fromVideo`: no sets were kept, so these are the photos of the home's last video. */
+export type SavedProSets = ProBatchesResponse & { aspect: ProRatio; duration: ProDuration | null; at: string; fromVideo?: true };
+
+/** What POST …/suggest answers: the sets, and when they were kept. */
+export type SuggestedProSets = ProBatchesResponse & { at: string };
+
+/** GET /api/app/listings/:id/pro-videos/suggest. */
+export type SavedProSetsResponse = { saved: SavedProSets | null };
+
 export type StartProVideoBody = { photoIds: string[]; duration: ProDuration; aspect: ProRatio; prompt: string };
 
 /** GET /api/app/pro-prompts: always one entry per tab, "" when that tab is empty. */

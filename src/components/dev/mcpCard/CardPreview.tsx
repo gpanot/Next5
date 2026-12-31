@@ -14,7 +14,7 @@ function CardFrame({ html, questions, sample, theme }: Props & { sample: Case; t
   return (
     <>
       <div className={`rounded-2xl p-3 sm:p-6 ${dark ? 'bg-[#262624] text-[#faf9f5]' : 'bg-[#faf9f5] text-[#141413]'}`}>
-        <p className={`mb-4 ml-auto w-fit max-w-[85%] rounded-2xl px-4 py-3 ${dark ? 'bg-black/40' : 'bg-black/5'}`}>Make a video of this home. [your Zillow link]</p>
+        <p className={`mb-4 ml-auto w-fit max-w-[85%] rounded-2xl px-4 py-3 ${dark ? 'bg-black/40' : 'bg-black/5'}`}>{sample === 'ownPhotos' ? 'Make a video of 3400 Fieldwood Dr SE. I have my own photos.' : 'Make a video of this home. [your Zillow link]'}</p>
         <iframe ref={frame} title="Next5 card" sandbox="allow-scripts" className="block w-full border-0" style={{ height: height || 160, colorScheme: theme }} />
       </div>
       <section className="mt-6">

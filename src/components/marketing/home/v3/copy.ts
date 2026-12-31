@@ -12,8 +12,6 @@ export interface AudienceCopy {
   sub: string;
   ph: string;
   demo: string;
-  hooks: string[];
-  facts: string[];
   s0: string;
   noun: string;
   photos: string;
@@ -30,8 +28,6 @@ export const AUDIENCE_COPY: Record<Audience, AudienceCopy> = {
     sub: 'Paste your Zillow link. We put your home in proven real estate video templates, made to stop the scroll and bring you leads.',
     ph: 'zillow.com/homedetails/...',
     demo: 'https://www.zillow.com/homedetails/2784-Bell-Dr-SE-Smyrna-GA-30080',
-    hooks: ['Wait till you see the kitchen.', 'This backyard sold me.', '3 bd in Austin. Come look.'],
-    facts: ['$525,000', '3 bd', '3 ba', 'Smyrna, GA'],
     s0: 'Pulling your 25 listing photos',
     noun: 'listing',
     photos: 'photos of you',

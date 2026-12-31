@@ -2,7 +2,7 @@
 
 import { Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { PRO_DURATIONS, PRO_RATIOS, PRO_RATIO_USE, maxProPhotos, type ProDuration, type ProRatio } from '../../../../lib/proVideo';
+import { PRO_CREDITS, PRO_DURATIONS, PRO_RATIOS, PRO_RATIO_USE, creditsLabel, maxProPhotos, type ProDuration, type ProRatio } from '../../../../lib/proVideo';
 import { SuggestButton } from './SuggestButton';
 
 type ChoiceProps = { active: boolean; onClick: () => void; children: ReactNode };
@@ -59,7 +59,7 @@ export const ProSettings = ({ aspect, duration, suggested, suggesting, onAspect,
         <div className="grid grid-cols-2 gap-2">
           {PRO_DURATIONS.map((seconds) => (
             <Choice key={seconds} active={seconds === duration} onClick={() => onDuration(seconds)}>
-              <Label title={`${seconds} seconds`} sub={`Up to ${maxProPhotos(seconds)} photos`} />
+              <Label title={`${seconds} seconds`} sub={`${creditsLabel(PRO_CREDITS[seconds])}, up to ${maxProPhotos(seconds)} photos`} />
             </Choice>
           ))}
         </div>

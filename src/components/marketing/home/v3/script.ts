@@ -12,7 +12,7 @@ const CORE_JS = String.raw`
   var q=function(s){return document.querySelector(s)};
   var qa=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var root=document.getElementById("home-v3-root");
-  var timers=[],hookTimer=0,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timers=[],reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   var urlAud=(new URLSearchParams(location.search).get("for")||"").toLowerCase();
   var current=copy[urlAud]?urlAud:"realtor";
 
@@ -24,63 +24,61 @@ const CORE_JS = String.raw`
     target.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"});
   }
   function setAud(a){
-    if(current==="realtor"&&a!=="realtor")stopRealtorVideo();
     current=a;var c=copy[a];
     root.setAttribute("data-aud",a);
     history.replaceState(null,"",a==="realtor"?location.pathname:"?for="+a);
     qa("button[data-aud]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.aud===a?"true":"false")});
     setSplit(".js-h1a",c.h1);setText(".js-sub",c.sub);
     q(".js-input").placeholder=c.ph;q(".js-input2").placeholder=c.ph;
-    setText(".js-hook",c.hooks[0]);
-    q(".js-facts").innerHTML=c.facts.map(function(f){return"<span>"+f+"</span>"}).join("");
     setText(".js-s0",c.s0);
     setText(".js-statnum",c.statNum);setText(".js-stattext"," "+c.statText);setText(".js-src",c.src);
     setText(".js-noun",c.noun);setText(".js-photos",c.photos);
     setText(".js-pain1",c.pain1);setText(".js-fit1",c.fit1);
     q(".js-input").value="";runDemo(false);
   }
-  function clearT(){timers.forEach(clearTimeout);timers=[];clearInterval(hookTimer)}
-  function playRealtorVideo(){
-    var v=q(".js-realtor-video");if(v){v.muted=true;v.play().catch(function(){});}
-    var phone=q(".v3phone"),card=q(".v3side-card");
-    if(phone)phone.classList.add("playing");
-    if(card)card.classList.add("mini");
+  function clearT(){timers.forEach(clearTimeout);timers=[]}
+  // Hero: the tours play one after the other, then start again. Only the next one is loaded ahead.
+  var tours=qa(".js-tour-video"),bars=qa(".js-tour-bar"),tour=0,tourSound=false,tourSeen=true;
+  function showTour(n){
+    var old=tours[tour],v=tours[n];tour=n;
+    v.currentTime=0;v.muted=!tourSound;
+    tours.forEach(function(o){o.classList.toggle("on",o===v)});
+    if(old!==v)old.pause();
+    bars.forEach(function(b,i){b.style.transform="scaleX("+(i<n?1:0)+")"});
+    if(tourSeen)v.play().catch(function(){});
+    tours[(n+1)%tours.length].preload="auto";
   }
-  function stopRealtorVideo(){
-    var v=q(".js-realtor-video");
-    if(v){v.pause();v.currentTime=0;v.muted=true;}
-    var phone=q(".v3phone"),card=q(".v3side-card");
-    if(phone)phone.classList.remove("playing");
-    if(card)card.classList.remove("mini");
-    var btn=q(".js-mute-btn");if(btn)btn.classList.remove("sounding");
+  tours.forEach(function(v,i){
+    v.addEventListener("ended",function(){if(i===tour)showTour((i+1)%tours.length)});
+    v.addEventListener("timeupdate",function(){if(i===tour&&v.duration)bars[i].style.transform="scaleX("+v.currentTime/v.duration+")"});
+  });
+  // Off screen the tour pauses, sound included.
+  new IntersectionObserver(function(e){
+    tourSeen=e[0].isIntersecting;var v=tours[tour];
+    if(!q(".js-tour").classList.contains("playing"))return;
+    if(tourSeen)v.play().catch(function(){});else v.pause();
+  },{threshold:.2}).observe(q(".js-tour"));
+  function playTours(){
+    q(".js-tour").classList.add("playing");q(".v3side-card").classList.add("mini");
+    showTour(0);
   }
-  // Wire mute toggle after DOM ready
+  function stopTours(){
+    tours[tour].pause();q(".js-tour").classList.remove("playing");q(".v3side-card").classList.remove("mini");
+  }
   var muteBtn=q(".js-mute-btn");
-  if(muteBtn){muteBtn.addEventListener("click",function(){
-    var v=q(".js-realtor-video");if(!v)return;
-    v.muted=!v.muted;
-    muteBtn.classList.toggle("sounding",!v.muted);
-  });}
+  muteBtn.addEventListener("click",function(){
+    tourSound=!tourSound;tours[tour].muted=!tourSound;
+    muteBtn.classList.toggle("sounding",tourSound);
+    muteBtn.setAttribute("aria-label",tourSound?"Turn sound off":"Turn sound on");
+  });
   function at(ms,fn){timers.push(setTimeout(fn,ms))}
-  function cycleHooks(){
-    var hook=q(".js-hook"),dots=qa(".v3hookdots i"),n=0;
-    hookTimer=setInterval(function(){
-      n=(n+1)%copy[current].hooks.length;hook.classList.add("swap");
-      setTimeout(function(){
-        hook.textContent=copy[current].hooks[n];hook.classList.remove("swap");
-        dots.forEach(function(d,i){d.classList.toggle("on",i===n)});
-      },350);
-    },2800);
-  }
   function setProgress(pct){var bar=q(".js-progress-bar");if(bar)bar.style.width=pct+"%"}
   function runDemo(typeLink){
     clearT();var build=q(".js-build"),items=build.querySelectorAll("li"),th=q(".js-thumbs").children,card=q(".v3side-card");
     build.classList.remove("done");card.classList.remove("done");card.classList.remove("mini");
-    var phone=q(".v3phone");if(phone)phone.classList.remove("playing");
+    stopTours();
     items.forEach(function(li){li.className=""});
     Array.prototype.forEach.call(th,function(t){t.classList.remove("in")});
-    qa(".v3hookdots i").forEach(function(d,i){d.classList.toggle("on",i===0)});
-    setText(".js-hook",copy[current].hooks[0]);
     setProgress(0);
     if(reduce){items.forEach(function(li){li.className="ok"});build.classList.add("done");return}
     var t=0;
@@ -93,7 +91,7 @@ const CORE_JS = String.raw`
     at(t+1200,function(){items[2].className="ok";items[3].className="ok";setProgress(95)});
     at(t+1433,function(){setProgress(100);build.classList.add("done");card.classList.add("done");
       if(typeLink){q(".js-input").value=""}
-      if(current==="realtor"){playRealtorVideo();}else{cycleHooks();}});
+      playTours();});
   }
   qa("button[data-aud]").forEach(function(b){b.addEventListener("click",function(){setAud(b.dataset.aud)})});
   function submitLink(val){
@@ -125,13 +123,13 @@ const MOTION_JS = String.raw`
     inp.focus({preventScroll:true});smoothTo(inp,-Math.round(innerHeight/2-inp.offsetHeight/2)+(parseFloat(getComputedStyle(inp).scrollMarginTop)||0));
   })});
   chrome();
-  // Start the build demo when the phone is on screen. On phones it sits below
+  // Start the build demo when the tour is on screen. On phones it sits below
   // the fold, so running it on load would finish before anyone sees it.
   var demoIO=new IntersectionObserver(function(e){
     if(!e[0].isIntersecting)return;demoIO.disconnect();
     var r=q(".js-form").getBoundingClientRect();runDemo(r.top>=0&&r.bottom<=innerHeight);
   },{threshold:.35});
-  demoIO.observe(q(".v3stage .v3phone"));
+  demoIO.observe(q(".js-tour"));
 `;
 
 export function buildHomeScript(): string {

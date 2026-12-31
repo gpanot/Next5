@@ -25,7 +25,7 @@ export const videoCaption = (listing: Listing, beat: Beat, moment: string, discl
     listing.beds ? `${listing.beds} beds` : '',
     listing.baths ? `${listing.baths} baths` : '',
     listing.sqft ? `${listing.sqft.toLocaleString('en-US')} sqft` : '',
-    listing.priceCents ? `$${Math.round(listing.priceCents / 100).toLocaleString('en-US')}` : '',
+    listing.priceCents ? `$${Math.round(Number(listing.priceCents) / 100).toLocaleString('en-US')}` : '',
   ].filter(Boolean).join(' · ');
   const city = tag(a.city ?? '');
   const tags = [city && `#${city}RealEstate`, city && `#${city}Homes`, '#HomeTour', '#RealEstate'].filter(Boolean).join(' ');

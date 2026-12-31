@@ -1,5 +1,6 @@
 // server-only — never import from a 'use client' file.
-// Listing videos and listing slideshows made from Brand create (outside an Autopilot plan) cost 1 credit each.
+// Listing videos and listing slideshows made from Brand create (outside an Autopilot plan) cost 1 credit each,
+// except a 20-second Pro Video, which costs 2 (PRO_CREDITS).
 // New brand workspaces get TRIAL_CREDITS free credits once, so they can make 3 posts before they top up.
 // A failed item gives its credit back; like Autopilot posts, the refund runs as a reconcile on read.
 
@@ -37,19 +38,20 @@ const noCredits = (needed: number, available: number) => {
 };
 
 /**
- * Runs `create` (which writes the item rows and returns their ids) and charges 1 credit per row, in one transaction:
+ * Runs `create` (which writes the item rows and returns their ids) and charges `creditsEach` per row, in one transaction:
  * a short balance creates nothing.
  */
 export const createPaidItems = async <T extends { id: string }>(
   ws: Pick<Workspace, 'id' | 'product'>,
   refType: string,
   create: (tx: Tx) => Promise<T[]>,
+  creditsEach = 1,
 ): Promise<T[]> => {
   await ensureWelcomeCredits(ws);
   try {
     return await withSerializable(async (tx) => {
       const rows = await create(tx);
-      await chargeItems(tx, { workspaceId: ws.id, refType, refIds: rows.map((r) => r.id) });
+      await chargeItems(tx, { workspaceId: ws.id, refType, refIds: rows.map((r) => r.id), creditsEach });
       return rows;
     });
   } catch (err) {
@@ -67,7 +69,7 @@ const failedItemIds = async (tx: Tx, workspaceId: string): Promise<Set<string>> 
   return new Set([...videos, ...slideshows].map((r) => r.id));
 };
 
-/** Gives back the credit of every failed listing video or slideshow that still holds one. Idempotent. */
+/** Gives back what every failed listing video or slideshow cost, unless it already did. Idempotent. */
 export const refundFailedItems = async (workspaceId: string): Promise<number> =>
   withSerializable(async (tx) => {
     const rows = await tx.creditLedger.findMany({

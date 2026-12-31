@@ -60,11 +60,14 @@ export const listingName = (label: string): string => {
   return /^https?:\/\//i.test(label) ? 'Home without a name' : label;
 };
 
-export const formatPrice = (cents: number | null | undefined): string | null =>
-  typeof cents === 'number' ? `$${Math.round(cents / 100).toLocaleString('en-US')}` : null;
+/** Home prices are bigint in the database (a $110M home overflows integer cents). A number is exact for any real price. */
+export const centsToNumber = (cents: bigint | number | null | undefined): number | null => (cents === null || cents === undefined ? null : Number(cents));
+
+export const formatPrice = (cents: bigint | number | null | undefined): string | null =>
+  cents !== null && cents !== undefined ? `$${Math.round(Number(cents) / 100).toLocaleString('en-US')}` : null;
 
 /** "$399,000 · 3 bd · 2 ba · 1,350 sqft" */
-export const factsLine = (f: { priceCents: number | null; beds: number | null; baths: number | null; sqft: number | null }): string =>
+export const factsLine = (f: { priceCents: bigint | number | null; beds: number | null; baths: number | null; sqft: number | null }): string =>
   [formatPrice(f.priceCents), f.beds !== null ? `${f.beds} bd` : null, f.baths !== null ? `${f.baths} ba` : null, f.sqft ? `${f.sqft.toLocaleString('en-US')} sqft` : null]
     .filter(Boolean)
     .join(' · ');

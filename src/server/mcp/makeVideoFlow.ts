@@ -4,26 +4,29 @@
 
 import { getUiCapability } from '@modelcontextprotocol/ext-apps/server';
 import { CLIENT_CAPABILITIES_META_KEY, type CallToolResult, type ClientCapabilities, type ServerContext } from '@modelcontextprotocol/server';
+import { PRO_MIN_CREDITS, PRO_MIN_PHOTOS, creditsLabel } from '../../lib/proVideo';
 import { HttpError } from '../http';
-import { addHomeByAddress, billingUrl, getHomeVideo, startHomeVideo, videoBasics, videoSince, type HomeTarget } from './homeVideos';
+import { openPhotoStep, savePhoto, tagPhotosLater } from './homePhotos';
+import { addHomeByAddress, billingUrl, getHomeVideo, homeUrl, startHomeVideo, videoBasics, videoSince, type HomeTarget } from './homeVideos';
 import type { McpCaller } from './oauthStore';
 import { failure, okCard } from './toolResult';
 import { allAnswered, questionsFor, type VideoAnswers } from './videoQuestions';
 import type { VideoState, VideoTokens } from './videoTokens';
 
 export type Chat = { caller: McpCaller; tokens: VideoTokens; ctx: ServerContext };
-export type MakeVideoArgs = { zillowUrl?: string; homeId?: string; style?: string; continueToken?: string; answers: VideoAnswers };
+export type MakeVideoArgs = { zillowUrl?: string; homeId?: string; address?: string; style?: string; continueToken?: string; answers: VideoAnswers };
 
 const NOT_THEIRS = 'Next5 only makes videos of homes the user represents, as agent or owner. Nothing was made and nothing was charged.';
 const ASK_IN_WORDS = 'ask the user these questions with exactly these options and no other: title first, then subtitle. Offer last_choice when there is one. '
   + 'Then call make_home_video with continue_token and every answer. That starts the video, so do not ask for a final confirmation.';
 const CARD_ASKS = 'Next5 shows the user a card with these questions, and the card starts the video. Do not ask the questions or start the video yourself. Only say, in one short line, to answer on the card.';
+const PHOTOS_ON_CARD = ' The card also has a place to add the photos of the home. Photos attached to the chat do not reach Next5, so ask the user to add them on the card.';
 
 const guarded = async (fn: () => Promise<CallToolResult>): Promise<CallToolResult> => {
   try {
     return await fn();
   } catch (err) {
-    if (err instanceof HttpError && err.code === 'insufficient_credits') return noCredits();
+    if (err instanceof HttpError && err.code === 'insufficient_credits') return noCredits(err.details);
     return failure(err);
   }
 };
@@ -34,11 +37,23 @@ const saysItShowsCards = (ctx: ServerContext): boolean => {
   return Boolean(getUiCapability(envelope?.[CLIENT_CAPABILITIES_META_KEY]));
 };
 
-const isLink = (state: VideoState) => 'zillowUrl' in state.target;
+/** A home already in Next5 was confirmed when it was added. */
+const asksRepresents = (state: VideoState) => !('homeId' in state.target);
 
-const noCredits = () => okCard({
-  status: 'no_credits', billing_url: billingUrl(),
-  next_step: `No credits left and nothing was made. Give the user this link to buy credits: ${billingUrl()}. When they say it is done, call make_home_video again from the start.`,
+/** `details` is what the charge says: credits needed and left. */
+const noCredits = (details: unknown) => {
+  const { needed = PRO_MIN_CREDITS, available = 0 } = (details ?? {}) as { needed?: number; available?: number };
+  return okCard({
+    status: 'no_credits', billing_url: billingUrl(), needed, available,
+    next_step: `This video needs ${creditsLabel(needed)} and the user has ${available}. Nothing was made. Give the user this link to buy credits: ${billingUrl()}. When they say it is done, call make_home_video again from the start.`,
+  });
+};
+
+/** Only without our card, which adds the photos before the last answer. */
+const needsPhotos = async (chat: Chat, state: VideoState, homeId: string, home: string): Promise<CallToolResult> => okCard({
+  status: 'needs_photos', home, home_url: homeUrl(homeId),
+  continue_token: await chat.tokens.mint({ ...state, target: { homeId }, kind: 'ready' }, chat.ctx),
+  next_step: `This home needs at least ${PRO_MIN_PHOTOS} photos. Nothing was charged. Give the user home_url to add them in Next5. When they say it is done, call make_home_video with only this continue_token.`,
 });
 
 /** All answered: start the video. When Zillow is slow, the card (or the chat app) calls again with the token it gets here. */
@@ -46,6 +61,7 @@ const start = async (chat: Chat, state: VideoState): Promise<CallToolResult> => 
   const { duration, aspect } = state.answers;
   if (!duration || !aspect) throw new HttpError(400, 'answers_missing', 'Some answers are missing. Call make_home_video again from the start.');
   const result = await startHomeVideo(chat.caller, { target: state.target, style: state.style, askedAt: state.askedAt, duration, aspect });
+  if ('homeId' in result && result.homeId) return needsPhotos(chat, state, result.homeId, result.home);
   if (result.status !== 'loading') return okCard(result);
   return okCard({
     ...result, status: 'loading_photos', continue_token: await chat.tokens.mint({ ...state, kind: 'ready' }, chat.ctx),
@@ -61,11 +77,11 @@ const nextStepFor = (chat: Chat, canPay: boolean, note: string): string => {
 };
 
 const ask = async (chat: Chat, state: VideoState, note = ''): Promise<CallToolResult> => {
-  const { home, canPay, last } = await videoBasics(chat.caller, state.target);
+  const { home, addPhotos, canPay, last } = await videoBasics(chat.caller, state.target);
   return okCard({
-    status: 'questions', home, can_pay: canPay, billing_url: billingUrl(), questions: questionsFor(isLink(state), last),
+    status: 'questions', home, can_pay: canPay, billing_url: billingUrl(), questions: questionsFor(asksRepresents(state), last), ...(addPhotos ? { add_photos: true } : {}),
     continue_token: await chat.tokens.mint({ ...state, kind: 'asked', answers: {} }, chat.ctx),
-    next_step: nextStepFor(chat, canPay, note),
+    next_step: nextStepFor(chat, canPay, note) + (addPhotos ? PHOTOS_ON_CARD : ''),
   });
 };
 
@@ -79,14 +95,15 @@ const onToken = async (chat: Chat, token: string, given: VideoAnswers): Promise<
   const state = await readToken(chat, token);
   if (state.kind === 'ready') return start(chat, state);
   if (given.represents === false) return okCard({ status: 'not_possible', message: NOT_THEIRS });
-  if (!allAnswered(isLink(state), given)) return ask(chat, state, 'Some answers are missing: ');
+  if (!allAnswered(asksRepresents(state), given)) return ask(chat, state, 'Some answers are missing: ');
   return start(chat, { ...state, answers: given });
 };
 
 const targetOf = (args: MakeVideoArgs): HomeTarget => {
   if (args.homeId?.trim()) return { homeId: args.homeId.trim() };
   if (args.zillowUrl?.trim()) return { zillowUrl: args.zillowUrl.trim() };
-  throw new HttpError(400, 'home_required', 'Ask the user for the Zillow link of the home. Without one, use add_home with its address.');
+  if (args.address?.trim()) return { address: args.address.trim() };
+  throw new HttpError(400, 'home_required', 'Ask the user for the Zillow link of the home, or its address when they have their own photos.');
 };
 
 export const makeVideoFlow = (chat: Chat, args: MakeVideoArgs): Promise<CallToolResult> => guarded(async () => (
@@ -102,6 +119,23 @@ export const getVideoFlow = (chat: Chat, videoId?: string, token?: string): Prom
   const made = await videoSince(chat.caller, state.target, state.askedAt);
   if (made) return okCard(await getHomeVideo(chat.caller, made));
   return okCard({ status: 'not_started', can_pay: (await videoBasics(chat.caller, state.target)).canPay });
+});
+
+/** Only our card calls this: opens the photo step (the home is added first), and closes it with `done`. */
+export const photoStepFlow = (chat: Chat, token: string, origin: string, represents?: boolean, done?: boolean): Promise<CallToolResult> => guarded(async () => {
+  const state = await readToken(chat, token);
+  if ('zillowUrl' in state.target) throw new HttpError(400, 'has_link', 'The photos of this home come from Zillow.');
+  if ('address' in state.target && !represents) return okCard({ status: 'not_possible', message: NOT_THEIRS });
+  const homeId = 'homeId' in state.target ? state.target.homeId : (await addHomeByAddress(chat.caller, state.target.address)).home_id;
+  const step = await openPhotoStep(chat.caller, homeId, origin);
+  if (done) await tagPhotosLater(chat.caller, homeId);
+  return okCard({ status: 'photos', ...step, continue_token: await chat.tokens.mint({ ...state, target: { homeId } }, chat.ctx) });
+});
+
+/** Only our card calls this, when the chat app blocks the direct upload. */
+export const sendPhotoFlow = (chat: Chat, uploadToken: string, photo: string, position: number): Promise<CallToolResult> => guarded(async () => {
+  await savePhoto(uploadToken, Buffer.from(photo, 'base64'), position, chat.caller.userId);
+  return okCard({ status: 'saved' });
 });
 
 /** add_home: the user says they represent the home, then it is added. */

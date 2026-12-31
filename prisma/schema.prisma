@@ -1143,7 +1143,7 @@ model Listing {
   sourceUrl    String?   @map("source_url")
   /// { street, city, state, zip, full }
   address      Json?
-  priceCents   Int?      @map("price_cents")
+  priceCents   BigInt?   @map("price_cents")
   beds         Int?
   baths        Float?
   sqft         Int?
@@ -2018,8 +2018,8 @@ model Campaign {
   eventEndAt    DateTime?         @map("event_end_at")
   eventSource   String?           @map("event_source")
   /// Price drop: the new and the old asking price
-  newPriceCents Int?              @map("new_price_cents")
-  oldPriceCents Int?              @map("old_price_cents")
+  newPriceCents BigInt?           @map("new_price_cents")
+  oldPriceCents BigInt?           @map("old_price_cents")
 
   status CampaignStatus @default(draft)
   /// How far through the wizard she got, so a draft reopens where she left it.

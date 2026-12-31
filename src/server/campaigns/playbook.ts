@@ -5,6 +5,7 @@
 import type { Listing, Prisma, Workspace } from '@prisma/client';
 import { prisma } from '../../lib/db';
 import { getPresignedUrl } from '../../lib/r2';
+import { centsToNumber } from '../../lib/listingPhotos';
 import { parseMarketArea } from '../../lib/marketArea';
 import { areaForBeat, beatKeysFor, parseMarketPlaces, placeName, type MarketPlaces } from '../../lib/marketPlaces';
 import { disclosureLine, eventDay, eventHours, priceLabel } from '../../lib/playbookMoment';
@@ -89,9 +90,10 @@ const momentOf = async (playbook: Playbook, input: PlaybookInput, listing: Listi
   if (playbook.id === 'price_drop' && listing) {
     const next = Math.round(Number(input.newPriceUsd) * 100);
     if (!(next > 0)) throw new HttpError(400, 'no_price', 'Type the new price.');
-    const old = input.oldPriceUsd ? Math.round(Number(input.oldPriceUsd) * 100) : listing.priceCents;
+    const current = centsToNumber(listing.priceCents);
+    const old = input.oldPriceUsd ? Math.round(Number(input.oldPriceUsd) * 100) : current;
     // The listing videos read the price from the listing: the new price must be there before they are made.
-    if (listing.priceCents !== next) await prisma.listing.update({ where: { id: listing.id }, data: { priceCents: next } });
+    if (current !== next) await prisma.listing.update({ where: { id: listing.id }, data: { priceCents: next } });
     return { ...none, newPriceCents: next, oldPriceCents: old && old > next ? old : null };
   }
   if (playbook.id === 'just_sold' && listing && listing.status !== 'sold') await prisma.listing.update({ where: { id: listing.id }, data: { status: 'sold' } });

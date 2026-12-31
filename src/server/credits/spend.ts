@@ -103,13 +103,15 @@ export const chargePosts = async (tx: Tx, input: { workspaceId: string; postIds:
   }
 };
 
-/** 1 credit per item (a listing video or slideshow made outside Autopilot), any bucket, trial credits last. Throws InsufficientCreditsError. */
-export const chargeItems = async (tx: Tx, input: { workspaceId: string; refType: string; refIds: readonly string[]; now?: Date }): Promise<void> => {
+/** `creditsEach` (default 1) per item (a listing video or slideshow made outside Autopilot), any bucket, trial credits last. Throws InsufficientCreditsError. */
+export const chargeItems = async (tx: Tx, input: { workspaceId: string; refType: string; refIds: readonly string[]; creditsEach?: number; now?: Date }): Promise<void> => {
   const now = input.now ?? new Date();
+  const credits = input.creditsEach ?? 1;
+  const needed = input.refIds.length * credits;
   const available = (await listActiveGrants(tx, input.workspaceId, now)).reduce((sum, g) => sum + Math.max(0, g.remaining), 0);
-  if (available < input.refIds.length) throw new InsufficientCreditsError(input.refIds.length, available);
+  if (available < needed) throw new InsufficientCreditsError(needed, available);
   for (const refId of input.refIds) {
-    await spend(tx, { workspaceId: input.workspaceId, credits: 1, reason: 'batch_reserve', refType: input.refType, refId, trialOnly: 'any', now });
+    await spend(tx, { workspaceId: input.workspaceId, credits, reason: 'batch_reserve', refType: input.refType, refId, trialOnly: 'any', now });
   }
 };
 

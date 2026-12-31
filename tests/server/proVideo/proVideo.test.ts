@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { maxProPhotos } from '../../../src/lib/proVideo';
 import { readBatches, seenNote } from '../../../src/server/proVideo/batches';
-import { EMPTY_DRAFT, parseDraft } from '../../../src/components/app/create/proVideos/proDraft';
+import { EMPTY_DRAFT, adoptSaved, parseDraft } from '../../../src/components/app/create/proVideos/proDraft';
+import type { SavedProSets } from '../../../src/types/business/proVideos';
 import { averageTimes, parseProInput } from '../../../src/server/proVideo/jobs';
 import { readMuseTask } from '../../../src/server/proVideo/museVideo';
 
@@ -43,7 +44,7 @@ describe('seenNote', () => {
 
 describe('parseDraft', () => {
   const batch = (n: number) => ({ title: 'Tour', reason: '', photoIds: ids.slice(0, n) });
-  const draft = { aspect: '16:9', duration: 20, choices: { 10: { batches: [batch(4)], picked: 0, checked: true }, 20: { batches: [batch(8), batch(0)], picked: 1, checked: false } } };
+  const draft = { aspect: '16:9', duration: 20, choices: { 10: { batches: [batch(4)], picked: 0, checked: true }, 20: { batches: [batch(8), batch(0)], picked: 1, checked: false } }, at: '2026-12-30T10:00:00.000Z' };
 
   it('gives back what was stored, per length', () => {
     expect(parseDraft(JSON.stringify(draft))).toEqual(draft);
@@ -57,6 +58,27 @@ describe('parseDraft', () => {
 
   it.each([[null], ['{'], ['null'], ['{"batches":[null,1],"picked":4,"duration":15}'], ['{"choices":{"10":3}}']])('falls back on junk: %s', (stored) => {
     expect(parseDraft(stored)).toEqual(EMPTY_DRAFT);
+  });
+});
+
+describe('adoptSaved', () => {
+  const set = (title: string) => ({ batches: [{ title, reason: '', photoIds: ['p1', 'p2'] }], checked: true });
+  const saved = { aspect: '16:9', duration: 20, sets: { 10: set('Short'), 20: set('Long') }, at: '2026-12-30T10:00:00.000Z' } as const satisfies SavedProSets;
+  const mine = (at: string | null) => ({ ...EMPTY_DRAFT, choices: { ...EMPTY_DRAFT.choices, 10: { ...set('Mine'), picked: 0 } }, at });
+
+  it('takes the sets suggested in chat, with their format and length', () => {
+    expect(adoptSaved(EMPTY_DRAFT, saved)).toMatchObject({ aspect: '16:9', duration: 20, choices: { 20: { ...set('Long'), picked: 0 } }, at: saved.at });
+    expect(adoptSaved(mine('2026-12-30T09:00:00.000Z'), saved)?.choices[10].batches[0]?.title).toBe('Short');
+  });
+
+  it('keeps hers when nothing newer is saved', () => {
+    expect(adoptSaved(mine(null), null)).toBeNull();
+    expect(adoptSaved(mine(saved.at), saved)).toBeNull();
+  });
+
+  it('shows the photos of the last video only when she has no sets', () => {
+    expect(adoptSaved(EMPTY_DRAFT, { ...saved, fromVideo: true })).not.toBeNull();
+    expect(adoptSaved(mine(null), { ...saved, fromVideo: true })).toBeNull();
   });
 });
 

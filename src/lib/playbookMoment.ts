@@ -4,12 +4,12 @@
 export type MomentFacts = {
   eventAt: Date | null;
   eventEndAt: Date | null;
-  newPriceCents: number | null;
-  oldPriceCents: number | null;
+  newPriceCents: bigint | number | null;
+  oldPriceCents: bigint | number | null;
   daysOnMarket: number | null;
 };
 
-const usd = (cents: number) => `$${Math.round(cents / 100).toLocaleString('en-US')}`;
+const usd = (cents: bigint | number) => `$${Math.round(Number(cents) / 100).toLocaleString('en-US')}`;
 
 /** "Sat, Nov 15" */
 export const eventDay = (at: Date): string => at.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -28,7 +28,7 @@ export const eventHours = (start: Date, end: Date | null): string => {
   return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -2)}–${b}` : `${a}–${b}`;
 };
 
-export const priceLabel = (cents: number | null): string => (cents ? usd(cents) : '');
+export const priceLabel = (cents: bigint | number | null): string => (cents ? usd(cents) : '');
 
 /** The MOMENT line the slideshow writer must use as given. Empty when the moment has no facts. */
 export const momentLine = (playbook: string | null, f: MomentFacts): string => {

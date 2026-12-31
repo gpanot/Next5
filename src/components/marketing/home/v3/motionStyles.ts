@@ -43,13 +43,10 @@ export const MOTION_CSS = String.raw`
 @media (max-width:760px){.v3nav.scrolled .v3wrap{height:56px;margin:8px 12px -6px;padding:0 6px 0 20px}}
 .v3nav-links a{transition:color .2s ease}
 
-/* hero: the phone floats with the translate property; GSAP tilts it with transform */
-.v3stage .v3phone{animation:v3float 6s ease-in-out 1.4s infinite;transform-style:preserve-3d}
+/* hero: the player floats with the translate property; GSAP tilts it with transform */
+.v3tour{animation:v3float 6s ease-in-out 1.4s infinite;transform-style:preserve-3d}
 .v3side-card.done{animation:v3bump .5s var(--ease-out)}
 .v3steps-live li.ok .dot{animation:v3pop .35s var(--ease-out)}
-.v3hook{transition:opacity .35s ease,transform .35s ease}
-.v3hook.swap{opacity:0;transform:translateY(-6px)}
-.v3hookdots i{transition:width .35s var(--ease-out),background-color .35s ease}
 
 /* revealed blocks: only hover properties transition here, GSAP moves the rest */
 [data-reveal]{transition:translate .3s var(--ease-out),box-shadow .3s ease}

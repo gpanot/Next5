@@ -6,7 +6,7 @@ import type { CardData, CardQuestion } from '../../../lib/videoCard';
 import { createSampleServer, type Case } from './sampleServer';
 
 export type Theme = 'light' | 'dark';
-const toResult = (data: CardData) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }], structuredContent: { ...data } });
+const toResult = (data: CardData | { status: 'saved' }) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }], structuredContent: { ...data } });
 
 /** Stands in for the chat app: loads the card in the frame, gives it its data and answers its calls. */
 export function useCardHost(frame: RefObject<HTMLIFrameElement | null>, html: string, sample: Case, questions: CardQuestion[], theme: Theme) {

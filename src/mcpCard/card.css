@@ -35,6 +35,13 @@ button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .main { background: var(--color-background-inverse, light-dark(#141413, #faf9f5)); color: var(--color-text-inverse, light-dark(#fff, #141413)); }
 .second { border: 1px solid var(--line); background: transparent; }
 .spinner { flex: none; width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--text); border-radius: 50%; animation: spin 900ms linear infinite; }
+[hidden] { display: none !important; }
+button:disabled { opacity: 0.5; cursor: default; }
+.zone { display: grid; justify-items: center; gap: 8px; margin-top: 16px; padding: 24px 16px; border: 1px dashed var(--muted); border-radius: 12px; transition: background-color 150ms; }
+.over .zone { background: var(--soft); border-style: solid; }
+.bar { display: block; width: 100%; height: 6px; margin-top: 16px; accent-color: var(--text); }
+.status:not(:empty) { margin-top: 12px; }
+@media (pointer: coarse) { .drop { display: none; } }
 @media (hover: hover) {
   .option:hover, .second:hover { background: var(--soft); }
   .back:hover { color: var(--text); }
