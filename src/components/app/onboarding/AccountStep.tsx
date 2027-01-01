@@ -74,7 +74,7 @@ const LegalLink = ({ to, children }: { to: string; children: string }) => (
 /** What the "Continue" button agrees to (SIGN_UP_CONSENTS). No boxes to check. */
 const AgreementNotice = () => (
   <p className="text-[12px] leading-relaxed text-app-muted">
-    By continuing, you agree to our <LegalLink to="terms">Terms</LegalLink>, <LegalLink to="privacy">Privacy Policy</LegalLink> and <LegalLink to="ai-and-face-data">AI & face data</LegalLink> notice. Your videos are made with AI and carry an AI label.
+    By continuing, you agree to our <LegalLink to="terms">Terms</LegalLink>, <LegalLink to="privacy">Privacy Policy</LegalLink> and <LegalLink to="ai-and-face-data">AI & face data</LegalLink> notice.
   </p>
 );
 
