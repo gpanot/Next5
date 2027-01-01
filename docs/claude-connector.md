@@ -78,9 +78,13 @@ in (`CLAUDE_INSTALL_URL` in `src/lib/mcpInstall.ts`). Use the same link in email
 
 1. In Claude (web or desktop): **Settings → Connectors → Add custom connector**.
 2. URL: `https://next5.giinger.com/api/mcp`. Leave the advanced settings empty.
-3. Claude opens Next5's sign-in. Log in (the email link comes back to the same screen), pick the workspace, then tap **Allow**.
-   A new user has no workspace to pick. Allow accepts the terms and creates their Real Estate workspace
-   (`src/server/mcp/firstWorkspace.ts`). Cancel creates nothing. Personal emails (Gmail) are accepted here, as in `/app`.
+3. Claude opens the connect screen, with one email box.
+   - New email: **Connect** accepts the terms, creates the account and its Real Estate workspace, and goes back to Claude.
+     No email to open (`src/server/mcp/connectByEmail.ts`). We do not check that they own the address, like `/start/brand`.
+   - Existing account: we email a 6-digit code, typed on the same screen (`src/server/auth/emailCode.ts`), then **Allow**.
+     They pick a workspace only when they have several.
+   - Already signed in to Next5 in this browser: straight to **Allow**. An expired session goes back to the email box.
+   - Personal emails (Gmail) are accepted, as in `/app`.
 4. The connector is now available in Claude on the web, desktop and mobile.
 
 Claude Code: `claude mcp add --transport http next5 https://next5.giinger.com/api/mcp`, then `/mcp` to sign in.
@@ -112,7 +116,8 @@ is built in the browser on the Content page (`deckRenderBody.ts`), so if you cha
   - An unauthenticated `/api/mcp` call gets a 401 with `WWW-Authenticate: Bearer resource_metadata=…`.
   - `POST /api/oauth/register`: Dynamic Client Registration (public clients, no secret). The allowed redirect URIs are
     https, or loopback http on any port (for Claude Code).
-  - `/oauth/authorize`: the consent page (Next5 session via `UserGate`). It posts to `/api/oauth/authorize`, which issues
+  - `/oauth/authorize`: the connect screen. Signed out, it posts to `/api/oauth/connect` (and `/api/oauth/connect/code`).
+    Signed in, it posts to `/api/oauth/authorize`. Both issue
     a one-time code (10 min) bound to the client, the redirect URI, an S256 PKCE challenge and the chosen workspace.
   - `POST /api/oauth/token`: `authorization_code` (PKCE) and `refresh_token`. Access tokens last 1 hour and refresh
     tokens 90 days. Refresh tokens rotate on every use, and reusing an old refresh token revokes the connection.
@@ -122,8 +127,8 @@ is built in the browser on the Content page (`deckRenderBody.ts`), so if you cha
 - Approval link: `/slideshow/<workspace>?view=list&approve=all&pins=<slideshowId>~<iso>,…`
   (`src/lib/approvalLink.ts`). The calendar (`useLinkedApproval.ts`) pins the slideshows made from ideas on their days
   (pins are stored per browser), then opens the approval sheet.
-- Sign-in during connect: `/api/auth/studio/magic` accepts `returnTo` (only `/oauth/authorize?…`), so the email link
-  lands back on the consent screen.
+- The emailed code is never stored. The browser holds a signed challenge with a keyed hash of it, valid 10 minutes. The
+  `rate_limits` table allows 5 tries and one use per code, and 5 emails an hour per address.
 
 ## Logo
 

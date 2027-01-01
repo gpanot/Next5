@@ -21,7 +21,7 @@ const CLAUDE_STEPS: readonly GuideStep[] = [
       </>
     ),
   },
-  { title: 'Log in to Next5', body: <p>If Claude shows a <b>Connect</b> button, click it. Type your email, open the link we send you, and click <b>Allow</b>.</p> },
+  { title: 'Type your email', body: <p>If Claude shows a <b>Connect</b> button, click it. Then type your email and click <b>Connect</b>. That’s it if you’re new. If you already have a Next5 account, we email you a 6-digit code: type it, then click <b>Allow</b>.</p> },
 ];
 
 const FAQ = [

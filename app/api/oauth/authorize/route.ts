@@ -1,43 +1,31 @@
 import { NextResponse } from 'next/server';
 import { requireSession } from '../../../../src/server/auth/session';
 import { HttpError, readJsonObject, toErrorResponse } from '../../../../src/server/http';
+import { requestOf, requireAuthorize } from '../../../../src/server/mcp/authorizeRequest';
 import { listConnectable } from '../../../../src/server/mcp/connectable';
 import { createFirstWorkspace } from '../../../../src/server/mcp/firstWorkspace';
 import { redirectWith } from '../../../../src/server/mcp/oauthCore';
+import { clientIp, enforceRateLimit } from '../../../../src/server/rateLimit';
 import { readAgreement } from '../../../../src/server/onboarding/consents';
-import { asHttpError, checkAuthorize, issueCode, type AuthorizeRequest } from '../../../../src/server/mcp/oauthStore';
+import { asHttpError, issueCode } from '../../../../src/server/mcp/oauthStore';
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
-/** The /authorize query (or the consent POST body) as an AuthorizeRequest. */
-const requestOf = (get: (k: string) => unknown): AuthorizeRequest => ({
-  clientId: str(get('client_id')),
-  redirectUri: str(get('redirect_uri')),
-  codeChallenge: str(get('code_challenge')),
-  codeChallengeMethod: str(get('code_challenge_method')),
-  responseType: str(get('response_type')),
-  scope: str(get('scope')) || undefined,
-  resource: str(get('resource')) || undefined,
-});
-
 /**
- * GET /api/oauth/authorize?<the /oauth/authorize query> — for the consent page (signed in with the Next5 session):
- * which app asks, and the user's workspaces to pick from. A bad request is an error here, never a redirect.
+ * GET /api/oauth/authorize?<the /oauth/authorize query> — for the connect screen: which app asks and, when signed in
+ * with the Next5 session, the user's workspaces to pick from. A bad request is an error here, never a redirect.
  */
 export async function GET(req: Request) {
   try {
-    const session = requireSession(req);
+    const session = req.headers.has('authorization') ? requireSession(req) : null;
+    // Signed out, anyone can ask, and an unknown client id makes us read its metadata document.
+    if (!session) await enforceRateLimit(`connect-info:${clientIp(req)}`, 120, 3600);
     const q = new URL(req.url).searchParams;
-    const { clientName } = await checkAuthorize(requestOf((k) => q.get(k))).catch((err: unknown) => {
-      throw asHttpError(err);
-    });
+    const { clientName } = await requireAuthorize(requestOf((k) => q.get(k)));
+    const app = { clientName, redirectHost: new URL(str(q.get('redirect_uri'))).host };
+    if (!session) return NextResponse.json(app);
     const workspaces = await listConnectable(session.userId);
-    return NextResponse.json({
-      clientName,
-      email: session.email,
-      redirectHost: new URL(str(q.get('redirect_uri'))).host,
-      workspaces,
-    });
+    return NextResponse.json({ ...app, email: session.email, workspaces });
   } catch (err) {
     return toErrorResponse(err);
   }
@@ -55,9 +43,7 @@ export async function POST(req: Request) {
     const body = await readJsonObject(req);
     const r = requestOf((k) => body[k]);
     const state = str(body.state) || undefined;
-    await checkAuthorize(r).catch((err: unknown) => {
-      throw asHttpError(err);
-    });
+    await requireAuthorize(r);
     if (body.approve !== true) return NextResponse.json({ redirectTo: redirectWith(r.redirectUri, { error: 'access_denied', state }) });
     const workspaceId = str(body.workspaceId) || (await createFirstWorkspace(session.userId, session.email, readAgreement(req, body.consents)));
     const code = await issueCode(session.userId, workspaceId, r).catch((err: unknown) => {

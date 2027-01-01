@@ -13,11 +13,9 @@ import { HttpError } from '../../../../../src/server/http';
 import { BUSINESS_EMAIL_ONLY, TEMPORARY_EMAIL } from '../../../../../src/lib/emailDomain';
 import { mayOpenAccount } from '../../../../../src/server/onboarding/emailRule';
 
-/** The pages a sign-in link may return to, with their query: Claude's connector consent screen, and a Prospect Pack's
- *  review page claiming its posts (/p/<token>?claim=1). */
-const OAUTH_RETURN_PREFIX = '/oauth/authorize?';
+/** The page a sign-in link may return to, with its query: a Prospect Pack's review page claiming its posts. */
 const PROSPECT_RETURN = /^\/p\/[\w-]{16,64}\?claim=1$/;
-const isReturnPath = (v: unknown): v is string => typeof v === 'string' && v.length <= 2000 && (v.startsWith(OAUTH_RETURN_PREFIX) || PROSPECT_RETURN.test(v));
+const isReturnPath = (v: unknown): v is string => typeof v === 'string' && PROSPECT_RETURN.test(v);
 
 export async function POST(req: NextRequest) {
   try {
@@ -56,7 +54,7 @@ export async function POST(req: NextRequest) {
     const token = signMagicToken(trimmed, displayName || undefined);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
     const path = destination === 'app' ? '/app' : '/slideshow/login';
-    // Connecting Claude or claiming a Prospect Pack: the link lands back on that page with its query (those paths only).
+    // Claiming a Prospect Pack: the link lands back on that page with its query (that path only).
     const back = isReturnPath(returnTo) ? returnTo : null;
     const link = back ? `${appUrl}${back}&token=${token}` : `${appUrl}${path}?token=${token}`;
 

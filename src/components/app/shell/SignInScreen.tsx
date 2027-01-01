@@ -17,7 +17,7 @@ import { requestSignInLink, type LinkError } from './requestSignInLink';
 type Phase = { name: 'idle' } | { name: 'sending' } | { name: 'sent'; email: string } | { name: 'error'; error: LinkError };
 
 /** `askName`: also ask the user's name (the home page's website flow); a plain log in asks only the email. */
-/** `returnTo`: the page the emailed link opens instead of the destination's (only Claude's consent screen is accepted). */
+/** `returnTo`: the page the emailed link opens instead of the destination's (only a Prospect Pack's page is accepted). */
 type Props = { notice?: string; destination?: 'app' | 'slideshow'; title?: ReactNode; askName?: boolean; returnTo?: string };
 
 export const SignInScreen = ({ notice, destination = 'app', title = 'Log in to Next5', askName = false, returnTo }: Props) => {
@@ -67,8 +67,7 @@ export const SignInScreen = ({ notice, destination = 'app', title = 'Log in to N
           </form>
         )}
       </div>
-      {/* With a returnTo, the emailed link signs them up and brings them back: sending them elsewhere would lose that page. */}
-      {destination === 'app' && !returnTo && <p className="text-[14px] text-app-muted">New to Next5? <Link href="/start/brand" className="font-medium text-app-accent hover:text-app-ink">Start free</Link></p>}
+      {destination === 'app' && <p className="text-[14px] text-app-muted">New to Next5? <Link href="/start/brand" className="font-medium text-app-accent hover:text-app-ink">Start free</Link></p>}
     </div>
   );
 };

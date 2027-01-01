@@ -9,6 +9,7 @@
  *  5. All authenticated API calls send: Authorization: Bearer <studio_token>
  */
 
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET ?? 'dev-secret-change-in-production';
@@ -53,6 +54,32 @@ export function signImpersonationToken(userId: string, email: string): string {
     expiresIn: IMPERSONATION_TTL_S,
   });
 }
+
+/** 10 minutes: time to open the inbox and type the 6 digits. */
+const CODE_TTL_S = 10 * 60;
+
+/** What the browser keeps while the user reads the emailed code. It holds a keyed hash of the code, never the code. */
+export type CodeChallenge = { email: string; id: string; hash: string; type: 'code'; iat: number };
+
+const codeHash = (id: string, email: string, code: string): string =>
+  createHmac('sha256', JWT_SECRET).update(`login-code:${id}:${email}:${code}`).digest('base64url');
+
+export function signCodeChallenge(email: string, id: string, code: string): string {
+  return jwt.sign({ email, id, hash: codeHash(id, email, code), type: 'code' } satisfies Omit<CodeChallenge, 'iat'>, JWT_SECRET, { expiresIn: CODE_TTL_S });
+}
+
+/** Throws when the challenge is not ours or is older than 10 minutes. */
+export function verifyCodeChallenge(token: string): CodeChallenge {
+  const payload = jwt.verify(token, JWT_SECRET) as CodeChallenge;
+  if (payload.type !== 'code') throw new Error('Not a code challenge');
+  return payload;
+}
+
+export const codeMatches = (challenge: CodeChallenge, code: string): boolean => {
+  const given = Buffer.from(codeHash(challenge.id, challenge.email, code));
+  const expected = Buffer.from(challenge.hash);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+};
 
 export function verifySessionToken(token: string): SessionPayload {
   const payload = jwt.verify(token, JWT_SECRET) as SessionPayload;

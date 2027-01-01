@@ -1,18 +1,23 @@
 'use client';
 
-import { UserGate } from '../../../../src/components/admin/autoSlideshow/UserGate';
+import { ImpersonationBanner } from '../../../../src/components/admin/shared/ImpersonationBanner';
 import { ConnectClaude } from '../../../../src/components/admin/autoSlideshow/mcp/ConnectClaude';
+import { ConnectEntry } from '../../../../src/components/admin/autoSlideshow/mcp/ConnectEntry';
+import { ConnectSkeleton } from '../../../../src/components/admin/autoSlideshow/mcp/ConnectFrame';
+import { sessionTokenStore } from '../../../../src/lib/localStore';
 
 /**
- * /oauth/authorize — Claude's sign-in screen for the Next5 connector (OAuth authorization endpoint). Signed out: the
- * email link comes back here with the same query. Signed in: pick a workspace and allow, or cancel. New users get
- * their Real Estate workspace when they allow.
+ * /oauth/authorize — the connect screen for Claude and ChatGPT (OAuth authorization endpoint). Signed out: an email box
+ * that connects a new user at once, or asks an existing one for the code we email. Signed in: Allow or Cancel.
  */
 export default function AuthorizePage() {
-  const returnTo = typeof window === 'undefined' ? undefined : `${window.location.pathname}${window.location.search}`;
+  const token = sessionTokenStore.useValue();
+  if (token === undefined) return <ConnectSkeleton />;
+  if (!token) return <ConnectEntry />;
   return (
-    <UserGate destination="app" title="Log in to connect Next5" returnTo={returnTo}>
-      {(token) => <ConnectClaude token={token} />}
-    </UserGate>
+    <>
+      <ConnectClaude token={token} />
+      <ImpersonationBanner />
+    </>
   );
 }

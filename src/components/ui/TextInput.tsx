@@ -5,7 +5,7 @@ import { useFieldControl } from './fieldContext';
 type TextInputProps = {
   error?: boolean;
   className?: string;
-} & React.InputHTMLAttributes<HTMLInputElement>;
+} & React.ComponentProps<'input'>;
 
 export const TextInput = ({ error = false, className = '', ...rest }: TextInputProps) => {
   const { invalid, describedBy } = useFieldControl(rest.id, error);
