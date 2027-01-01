@@ -18,7 +18,7 @@ type Props = {
 export const ZillowLinkStep = ({ busy, error, onSubmit, onUploadInstead }: Props) => {
   const [url, setUrl] = useState('');
   const [touched, setTouched] = useState(false);
-  const [attest, setAttest] = useState(true);
+  const [attest, setAttest] = useState(false);
   const valid = parseZillowUrl(url) !== null;
   const hint = touched && url.trim() && !valid ? 'Open the home on Zillow, then copy that link.' : null;
 
@@ -56,14 +56,14 @@ export const ZillowLinkStep = ({ busy, error, onSubmit, onUploadInstead }: Props
           onBlur={() => setTouched(true)}
           placeholder="zillow.com/homedetails/…"
           aria-invalid={Boolean(hint) || undefined}
-          className="h-11 min-w-0 flex-1 rounded-xl border border-app-line bg-app-panel px-3 text-[14px] text-app-ink placeholder:text-app-muted transition-colors duration-200 focus:border-app-accent focus:outline-none"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-app-line bg-app-panel px-3 text-[16px] sm:text-[14px] text-app-ink placeholder:text-app-muted transition-colors duration-200 focus:border-app-accent focus:outline-none"
         />
         <AppButton type="button" variant="secondary" size="md" className="h-11" iconLeft={<ClipboardPaste aria-hidden className="h-4 w-4" />} onClick={() => void paste()}>
           Paste
         </AppButton>
       </div>
       {(hint ?? error) && <p className="text-[13px] text-app-danger" role="alert">{hint ?? error}</p>}
-      <Checkbox checked={attest} onChange={setAttest} label={<span className="text-[13px] text-app-ink">I represent this property.</span>} />
+      <Checkbox checked={attest} onChange={setAttest} className="min-h-11 items-center" label={<span className="text-[13px] text-app-ink">I represent this property.</span>} />
       <AppButton type="submit" size="lg" fullWidth loading={busy} disabled={!valid || !attest}>Add property</AppButton>
 
       {onUploadInstead && (
