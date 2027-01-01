@@ -54,7 +54,7 @@ type Props = {
   onRemove: () => void;
 };
 
-/** Inside the link box: the field, then the home it leads to. A good link starts by itself. */
+/** Inside the link box: the field, then the home it leads to. A good link starts by itself. VideoBox shows the field's focus on the whole box. */
 export const LinkRow = ({ url, link, busy, error, disabled, onUrl, onRetry, onRemove }: Props) => {
   const input = useRef<HTMLInputElement>(null);
   const [touched, setTouched] = useState(false);
@@ -90,7 +90,7 @@ export const LinkRow = ({ url, link, busy, error, disabled, onUrl, onRetry, onRe
           onChange={(e) => onUrl(e.target.value)}
           onBlur={() => setTouched(true)}
           placeholder="Paste your Zillow link…"
-          className="h-11 min-w-0 flex-1 rounded-lg bg-transparent px-1 text-[16px] text-app-ink outline-none placeholder:text-app-muted focus-visible:ring-2 focus-visible:ring-app-accent"
+          className="h-11 min-w-0 flex-1 bg-transparent px-1 text-[16px] text-app-ink outline-none placeholder:text-app-muted"
         />
         {valid
           ? <AppButton variant="secondary" className="h-11 shrink-0" disabled={disabled} onClick={onRetry}>{error ? 'Try again' : 'Get this home'}</AppButton>

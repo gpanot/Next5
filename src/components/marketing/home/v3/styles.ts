@@ -104,8 +104,10 @@ export const BASE_CSS = String.raw`
 .v3linkfield{flex:1;min-width:0;display:flex;align-items:center;padding-left:14px}
 .v3linkfield svg{flex:none}
 .v3linkbox input{flex:1;min-width:0;border:0;background:transparent;font:500 16px var(--font);color:var(--ink);padding:0 10px}
-.v3linkbox input:focus{outline:none}
-.v3linkbox{position:relative}
+.v3linkbox{position:relative;transition:border-color .2s ease,box-shadow .2s ease}
+/* The whole box shows the focus: a ring on the field alone cuts through the Zillow icon. */
+#home-v3-root .v3linkbox input:focus-visible{outline:none}
+.v3linkbox:has(input:focus-visible),.v3final-box .v3linkbox:has(input:focus-visible){border-color:var(--signal);box-shadow:0 0 0 3px color-mix(in srgb,var(--signal) 25%,transparent)}
 .v3linkerr{position:absolute;top:calc(100% + 10px);left:20px;margin:0;font-size:15px;line-height:1.35;font-weight:600;color:var(--err)}
 .v3linkerr[hidden]{display:none}
 .v3linkbox:has(.v3linkerr:not([hidden])){margin-bottom:66px}

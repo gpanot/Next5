@@ -7,7 +7,11 @@ import { resetBusinessTables } from '../../helpers/db';
 
 vi.mock('../../../src/lib/maileroo', () => ({ sendEmail: vi.fn(async () => 'test') }));
 
-beforeEach(resetBusinessTables);
+beforeEach(async () => {
+  await resetBusinessTables();
+  // Rate limits outlive the reset: without this, a few runs in an hour answer 429.
+  await prisma.rateLimit.deleteMany({ where: { key: { startsWith: 'magic:door' } } });
+});
 afterAll(() => prisma.$disconnect());
 
 const ask = async (email: string, destination: 'app' | 'slideshow') => {

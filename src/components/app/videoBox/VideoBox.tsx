@@ -55,7 +55,7 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
 
       {/* On phones the button comes last, after the photos. */}
       <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <div className={`min-w-0 rounded-2xl border bg-app-panel shadow-sm transition-colors duration-200 ${over ? 'border-app-accent bg-app-accent-soft ring-2 ring-app-accent' : 'border-app-line'}`}>
+        <div className={`min-w-0 rounded-2xl border bg-app-panel shadow-sm transition duration-200 has-[input:focus-visible]:border-app-accent has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-app-accent/25 ${over ? 'border-app-accent bg-app-accent-soft ring-2 ring-app-accent' : 'border-app-line'}`}>
           <LinkRow
             url={box.draft.url}
             link={box.link}
