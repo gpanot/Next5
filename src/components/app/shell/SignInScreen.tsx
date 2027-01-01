@@ -67,7 +67,8 @@ export const SignInScreen = ({ notice, destination = 'app', title = 'Log in to N
           </form>
         )}
       </div>
-      {destination === 'app' && <p className="text-[14px] text-app-muted">New to Next5? <Link href="/start/brand" className="font-medium text-app-accent hover:text-app-ink">Start free</Link></p>}
+      {/* With a returnTo, the emailed link signs them up and brings them back: sending them elsewhere would lose that page. */}
+      {destination === 'app' && !returnTo && <p className="text-[14px] text-app-muted">New to Next5? <Link href="/start/brand" className="font-medium text-app-accent hover:text-app-ink">Start free</Link></p>}
     </div>
   );
 };

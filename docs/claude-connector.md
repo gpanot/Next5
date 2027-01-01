@@ -79,6 +79,8 @@ in (`CLAUDE_INSTALL_URL` in `src/lib/mcpInstall.ts`). Use the same link in email
 1. In Claude (web or desktop): **Settings → Connectors → Add custom connector**.
 2. URL: `https://next5.giinger.com/api/mcp`. Leave the advanced settings empty.
 3. Claude opens Next5's sign-in. Log in (the email link comes back to the same screen), pick the workspace, then tap **Allow**.
+   A new user has no workspace to pick. Allow accepts the terms and creates their Real Estate workspace
+   (`src/server/mcp/firstWorkspace.ts`). Cancel creates nothing. Personal emails (Gmail) are accepted here, as in `/app`.
 4. The connector is now available in Claude on the web, desktop and mobile.
 
 Claude Code: `claude mcp add --transport http next5 https://next5.giinger.com/api/mcp`, then `/mcp` to sign in.

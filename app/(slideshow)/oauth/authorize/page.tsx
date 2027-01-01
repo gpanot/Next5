@@ -5,12 +5,13 @@ import { ConnectClaude } from '../../../../src/components/admin/autoSlideshow/mc
 
 /**
  * /oauth/authorize — Claude's sign-in screen for the Next5 connector (OAuth authorization endpoint). Signed out: the
- * email link comes back here with the same query. Signed in: pick a workspace and allow, or cancel.
+ * email link comes back here with the same query. Signed in: pick a workspace and allow, or cancel. New users get
+ * their Real Estate workspace when they allow.
  */
 export default function AuthorizePage() {
   const returnTo = typeof window === 'undefined' ? undefined : `${window.location.pathname}${window.location.search}`;
   return (
-    <UserGate title="Log in to connect Next5" returnTo={returnTo}>
+    <UserGate destination="app" title="Log in to connect Next5" returnTo={returnTo}>
       {(token) => <ConnectClaude token={token} />}
     </UserGate>
   );

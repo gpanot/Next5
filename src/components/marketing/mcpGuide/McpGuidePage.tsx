@@ -1,5 +1,4 @@
 /** The guide for using Next5 from Claude or ChatGPT (MCP). Same look as homepage v3. Setup steps checked 2027-01-01 on the official Claude and OpenAI help pages. */
-import Link from 'next/link';
 import { CLAUDE_INSTALL_URL, MCP_URL } from '../../../lib/mcpInstall';
 import { PRO_MIN_PHOTOS, PRO_PRICE_LINE } from '../../../lib/proVideo';
 import { schibsted } from '../home/v3/font';
@@ -22,7 +21,7 @@ const CLAUDE_STEPS: readonly GuideStep[] = [
       </>
     ),
   },
-  { title: 'Log in to Next5', body: <p>If Claude shows a <b>Connect</b> button, click it. Log in with your Next5 email, check the workspace, and click <b>Allow</b>.</p> },
+  { title: 'Log in to Next5', body: <p>If Claude shows a <b>Connect</b> button, click it. Type your email, open the link we send you, and click <b>Allow</b>.</p> },
 ];
 
 const FAQ = [
@@ -71,7 +70,7 @@ export function McpGuidePage() {
           <header className="flex flex-col gap-5">
             <h1 className="text-[clamp(36px,7vw,60px)]">Make listing videos in Claude</h1>
             <p className="text-[19px]">Connect Next5 to Claude once. After that, send Claude a Zillow link and it makes a video of the home.</p>
-            <p>You need a <Link className={LINK} href="/start/brand">Next5 account</Link> and a Claude account. The free Claude plan works, but it only lets you add one custom connector.</p>
+            <p>You need a Claude account. The free Claude plan works, but it only lets you add one custom connector. New to Next5? You create your account while you connect.</p>
           </header>
 
           <section aria-labelledby="connect" className="flex flex-col gap-8">

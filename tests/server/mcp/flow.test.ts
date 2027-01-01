@@ -37,7 +37,7 @@ vi.mock('../../../src/lib/db', () => ({
     mcpOauthClient: db.model('clients', 'id'),
     mcpOauthCode: db.model('codes', 'codeHash'),
     mcpOauthToken: db.model('tokens', 'id'),
-    user: { findUnique: async () => ({ email: 'owner@acme.test' }) },
+    user: { findUnique: async () => ({ email: 'owner@acme.test', displayName: null }) },
   },
 }));
 vi.mock('../../../src/server/rateLimit', () => ({ enforceRateLimit: async () => undefined, clientIp: () => '1.2.3.4' }));
@@ -46,11 +46,12 @@ vi.mock('../../../src/server/autoSlideshow/workspaces', () => ({
     if (userId !== 'user_1' || id !== 'ws_1') throw new Error('not yours');
     return { id };
   },
-  listSlideshowWorkspaces: async () => [{ id: 'ws_1', name: 'Acme Electric', websiteUrl: 'https://acme.test' }],
+  listSlideshowWorkspaces: async (userId: string) => userId !== 'user_1' ? [] : [{ id: 'ws_1', name: 'Acme Electric', websiteUrl: 'https://acme.test' }],
 }));
-vi.mock('../../../src/server/workspaces/workspaces', () => ({
-  getWorkspaceForUser: async (userId: string) => (userId === 'user_1' ? { id: 'ws_home', name: 'Giom Estate', product: 'brand' } : null),
-}));
+const studios = vi.hoisted(() => new Map([['user_1', { id: 'ws_home', name: 'Giom Estate', product: 'brand' }]]));
+vi.mock('../../../src/server/workspaces/workspaces', () => ({ getWorkspaceForUser: async (userId: string) => studios.get(userId) ?? null }));
+const setupWorkspace = vi.hoisted(() => vi.fn(async (userId: string, input: { firstName: string }) => void studios.set(userId, { id: 'ws_new', name: input.firstName, product: 'brand' })));
+vi.mock('../../../src/server/onboarding/account', () => ({ setupWorkspace }));
 const homes = vi.hoisted(() => ({ addHomeByAddress: vi.fn(), videoBasics: vi.fn(), startHomeVideo: vi.fn(), billingUrl: vi.fn(), videoSince: vi.fn(), getHomeVideo: vi.fn() }));
 vi.mock('../../../src/server/mcp/homeVideos', () => homes);
 const planner = vi.hoisted(() => ({
@@ -203,6 +204,27 @@ describe('Claude connector flow', () => {
     const allow = (workspaceId: string) => consent(new Request(`${ORIGIN}/api/oauth/authorize`, { method: 'POST', headers: { Authorization: `Bearer ${session}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...query, workspaceId, approve: true }) }));
     expect((await allow('ws_home')).status).toBe(200);
     expect((await allow('ws_other')).status).not.toBe(200);
+  });
+
+  it('creates the Real Estate workspace of a new user on Allow, only with the terms accepted', async () => {
+    const newSession = signSessionToken('user_new', 'jane.doe@gmail.com');
+    const query = { client_id: clientId, redirect_uri: CALLBACK, code_challenge: challenge, code_challenge_method: 'S256', response_type: 'code' };
+    const headers = { Authorization: `Bearer ${newSession}`, 'Content-Type': 'application/json' };
+    const answer = (body: Record<string, unknown>) => consent(new Request(`${ORIGIN}/api/oauth/authorize`, { method: 'POST', headers, body: JSON.stringify({ ...query, workspaceId: null, ...body }) }));
+    const info = await consentInfo(new Request(`${ORIGIN}/api/oauth/authorize?${new URLSearchParams(query)}`, { headers }));
+    expect(await info.json()).toMatchObject({ workspaces: [] });
+
+    expect((await answer({ approve: false })).status).toBe(200);
+    expect((await answer({ approve: true })).status).toBe(400);
+    expect((await answer({ approve: true, consents: ['terms', 'ai_labeling'], redirect_uri: 'https://evil.test/cb' })).status).toBe(400);
+    expect(setupWorkspace).not.toHaveBeenCalled();
+
+    const ok = await answer({ approve: true, consents: ['terms', 'ai_labeling'] });
+    expect(new URL(((await ok.json()) as { redirectTo: string }).redirectTo).searchParams.get('code')).toMatch(/^n5ac_/);
+    expect(setupWorkspace).toHaveBeenCalledWith('user_new', expect.objectContaining({ product: 'brand', firstName: 'Jane' }), expect.objectContaining({ types: ['terms', 'ai_labeling'] }));
+    // A second click, or another tab, connects the same workspace.
+    expect((await answer({ approve: true })).status).toBe(200);
+    expect(setupWorkspace).toHaveBeenCalledTimes(1);
   });
 
   it('answers GET with 405 (no SSE stream for clients to reconnect to)', async () => {

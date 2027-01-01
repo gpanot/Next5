@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { requireSession } from '../../../../src/server/auth/session';
 import { HttpError, readJsonObject, toErrorResponse } from '../../../../src/server/http';
 import { listConnectable } from '../../../../src/server/mcp/connectable';
+import { createFirstWorkspace } from '../../../../src/server/mcp/firstWorkspace';
 import { redirectWith } from '../../../../src/server/mcp/oauthCore';
+import { readAgreement } from '../../../../src/server/onboarding/consents';
 import { asHttpError, checkAuthorize, issueCode, type AuthorizeRequest } from '../../../../src/server/mcp/oauthStore';
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -42,7 +44,8 @@ export async function GET(req: Request) {
 }
 
 /**
- * POST /api/oauth/authorize — { ...the /authorize query, state, workspaceId, approve } from the consent page.
+ * POST /api/oauth/authorize — { ...the /authorize query, state, workspaceId, approve, consents } from the consent page.
+ * No workspaceId: a new user with none yet. Allow creates their Real Estate workspace, with the terms they accepted.
  * Returns { redirectTo }: back to Claude with a code, or with error=access_denied when the user said no.
  */
 export async function POST(req: Request) {
@@ -56,7 +59,8 @@ export async function POST(req: Request) {
       throw asHttpError(err);
     });
     if (body.approve !== true) return NextResponse.json({ redirectTo: redirectWith(r.redirectUri, { error: 'access_denied', state }) });
-    const code = await issueCode(session.userId, str(body.workspaceId), r).catch((err: unknown) => {
+    const workspaceId = str(body.workspaceId) || (await createFirstWorkspace(session.userId, session.email, readAgreement(req, body.consents)));
+    const code = await issueCode(session.userId, workspaceId, r).catch((err: unknown) => {
       throw asHttpError(err);
     });
     return NextResponse.json({ redirectTo: redirectWith(r.redirectUri, { code, state }) });

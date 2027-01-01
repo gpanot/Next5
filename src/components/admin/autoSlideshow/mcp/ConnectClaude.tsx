@@ -2,6 +2,9 @@
 
 import { CalendarCheck, Clapperboard, Lightbulb, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { SIGN_UP_CONSENTS } from '../../../../config/consents';
+import { track } from '../../../../lib/analytics';
+import { AgreementNotice } from '../../../app/onboarding/AgreementNotice';
 import { AppButton } from '../../../ui/AppButton';
 import { BusinessLogo } from '../../../marketing/shared/MarketingHeader';
 import { SkeletonText } from '../../../ui/Skeleton';
@@ -30,7 +33,8 @@ const CAN = [
   { icon: ShieldCheck, text: 'Never publish: every post still waits for your approval in Next5' },
 ];
 
-/** Claude's consent screen: which workspace it plans for, what it can do, Allow or Cancel. */
+/** Claude's consent screen: which workspace it plans for, what it can do, Allow or Cancel. A new user has no workspace
+ *  yet: Allow also accepts the terms and creates their Real Estate workspace. */
 export function ConnectClaude({ token }: { token: string }) {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
@@ -53,10 +57,12 @@ export function ConnectClaude({ token }: { token: string }) {
     };
   }, [token]);
 
+  const isNew = load.state === 'ready' && load.info.workspaces.length === 0;
+
   const answer = async (approve: boolean) => {
     setSending(approve ? 'allow' : 'deny');
     setError(null);
-    const body = { ...Object.fromEntries(oauthQuery()), workspaceId, approve };
+    const body = { ...Object.fromEntries(oauthQuery()), workspaceId, approve, ...(isNew && approve ? { consents: SIGN_UP_CONSENTS } : {}) };
     const res = await fetch('/api/oauth/authorize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -66,6 +72,7 @@ export function ConnectClaude({ token }: { token: string }) {
       setSending(null);
       return setError(await errorOf(res));
     }
+    if (isNew && approve) track('onboarding_step_completed', { product: 'brand', step: 9, completed: true });
     const { redirectTo } = (await res.json()) as { redirectTo: string };
     window.location.assign(redirectTo);
   };
@@ -87,9 +94,7 @@ export function ConnectClaude({ token }: { token: string }) {
               <h1 className="text-[22px] font-semibold text-app-ink">Connect {load.info.clientName} to Next5</h1>
               <p className="mt-1 text-[14px] text-app-muted">Signed in as <span className="font-medium text-app-ink">{load.info.email}</span>. You’ll go back to {load.info.redirectHost}.</p>
             </div>
-            {load.info.workspaces.length === 0 ? (
-              <p className="text-[14px] text-app-muted">Set up your workspace in Next5 first, then connect again.</p>
-            ) : (
+            {!isNew && (
               <fieldset className="min-w-0">
                 <legend className="mb-2 text-[13px] font-medium text-app-ink">Use with</legend>
                 {/* About 4 rows, then it scrolls: Allow stays in reach however many workspaces there are. */}
@@ -114,9 +119,10 @@ export function ConnectClaude({ token }: { token: string }) {
                 </li>
               ))}
             </ul>
+            {isNew && <AgreementNotice action="clicking Allow" />}
             {error && <p role="alert" className="text-[13px] text-app-danger">{error}</p>}
             <div className="flex flex-col gap-2">
-              <AppButton size="lg" fullWidth disabled={!workspaceId || sending !== null} loading={sending === 'allow'} onClick={() => void answer(true)}>Allow</AppButton>
+              <AppButton size="lg" fullWidth disabled={(!isNew && !workspaceId) || sending !== null} loading={sending === 'allow'} onClick={() => void answer(true)}>Allow</AppButton>
               <AppButton size="lg" variant="ghost" fullWidth disabled={sending !== null} loading={sending === 'deny'} onClick={() => void answer(false)}>Cancel</AppButton>
             </div>
           </div>

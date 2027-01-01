@@ -1,11 +1,11 @@
 'use client';
 
 import { MailCheck } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SIGN_UP_CONSENTS, hasSignUpConsents, type ConsentType } from '../../../config/consents';
 import { track } from '../../../lib/analytics';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
+import { deriveFirstName } from '../../../lib/firstName';
 import { onboardingDraftStore, sessionTokenStore } from '../../../lib/localStore';
 import type { ProductLineDto } from '../../../types/business/me';
 import { AppButton } from '../../ui/AppButton';
@@ -13,6 +13,7 @@ import { Field } from '../../ui/Field';
 import { SkeletonText } from '../../ui/Skeleton';
 import { TextInput } from '../../ui/TextInput';
 import { InboxActions } from '../shell/InboxActions';
+import { AgreementNotice } from './AgreementNotice';
 import { StepCard } from './StepCard';
 
 type AccountResponse = { status: 'session'; token: string } | { status: 'check_email' };
@@ -42,12 +43,6 @@ const readDraft = (raw: string | null | undefined, product: ProductLineDto): Dra
   }
 };
 
-/** Derives a display name from an email address (e.g. "john.doe@example.com" → "John"). */
-const deriveFirstName = (email: string): string => {
-  const local = (email.split('@')[0] ?? '').split(/[._\-+]/)[0] ?? '';
-  return ((local.charAt(0).toUpperCase() + local.slice(1)).slice(0, 60)) || 'User';
-};
-
 const consentsOf = (agreed: boolean | undefined): readonly ConsentType[] => (agreed ? SIGN_UP_CONSENTS : []);
 
 /** Creates this product's studio for someone signed in. With another studio already, it reuses that profile. */
@@ -66,17 +61,6 @@ const trackDone = (product: ProductLineDto): void => {
 const FIELD_ERRORS = ['invalid_email', 'temporary_email'];
 
 const messageOf = (err: unknown): string => (err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
-
-const LegalLink = ({ to, children }: { to: string; children: string }) => (
-  <Link href={`/legal/${to}`} target="_blank" className="underline transition-colors duration-200 hover:text-app-ink">{children}</Link>
-);
-
-/** What the "Continue" button agrees to (SIGN_UP_CONSENTS). No boxes to check. */
-const AgreementNotice = () => (
-  <p className="text-[12px] leading-relaxed text-app-muted">
-    By continuing, you agree to our <LegalLink to="terms">Terms</LegalLink>, <LegalLink to="privacy">Privacy Policy</LegalLink> and <LegalLink to="ai-and-face-data">AI & face data</LegalLink> notice.
-  </p>
-);
 
 export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, consents, onSession }: AccountStepProps) => {
   const draft = readDraft(onboardingDraftStore.useValue(), product);
@@ -176,7 +160,7 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
             </Field>
           )}
         </div>
-        {needsConsent && <AgreementNotice />}
+        {needsConsent && <AgreementNotice action="continuing" />}
         {error && !FIELD_ERRORS.includes(error.field ?? '') && <p role="alert" className="text-[14px] text-app-danger">{error.message}</p>}
       </StepCard>
     </form>
