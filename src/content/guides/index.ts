@@ -8,6 +8,7 @@ import { guideFillCalendar } from './articles/guideFillCalendar';
 import { guideFirstSlideshows } from './articles/guideFirstSlideshows';
 import { guideReadAnalytics } from './articles/guideReadAnalytics';
 import { howToGetLeadsFromTikTok } from './articles/howToGetLeadsFromTikTok';
+import { howToGetRealEstateLeadsFromTikTok } from './articles/howToGetRealEstateLeadsFromTikTok';
 import { howToMakeTikTokSlideshow } from './articles/howToMakeTikTokSlideshow';
 import { howToSellOnTikTokShop } from './articles/howToSellOnTikTokShop';
 import { hvacSocialMediaMarketing } from './articles/hvacSocialMediaMarketing';
@@ -91,6 +92,7 @@ export const BLOG_POSTS: readonly Article[] = [
   instagramPostIdeasForSmallBusiness,
   socialMediaForCleaningBusiness,
   howToGetLeadsFromTikTok,
+  howToGetRealEstateLeadsFromTikTok,
   instagramReelIdeasForSmallBusiness,
   whatToPostOnSocialMediaAsADentist,
   whatToPostWhenBusinessIsSlow,
