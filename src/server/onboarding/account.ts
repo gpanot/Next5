@@ -2,6 +2,7 @@
 
 import { CONSENT_VERSION, hasRequiredConsents, hasSignUpConsents } from '../../config/consents';
 import { prisma } from '../../lib/db';
+import { WORK_EMAIL_ONLY } from '../../lib/emailDomain';
 import { sendEmail } from '../../lib/maileroo';
 import { signMagicToken, signSessionToken } from '../../lib/studio-auth';
 import { THEME } from '../../config/theme';
@@ -10,6 +11,7 @@ import { sendOnceQuietly } from '../email/send';
 import { welcomeEmail } from '../email/templates';
 import { createWorkspace, studioWhere, type StudioProduct } from '../workspaces/workspaces';
 import { recordConsents, type Agreement } from './consents';
+import { mayOpenAccount } from './emailRule';
 
 export type AccountInput = {
   product: StudioProduct;
@@ -128,6 +130,9 @@ export const startAccount = async (input: AccountInput, agreement?: Agreement): 
     await sendContinueEmail(input.email, input.product);
     return { status: 'check_email' };
   }
+
+  // Same rule as the sign-in link (Shop is only open to the emails listed above). An account made before it still gets in.
+  if (!existing && input.product === 'brand' && !mayOpenAccount(input.email)) throw new HttpError(400, 'business_email_only', WORK_EMAIL_ONLY);
 
   const user = await prisma.user.upsert({
     where: { email: input.email },

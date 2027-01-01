@@ -22,13 +22,16 @@ export type ArchiveRequest =
 /**
  * The Brand Cast at `path` (the user's '/brand-cast', or the admin's '/workspaces/[id]/cast'): load, make it, swap or
  * retry a face, make intro videos, and the archive (bring back, delete) and name edits. Polls while a photo or a video
- * is being made.
+ * is being made. `awaitFirst`: the server is about to add the first face (onboarding), so an empty list is read again
+ * until it is there.
  */
-export function useBrandCast(client: LabClient, path: string) {
+export function useBrandCast(client: LabClient, path: string, awaitFirst = false) {
   const [members, setMembers] = useState<BrandCastMemberDto[] | null>(null);
   const [archived, setArchived] = useState<BrandCastMemberDto[]>([]);
   const [avatarConfirmedAt, setAvatarConfirmedAt] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  /** Goes up after each read, failed ones too, so one bad answer does not stop the polling. */
+  const [reads, setReads] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -44,6 +47,7 @@ export function useBrandCast(client: LabClient, path: string) {
         apply(res.data);
         setLoadError(null);
       } else setLoadError(res ? errorOf(res) : OFFLINE);
+      setReads((n) => n + 1);
     }),
     [client, path, apply],
   );
@@ -53,11 +57,12 @@ export function useBrandCast(client: LabClient, path: string) {
   }, [fetchList]);
 
   const pending = members?.some((m) => m.status === 'pending' || m.introStatus === 'pending') ?? false;
+  const polling = pending || (awaitFirst && !members?.length);
   useEffect(() => {
-    if (!pending) return;
+    if (!polling) return;
     const timer = setTimeout(() => void fetchList(), POLL_MS);
     return () => clearTimeout(timer);
-  }, [pending, members, fetchList]);
+  }, [polling, members, reads, fetchList]);
 
   /** True when it worked. */
   const send = useCallback(async (key: string, url: string, json: unknown): Promise<boolean> => {

@@ -37,15 +37,16 @@ export function OnboardingHeader({ step, onBack }: { step: number; onBack: () =>
 }
 
 /** Real build progress. Once the build is done, a link lets the user leave the flow early. */
-export function BuildBar({ pct, done, onJump }: { pct: number; done: boolean; onJump?: () => void }) {
+export function BuildBar({ pct, done, failed = false, onJump }: { pct: number; done: boolean; failed?: boolean; onJump?: () => void }) {
+  const label = done ? 'Workspace ready' : failed ? 'Setup stopped' : 'Preparing your workspace';
   return (
     <div className="shrink-0 px-6 pt-3 pb-1">
       <div className="flex items-center justify-between text-xs font-semibold">
-        <span className="text-emerald-700 dark:text-emerald-400">{done ? 'Workspace ready' : 'Preparing your workspace'}</span>
+        <span className={failed ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}>{label}</span>
         <span className="text-muted tabular-nums">{pct}%</span>
       </div>
       <div role="progressbar" aria-label="Workspace build" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-        <div className="h-full rounded-full bg-emerald-600 transition-[width] duration-700 ease-out dark:bg-emerald-500" style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${failed ? 'bg-red-600 dark:bg-red-500' : 'bg-emerald-600 dark:bg-emerald-500'}`} style={{ width: `${pct}%` }} />
       </div>
       {done && onJump && (
         <button onClick={onJump} className="mt-1 min-h-11 text-sm font-semibold text-blue-600 underline-offset-4 transition hover:underline dark:text-blue-400">

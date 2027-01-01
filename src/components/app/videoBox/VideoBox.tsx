@@ -26,7 +26,7 @@ type Props = {
 /** A realtor's home: one box that takes a Zillow link, her own photos, or both, and makes a video. */
 export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Props) => {
   const box = useVideoBox(ws, listings, onRefresh);
-  const [attest, setAttest] = useState(true);
+  const attest = box.draft.attested;
   const [choosing, setChoosing] = useState(false);
   // The questions are done: the video options open by themselves, as soon as the photos are in.
   const [upNext, setUpNext] = useState(false);
@@ -42,7 +42,7 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
     if (attest && parseZillowUrl(url)) void importLink(ws, url);
   };
   const confirm = (yes: boolean) => {
-    setAttest(yes);
+    patchDraft(ws, { attested: yes });
     if (yes && !box.link && !box.linkError && parseZillowUrl(box.draft.url)) void importLink(ws, box.draft.url);
   };
 
@@ -78,7 +78,7 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
             onMove={(id, overId) => movePhoto(ws, id, overId)}
             onAddress={(address) => patchDraft(ws, { address })}
             onJoin={() => void joinHomes(ws)}
-            confirm={<Checkbox checked={attest} onChange={confirm} className="min-h-6 items-center max-sm:gap-2" label={<span className="mt-0.5 block text-[13px] sm:text-[14px]">{attest ? 'I represent this property.' : 'I represent this property. Check this to add a link or photos.'}</span>} />}
+            confirm={<Checkbox checked={attest} onChange={confirm} className="min-h-11 items-center max-sm:gap-2" label={<span className="mt-0.5 block text-[13px] sm:text-[14px]">{attest ? 'I represent this property.' : 'I represent this property. Check this to add a link or photos.'}</span>} />}
           />
         </div>
       </div>

@@ -60,15 +60,20 @@ export function FailedNotice({ retrying, onRetry }: { retrying: boolean; onRetry
 
 type Props = { profile: OnboardingProfileDto; build: BuildStatus; slow: boolean; onDone: () => void };
 
+const STOPPED = { title: 'We couldn’t finish your calendar', subtitle: 'Your answers are saved. Tap Try again and we go on from the step that stopped.' };
+const WAITING = { title: 'Finishing your calendar', subtitle: 'You can look around now. Your first slideshow shows up on its own.' };
+const SLOW_SUBTITLE = "This is taking longer than usual. Your calendar fills in on its own when it's ready.";
+
 /** Waits for the build when it is not done yet, then swaps to the ready content without a reload. */
 export function ReadyScreen({ profile, build, slow, onDone }: Props) {
   if (build.status !== 'done') {
     const waiting = build.status === 'running';
+    const copy = waiting ? WAITING : STOPPED;
     return (
       <Screen
-        title="Finishing your calendar"
+        title={copy.title}
         titleClass="text-[30px]"
-        subtitle={slow && waiting ? "This is taking longer than usual. Your calendar fills in on its own when it's ready." : 'You can look around now. Your first slideshow shows up on its own.'}
+        subtitle={slow && waiting ? SLOW_SUBTITLE : copy.subtitle}
         cta={{ label: waiting ? 'See my slideshow' : 'Go to my workspace', onClick: onDone }}
       >
         <StageList stages={build.stages} compact />

@@ -21,6 +21,10 @@ const DISPOSABLE_EMAIL_DOMAINS = new Set([
 
 export const BUSINESS_EMAIL_ONLY = 'Only business emails are allowed.';
 
+/** The same rule in words for the person signing up, and the hint shown before they type. */
+export const WORK_EMAIL_ONLY = 'Use your work email. Gmail, Yahoo and other personal emails don’t work here.';
+export const WORK_EMAIL_HINT = 'New here? Use your work email, not Gmail or Yahoo.';
+
 export type EmailKind = 'business' | 'personal' | 'disposable';
 
 /** "ann@Gmail.com" → 'personal'; "ann@acme.com" → 'business'. */

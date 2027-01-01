@@ -4,7 +4,7 @@ import type { ListingDto } from '../../../src/types/business/listings';
 const { apiFetch } = vi.hoisted(() => ({ apiFetch: vi.fn() }));
 vi.mock('../../../src/lib/apiClient', () => ({ apiFetch, ApiError: class ApiError extends Error {} }));
 
-import { resumeLink } from '../../../src/components/app/videoBox/boxActions';
+import { importLink, removeLink, resumeLink } from '../../../src/components/app/videoBox/boxActions';
 import { patchDraft, readBox, restoreBox } from '../../../src/components/app/videoBox/boxStore';
 
 const URL = 'https://www.zillow.com/homedetails/3136-Prairie-Ave-Miami-Beach-FL-33140/43896070_zpid/';
@@ -18,9 +18,29 @@ beforeEach(() => {
   apiFetch.mockResolvedValue({ listing: home('fetching') });
 });
 
+describe('I represent this property', () => {
+  it('sends nothing to Zillow before it is checked, whoever asks', async () => {
+    patchDraft(ws, { url: URL });
+    restoreBox(ws, []);
+    resumeLink(ws);
+    await importLink(ws, URL);
+    expect(apiFetch).not.toHaveBeenCalled();
+    patchDraft(ws, { attested: true });
+    await importLink(ws, URL);
+    expect(apiFetch).toHaveBeenCalledWith(expect.stringContaining('/import'), expect.anything());
+  });
+
+  it('is asked again for the next home', () => {
+    patchDraft(ws, { url: URL, linkId: 'home', attested: true });
+    restoreBox(ws, [home('ready')]);
+    removeLink(ws);
+    expect(readBox(ws).draft.attested).toBe(false);
+  });
+});
+
 describe('resumeLink', () => {
   it('gets the home again when the page lost it while the link was being sent', async () => {
-    patchDraft(ws, { url: URL });
+    patchDraft(ws, { url: URL, attested: true });
     restoreBox(ws, [home('fetching')]);
     resumeLink(ws);
     expect(readBox(ws).linking).toBe(true);

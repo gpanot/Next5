@@ -17,7 +17,8 @@ const firstReady = (members: BrandCastMemberDto[]): BrandCastMemberDto | undefin
  */
 export const useAvatarGate = (token: string, workspaceId: string, run: AutoRunDto) => {
   const client = useMemo(() => createWorkspaceLabClient(token, workspaceId), [token, workspaceId]);
-  const cast = useBrandCast(client, '/brand-cast');
+  // The run parks first and makes the first candidate after: the list is empty for a while.
+  const cast = useBrandCast(client, '/brand-cast', run.status === 'WAITING_AVATAR');
   const [picked, setPicked] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 

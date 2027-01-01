@@ -34,8 +34,9 @@ export const linkSettled = (ws: string, listing: ListingDto): void => {
   if (listing.importStatus === 'ready') void joinHomes(ws);
 };
 
+/** Gets the home from Zillow, once they said they represent it: a link typed on the homepage waits for that too. */
 export const importLink = async (ws: string, url: string): Promise<void> => {
-  if (!parseZillowUrl(url) || readBox(ws).linking) return;
+  if (!readBox(ws).draft.attested || !parseZillowUrl(url) || readBox(ws).linking) return;
   writeBox(ws, { linking: true, linkError: null });
   try {
     const { listing } = await apiFetch<{ listing: ListingDto }>(`${HOMES}/import`, { method: 'POST', json: { url, attest: true } });
@@ -68,9 +69,10 @@ export const resumeLink = (ws: string): void => {
   if (draft.url && !draft.linkId && !link && !linkError) void importLink(ws, draft.url);
 };
 
-/** Takes the link out of the box. Photos she already moved onto that home go with it. */
+/** Takes the link out of the box. Photos she already moved onto that home go with it. An empty box asks again for the next home. */
 export const removeLink = (ws: string): void => {
-  writeBox(ws, { link: null, linking: false, linkError: null, draft: { ...readBox(ws).draft, url: '', linkId: null, sorted: false } });
+  const { draft, own, uploads } = readBox(ws);
+  writeBox(ws, { link: null, linking: false, linkError: null, draft: { ...draft, attested: draft.attested && (own !== null || uploads.length > 0), url: '', linkId: null, sorted: false } });
 };
 
 // ---------- Her photos ----------

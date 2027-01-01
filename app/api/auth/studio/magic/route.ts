@@ -10,17 +10,14 @@ import { signMagicToken } from '../../../../../src/lib/studio-auth';
 import { sendEmail } from '../../../../../src/lib/maileroo';
 import { enforceRateLimit } from '../../../../../src/server/rateLimit';
 import { HttpError } from '../../../../../src/server/http';
-import { BUSINESS_EMAIL_ONLY, emailKind } from '../../../../../src/lib/emailDomain';
+import { BUSINESS_EMAIL_ONLY } from '../../../../../src/lib/emailDomain';
+import { mayOpenAccount } from '../../../../../src/server/onboarding/emailRule';
 
 /** The pages a sign-in link may return to, with their query: Claude's connector consent screen, and a Prospect Pack's
  *  review page claiming its posts (/p/<token>?claim=1). */
 const OAUTH_RETURN_PREFIX = '/oauth/authorize?';
 const PROSPECT_RETURN = /^\/p\/[\w-]{16,64}\?claim=1$/;
 const isReturnPath = (v: unknown): v is string => typeof v === 'string' && v.length <= 2000 && (v.startsWith(OAUTH_RETURN_PREFIX) || PROSPECT_RETURN.test(v));
-
-/** SIGNUP_EMAIL_ALLOWLIST (comma separated): personal emails that may still sign up, e.g. the team's test accounts. */
-const signupExempt = (email: string): boolean =>
-  (process.env.SIGNUP_EMAIL_ALLOWLIST ?? '').split(',').some((e) => e.trim().toLowerCase() === email);
 
 export async function POST(req: NextRequest) {
   try {
@@ -44,7 +41,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Business emails only for new accounts. Accounts made before the rule (and admins on Gmail) still log in.
-    if (emailKind(trimmed) !== 'business' && !signupExempt(trimmed) && !(await prisma.user.findUnique({ where: { email: trimmed }, select: { id: true } }))) {
+    if (!mayOpenAccount(trimmed) && !(await prisma.user.findUnique({ where: { email: trimmed }, select: { id: true } }))) {
       return NextResponse.json({ error: BUSINESS_EMAIL_ONLY }, { status: 400 });
     }
 

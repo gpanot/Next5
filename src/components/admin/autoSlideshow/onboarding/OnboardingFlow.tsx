@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { currentAutoStep, type AutoRunDto } from '../../../../types/admin/autoSlideshow';
 import { LAST_COUNTED_STEP, ONBOARDING_LAST_STEP, type OnboardingProfileDto } from '../../../../types/admin/onboarding';
 import type { TargetAge, TargetGender } from '../../../../types/admin/targetClient';
+import { useFocusTrap } from '../../../../hooks/useFocusTrap';
 import { adminFetch } from '../../business/useAdminApi';
 import { StepScreen } from './OnboardingSteps';
 import { BuildBar, OnboardingHeader, TITLE_ID } from './OnboardingChrome';
@@ -30,9 +31,11 @@ const detectedRangeOf = (run: AutoRunDto): string | null => {
 
 /** Mobile: full screen. Desktop: a 440px modal over the dimmed calendar. */
 function Frame({ children }: { children: ReactNode }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(panelRef, true);
   return (
     <div className="fixed inset-0 z-50 flex justify-center sm:items-center sm:bg-black/40 sm:p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby={TITLE_ID} className="flex h-dvh w-full flex-col overflow-hidden bg-surface sm:h-[min(860px,calc(100dvh-2rem))] sm:w-[440px] sm:rounded-[28px] sm:shadow-xl dark:bg-zinc-950">
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={TITLE_ID} className="flex h-dvh w-full flex-col overflow-hidden bg-surface sm:h-[min(860px,calc(100dvh-2rem))] sm:w-[440px] sm:rounded-[28px] sm:shadow-xl dark:bg-zinc-950">
         {children}
       </div>
     </div>
@@ -78,13 +81,21 @@ export function OnboardingFlow({ token, workspaceId, run, onRunChanged }: Props)
   const ctx: TrackContext | null = active ? { workspaceId, step: flow.step, flowStartedAt: flow.flowStartedAt, buildPct: build.build.pct } : null;
   const waitedOnReadyMs = useBuildMoments(ctx, build, flow.step);
 
+  // Hard stop before anything else: no avatar and no slideshow until the owner picks their main client.
+  const pickingTarget = target.loading || !target.target?.confirmedAt;
+  const screen = target.loading ? 'loading' : pickingTarget ? 'target' : avatar.open ? 'avatar' : `step-${flow.step}`;
+
   useEffect(() => {
     if (!active) return;
     trackOnboarding('onboarding_step_viewed', { workspaceId, step: flow.step, flowStartedAt: flow.flowStartedAt, buildPct: build.build.pct });
-    bodyRef.current?.querySelector<HTMLElement>(`#${TITLE_ID}`)?.focus({ preventScroll: true });
     // Only on a step change: the build percentage moving is not a new view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, flow.step]);
+
+  // Every new screen, the two gates included: focus its title, or a screen reader is left on a button that is gone.
+  useEffect(() => {
+    if (active) bodyRef.current?.querySelector<HTMLElement>(`#${TITLE_ID}`)?.focus({ preventScroll: true });
+  }, [active, screen]);
 
   if (!active || !ctx) return null;
   const profile = flow.profile!;
@@ -127,12 +138,13 @@ export function OnboardingFlow({ token, workspaceId, run, onRunChanged }: Props)
 
   const onLast = flow.step === ONBOARDING_LAST_STEP;
   const failed = build.build.status === 'failed';
-  // Hard stop before anything else: no avatar and no slideshow until the owner picks their main client.
-  if (target.loading || !target.target?.confirmedAt) {
+  const failedNotice = failed && <FailedNotice retrying={retrying} onRetry={() => void retry()} />;
+  if (pickingTarget) {
     return (
       <Frame>
         <OnboardingHeader step={0} onBack={flow.back} />
-        <BuildBar pct={build.barPct(0)} done={false} />
+        <BuildBar pct={build.barPct(0)} done={false} failed={failed} />
+        {failedNotice}
         {target.loading ? (
           <div className="flex-1 space-y-3 px-6 pt-5" aria-busy="true">
             <div className="h-8 w-3/4 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />
@@ -181,8 +193,8 @@ export function OnboardingFlow({ token, workspaceId, run, onRunChanged }: Props)
   return (
     <Frame>
       <OnboardingHeader step={flow.step} onBack={flow.back} />
-      <BuildBar pct={build.barPct(flow.step)} done={build.build.status === 'done'} onJump={onLast ? undefined : jump} />
-      {failed && <FailedNotice retrying={retrying} onRetry={() => void retry()} />}
+      <BuildBar pct={build.barPct(flow.step)} done={build.build.status === 'done'} failed={failed} onJump={onLast ? undefined : jump} />
+      {failedNotice}
       <div ref={bodyRef} key={flow.step} className={`flex min-h-0 flex-1 flex-col ${flow.dir === 'forward' ? 'animate-onb-forward' : 'animate-onb-back'}`}>
         <StepScreen step={flow.step} profile={profile} build={build.build} slow={build.slow} onNext={next} onDone={finish} />
       </div>

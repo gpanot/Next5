@@ -6,12 +6,14 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SIGN_UP_CONSENTS, hasSignUpConsents, type ConsentType } from '../../../config/consents';
 import { track } from '../../../lib/analytics';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
+import { WORK_EMAIL_HINT } from '../../../lib/emailDomain';
 import { onboardingDraftStore, sessionTokenStore } from '../../../lib/localStore';
 import type { ProductLineDto } from '../../../types/business/me';
 import { AppButton } from '../../ui/AppButton';
 import { Field } from '../../ui/Field';
 import { SkeletonText } from '../../ui/Skeleton';
 import { TextInput } from '../../ui/TextInput';
+import { InboxActions } from '../shell/InboxActions';
 import { StepCard } from './StepCard';
 
 type AccountResponse = { status: 'session'; token: string } | { status: 'check_email' };
@@ -61,7 +63,10 @@ const trackDone = (product: ProductLineDto): void => {
   if (product === 'brand') track('onboarding_step_completed', { product, step: 9, completed: true });
 };
 
-const FIELD_ERRORS = ['invalid_email'];
+/** Problems with the email itself: shown under the field, not above the button. */
+const FIELD_ERRORS = ['invalid_email', 'business_email_only'];
+
+const messageOf = (err: unknown): string => (err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
 
 const LegalLink = ({ to, children }: { to: string; children: string }) => (
   <Link href={`/legal/${to}`} target="_blank" className="underline transition-colors duration-200 hover:text-app-ink">{children}</Link>
@@ -102,6 +107,15 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
       .catch(() => setAutoFailed(true));
   }, [autoCreate, draft, product, onSession]);
 
+  /** Opens the account, or emails a link when the address already has one. */
+  const openAccount = async (firstName: string): Promise<void> => {
+    const res = await apiFetch<AccountResponse>('/api/app/onboarding/account', { method: 'POST', json: { product, firstName, email: form.email, consents: consentsOf(agreed) } });
+    if (res.status !== 'session') return setCheckEmail(true);
+    trackDone(product);
+    sessionTokenStore.set(res.token);
+    onSession();
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -116,18 +130,14 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
       }
       const newDraft: Draft = { product, firstName, agreed };
       onboardingDraftStore.set(JSON.stringify(newDraft satisfies Draft));
-      const res = await apiFetch<AccountResponse>('/api/app/onboarding/account', { method: 'POST', json: { product, firstName, email: form.email, consents: consentsOf(agreed) } });
-      if (res.status === 'session') {
-        trackDone(product);
-        sessionTokenStore.set(res.token);
-        onSession();
-      } else setCheckEmail(true);
+      await openAccount(firstName);
     } catch (err) {
-      setError({ field: err instanceof ApiError ? err.code : undefined, message: err instanceof ApiError ? err.message : 'Something went wrong. Try again.' });
+      setError({ field: err instanceof ApiError ? err.code : undefined, message: messageOf(err) });
     } finally {
       setBusy(false);
     }
   };
+  const resend = () => openAccount(deriveFirstName(form.email)).then(() => null, messageOf);
 
   if (autoCreate) {
     return (
@@ -139,8 +149,9 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
 
   if (checkEmail) {
     return (
-      <StepCard title="Check your inbox" sub={`This email already has a Next5 account. We sent a secure link to ${form.email}. Open it on this device to finish setup \u2014 you won't need to fill this in again.`}>
+      <StepCard focusTitle title="Check your inbox" sub={`This email already has a Next5 account. We sent a secure link to ${form.email}. It expires in 15 minutes. Open it on this device to finish setup.`}>
         <MailCheck aria-hidden className="h-10 w-10 text-app-accent" />
+        <InboxActions onResend={resend} onChangeEmail={() => setCheckEmail(false)} />
       </StepCard>
     );
   }
@@ -161,7 +172,7 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
         )}
         <div className="flex flex-col gap-5">
           {!signedIn && (
-            <Field label="Email" htmlFor="ob-email" required error={error?.field === 'invalid_email' ? error.message : undefined}>
+            <Field label={product === 'brand' ? 'Work email' : 'Email'} htmlFor="ob-email" required helper={product === 'brand' ? WORK_EMAIL_HINT : undefined} error={error && FIELD_ERRORS.includes(error.field ?? '') ? error.message : undefined}>
               <TextInput id="ob-email" type="email" autoComplete="email" required value={form.email} onChange={(e) => set('email')(e.target.value)} />
             </Field>
           )}

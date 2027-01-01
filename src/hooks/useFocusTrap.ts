@@ -19,10 +19,20 @@ export const useFocusTrap = (ref: RefObject<HTMLElement | null>, active: boolean
       const last = items[items.length - 1];
       const target = document.activeElement;
 
+      // Nothing holds the focus (the button just tapped is gone): come back in instead of walking the page behind.
+      if (target === document.body) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      // Also true on the title, which takes focus when the dialog opens and sits before the first control.
+      const atStart = target === first || target === ref.current
+        || (target !== null && ref.current.contains(target) && Boolean(first.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING));
+
       if (!event.shiftKey && target === last) {
         event.preventDefault();
         first.focus();
-      } else if (event.shiftKey && (target === first || target === ref.current)) {
+      } else if (event.shiftKey && atStart) {
         event.preventDefault();
         last.focus();
       }

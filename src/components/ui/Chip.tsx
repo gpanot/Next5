@@ -15,7 +15,7 @@ export const Chip = ({ selected = false, onClick, className = '', children }: Ch
     onClick={onClick}
     aria-pressed={selected}
     className={[
-      'inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] transition-colors duration-200',
+      'inline-flex h-11 items-center rounded-full border px-4 text-[14px] sm:h-9 sm:px-3.5 sm:text-[13px] transition-colors duration-200',
       'focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:ring-offset-2 focus-visible:outline-none',
       selected
         ? 'border-app-accent bg-app-accent-soft text-app-accent font-medium'

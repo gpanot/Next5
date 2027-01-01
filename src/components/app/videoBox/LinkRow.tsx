@@ -47,6 +47,7 @@ type Props = {
   link: ListingDto | null;
   busy: boolean;
   error: string | null;
+  /** "I represent this property" is not checked yet. */
   disabled: boolean;
   onUrl: (url: string) => void;
   onRetry: () => void;
@@ -62,6 +63,8 @@ export const LinkRow = ({ url, link, busy, error, disabled, onUrl, onRetry, onRe
 
   const valid = parseZillowUrl(url) !== null;
   const hint = touched && url.trim() && !valid ? 'Open the home on Zillow, then copy that link.' : null;
+  // A good link waits for the checkbox below: without this line it looks like nothing happens.
+  const waiting = valid && disabled && !error;
   const paste = async () => {
     try {
       const text = (await navigator.clipboard.readText()).trim();
@@ -93,6 +96,7 @@ export const LinkRow = ({ url, link, busy, error, disabled, onUrl, onRetry, onRe
           ? <AppButton variant="secondary" className="h-11 shrink-0" disabled={disabled} onClick={onRetry}>{error ? 'Try again' : 'Get this home'}</AppButton>
           : <AppButton variant="secondary" className="h-11 shrink-0" iconLeft={<ClipboardPaste className="h-4 w-4" />} onClick={() => void paste()}>Paste</AppButton>}
       </div>
+      {waiting && <p role="status" className="px-3 text-[13px] text-app-ink">Check “I represent this property” below to get this home.</p>}
       {(hint ?? error) && <p role="alert" className="px-3 text-[13px] text-app-danger">{hint ?? `${error} You can also add photos below.`}</p>}
     </div>
   );

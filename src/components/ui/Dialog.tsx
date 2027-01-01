@@ -24,6 +24,7 @@ export const Dialog = ({
   children,
 }: DialogProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   useFocusTrap(panelRef, open);
   useLockBodyScroll(open);
 
@@ -33,6 +34,19 @@ export const Dialog = ({
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
+
+  // Closing gives the focus back to what opened it.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement;
+    return () => { if (opener instanceof HTMLElement && opener.isConnected && document.activeElement === document.body) opener.focus({ preventScroll: true }); };
+  }, [open]);
+
+  // On open, and when the title changes (the next question), unless a field inside already took the focus.
+  useEffect(() => {
+    if (!open || panelRef.current?.contains(document.activeElement)) return;
+    (titleRef.current ?? panelRef.current)?.focus({ preventScroll: true });
+  }, [open, title]);
 
   if (!open) return null;
 
@@ -54,22 +68,23 @@ export const Dialog = ({
       {/* Panel */}
       <div
         ref={panelRef}
+        tabIndex={-1}
         className={[
-          'relative z-10 w-full max-w-lg rounded-2xl bg-app-panel shadow-lg',
+          'relative z-10 w-full max-w-lg rounded-2xl bg-app-panel shadow-lg outline-none',
           'animate-sheet-in',
           className,
         ].join(' ')}
       >
         <div className="flex items-start justify-between p-6 pb-0">
           <div>
-            {title && <h2 className="text-[18px] font-semibold text-app-ink">{title}</h2>}
+            {title && <h2 ref={titleRef} tabIndex={-1} className="text-[18px] font-semibold text-app-ink outline-none">{title}</h2>}
             {description && <p id="dialog-desc" className="mt-1 text-[13px] text-app-muted">{description}</p>}
           </div>
           {onClose && <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="ml-4 flex h-8 w-8 items-center justify-center rounded-lg text-app-muted transition-colors hover:bg-app-sunken hover:text-app-ink focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:outline-none"
+            className="-mr-2 -mt-2 ml-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-app-muted transition-colors hover:bg-app-sunken hover:text-app-ink focus-visible:ring-2 focus-visible:ring-app-accent focus-visible:outline-none"
           >
             <X className="h-4 w-4" />
           </button>}

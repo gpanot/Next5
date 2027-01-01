@@ -3,13 +3,18 @@ import { EMPTY_DRAFT, arrange, missingLine, moveTo, needsPick, parseBoxDraft, ph
 
 describe('parseBoxDraft', () => {
   it('reads back what was stored', () => {
-    const draft = { url: 'https://z', linkId: 'a', ownId: null, address: '12 Oak', order: ['1', '2'], sorted: true };
+    const draft = { url: 'https://z', attested: true, linkId: 'a', ownId: null, address: '12 Oak', order: ['1', '2'], sorted: true };
     expect(parseBoxDraft(JSON.stringify(draft))).toEqual(draft);
   });
 
   it('starts empty on anything odd', () => {
     for (const stored of [null, '', '{oops', 'null', '3']) expect(parseBoxDraft(stored)).toEqual(EMPTY_DRAFT);
     expect(parseBoxDraft('{"order":[1,"a"],"linkId":5}')).toEqual({ ...EMPTY_DRAFT, order: ['a'] });
+  });
+
+  it('keeps an older draft confirmed only when it already holds a home', () => {
+    expect(parseBoxDraft('{"url":"https://z","linkId":"a"}').attested).toBe(true);
+    expect(parseBoxDraft('{"url":"https://z"}').attested).toBe(false);
   });
 });
 

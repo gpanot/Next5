@@ -29,6 +29,7 @@ export const useBuildStatus = (run: AutoRunDto) => {
 
   const barPct = (step: number): number => {
     if (build.status === 'done') return 100;
+    if (build.status === 'failed') return build.pct;
     const floor = FLOOR_BY_STEP[step];
     return floor === undefined ? build.pct : Math.min(FLOOR_CAP, Math.max(build.pct, floor));
   };
