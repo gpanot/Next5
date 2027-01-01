@@ -6,6 +6,8 @@ type CheckboxProps = {
   onChange: (checked: boolean) => void;
   error?: boolean;
   disabled?: boolean;
+  /** Centers the box on a one-line label, for a checkbox that sits in a row with other controls. */
+  center?: boolean;
   className?: string;
 };
 
@@ -15,10 +17,11 @@ export const Checkbox = ({
   onChange,
   error = false,
   disabled = false,
+  center = false,
   className = '',
 }: CheckboxProps) => (
-  <label className={['flex items-start gap-3 cursor-pointer', disabled ? 'opacity-50 cursor-not-allowed' : '', className].join(' ')}>
-    <span className="relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+  <label className={['flex gap-3 cursor-pointer', center ? 'items-center' : 'items-start', disabled ? 'opacity-50 cursor-not-allowed' : '', className].join(' ')}>
+    <span className={`relative flex h-5 w-5 shrink-0 items-center justify-center ${center ? '' : 'mt-0.5'}`}>
       <input
         type="checkbox"
         checked={checked}

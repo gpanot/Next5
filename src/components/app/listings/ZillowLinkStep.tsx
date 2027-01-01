@@ -18,7 +18,7 @@ type Props = {
 export const ZillowLinkStep = ({ busy, error, onSubmit, onUploadInstead }: Props) => {
   const [url, setUrl] = useState('');
   const [touched, setTouched] = useState(false);
-  const [attest, setAttest] = useState(false);
+  const [attest, setAttest] = useState(true);
   const valid = parseZillowUrl(url) !== null;
   const hint = touched && url.trim() && !valid ? 'Open the home on Zillow, then copy that link.' : null;
 
@@ -63,7 +63,7 @@ export const ZillowLinkStep = ({ busy, error, onSubmit, onUploadInstead }: Props
         </AppButton>
       </div>
       {(hint ?? error) && <p className="text-[13px] text-app-danger" role="alert">{hint ?? error}</p>}
-      <Checkbox checked={attest} onChange={setAttest} className="min-h-11 items-center" label={<span className="text-[13px] text-app-ink">I represent this property.</span>} />
+      <Checkbox checked={attest} onChange={setAttest} center className="min-h-11" label={<span className="text-[13px] text-app-ink">I represent this property.</span>} />
       <AppButton type="submit" size="lg" fullWidth loading={busy} disabled={!valid || !attest}>Add property</AppButton>
 
       {onUploadInstead && (

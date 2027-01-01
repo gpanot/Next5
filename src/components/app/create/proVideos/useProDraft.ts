@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { ApiError, apiFetch } from '../../../../lib/apiClient';
 import { createLocalStore } from '../../../../lib/localStore';
-import { PRO_DURATIONS } from '../../../../lib/proVideo';
+import { PRO_DURATIONS, PRO_MIN_PHOTOS } from '../../../../lib/proVideo';
+import type { ListingDto } from '../../../../types/business/listings';
 import type { SavedProSetsResponse, SuggestProBody, SuggestedProSets } from '../../../../types/business/proVideos';
 import { EMPTY_DRAFT, adoptSaved, choicesFrom, parseDraft, type ProChoice, type ProDraft } from './proDraft';
 
@@ -59,6 +60,23 @@ const syncSaved = async (listingId: string): Promise<void> => {
   const newer = suggesting || !reply ? null : adoptSaved(draft, reply.saved);
   if (newer) change(listingId, newer);
 };
+
+const prepared = new Map<string, Promise<void>>();
+
+/** "Suggest photos" by itself, as soon as a Zillow home has its photos. Once per home and page load; sets that exist are kept. */
+export const prepareSets = ({ id, source, importStatus, rooms }: Pick<ListingDto, 'id' | 'source' | 'importStatus' | 'rooms'>): Promise<void> => {
+  if (source !== 'zillow' || importStatus !== 'ready' || rooms.length < PRO_MIN_PHOTOS) return Promise.resolve();
+  const known = prepared.get(id);
+  if (known) return known;
+  const work = syncSaved(id).then(() => {
+    if (PRO_DURATIONS.every((d) => read(id).draft.choices[d].batches.length === 0)) return suggest(id);
+  });
+  prepared.set(id, work);
+  return work;
+};
+
+/** Resolves when the automatic suggestion for this home is over, or at once when none was started. */
+export const setsPrepared = (listingId: string): Promise<void> => prepared.get(listingId) ?? Promise.resolve();
 
 /** Format, length and the photo sets for that length of this home's next Pro Video, and her changes to them. */
 export const useProDraft = (listingId: string) => {

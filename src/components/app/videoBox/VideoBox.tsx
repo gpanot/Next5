@@ -26,13 +26,14 @@ type Props = {
 /** A realtor's home: one box that takes a Zillow link, her own photos, or both, and makes a video. */
 export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Props) => {
   const box = useVideoBox(ws, listings, onRefresh);
-  const attest = box.draft.attested;
-  const [choosing, setChoosing] = useState(false);
+  const attest = box.draft.represents;
+  /** The video options are open: by the button, or by themselves after the questions. */
+  const [choosing, setChoosing] = useState<'button' | 'questions' | null>(null);
   // The questions are done: the video options open by themselves, as soon as the photos are in.
   const [upNext, setUpNext] = useState(false);
   if (upNext && attest && box.canMake) {
     setUpNext(false);
-    setChoosing(true);
+    setChoosing('questions');
   }
   const add = (files: File[]) => { if (attest && files.length > 0) addPhotos(ws, files); };
   const over = usePageDrop(add);
@@ -42,7 +43,7 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
     if (attest && parseZillowUrl(url)) void importLink(ws, url);
   };
   const confirm = (yes: boolean) => {
-    patchDraft(ws, { attested: yes });
+    patchDraft(ws, { represents: yes });
     if (yes && !box.link && !box.linkError && parseZillowUrl(box.draft.url)) void importLink(ws, box.draft.url);
   };
 
@@ -67,7 +68,7 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
             onRemove={() => removeLink(ws)}
           />
         </div>
-        <AppButton size="lg" className="order-last min-h-14 sm:order-none sm:min-h-[70px] sm:px-8 sm:text-[16px]" disabled={!attest || !box.canMake} iconLeft={<Play className="h-4 w-4" />} onClick={() => setChoosing(true)}>Make my video</AppButton>
+        <AppButton size="lg" className="order-last min-h-14 sm:order-none sm:min-h-[70px] sm:px-8 sm:text-[16px]" disabled={!attest || !box.canMake} iconLeft={<Play className="h-4 w-4" />} onClick={() => setChoosing('button')}>Make my video</AppButton>
         <div className="min-w-0 sm:col-span-2">
           <PhotosRow
             box={box}
@@ -78,22 +79,23 @@ export const VideoBox = ({ workspaceId: ws, listings, onRefresh, onStarted }: Pr
             onMove={(id, overId) => movePhoto(ws, id, overId)}
             onAddress={(address) => patchDraft(ws, { address })}
             onJoin={() => void joinHomes(ws)}
-            confirm={<Checkbox checked={attest} onChange={confirm} className="min-h-11 items-center max-sm:gap-2" label={<span className="mt-0.5 block text-[13px] sm:text-[14px]">{attest ? 'I represent this property.' : 'I represent this property. Check this to add a link or photos.'}</span>} />}
+            confirm={<Checkbox checked={attest} onChange={confirm} center className="min-h-11 max-sm:gap-2" label={<span className="text-[13px] sm:text-[14px]">{attest ? 'I represent this property.' : 'I represent this property. Check this to add a link or photos.'}</span>} />}
           />
         </div>
       </div>
 
-      {/* A home in the box counts too, so a reload does not skip what is left. */}
-      <WaitQuestions waiting={box.linkBusy || box.link !== null} onDone={() => setUpNext(true)} />
+      {/* A home in the box counts too, so a reload does not skip what is left. So does one another tab is getting. */}
+      <WaitQuestions waiting={box.linkBusy || box.link !== null || listings.some((l) => l.importStatus === 'fetching')} onDone={() => setUpNext(true)} />
 
       {choosing && (
         <VideoOptionsDialog
           ws={ws}
           photos={box.ready}
           sorted={box.draft.sorted}
-          onClose={() => setChoosing(false)}
+          lastStep={choosing === 'questions'}
+          onClose={() => setChoosing(null)}
           onStarted={(listingId) => {
-            setChoosing(false);
+            setChoosing(null);
             clearBox(ws);
             onStarted(listingId);
           }}

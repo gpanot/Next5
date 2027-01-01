@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { isImportBusy, useListingImport } from '../../../hooks/useListingImport';
 import { PRO_MIN_PHOTOS } from '../../../lib/proVideo';
 import type { ListingDto } from '../../../types/business/listings';
+import { prepareSets } from '../create/proVideos/useProDraft';
 import { failLink, joinHomes, linkSettled, resumeLink, takeLandingLink } from './boxActions';
 import { arrange, roomsOf, type BoxTile } from './boxModel';
 import { photoIds, restoreBox, useBoxState, type BoxState } from './boxStore';
@@ -45,6 +46,10 @@ export const useVideoBox = (ws: string, listings: readonly ListingDto[], onChang
   // A refresh can land between the upload and the move: pick it up again. A failed move waits for her "Try again".
   const joinNow = apart && sending === 0 && !box.merging && box.photoError === null;
   useEffect(() => { if (joinNow) void joinHomes(ws); }, [joinNow, ws]);
+
+  // The home is complete: the AI picks its photos now, while she answers the questions or chooses a format.
+  const complete = box.link?.importStatus === 'ready' && !apart && sending === 0 && !box.merging ? box.link : null;
+  useEffect(() => { if (complete) void prepareSets(complete); }, [complete]);
 
   // Photos still on their way are lost when the page closes.
   useEffect(() => {

@@ -3,7 +3,7 @@ import { EMPTY_DRAFT, arrange, missingLine, moveTo, needsPick, parseBoxDraft, ph
 
 describe('parseBoxDraft', () => {
   it('reads back what was stored', () => {
-    const draft = { url: 'https://z', attested: true, linkId: 'a', ownId: null, address: '12 Oak', order: ['1', '2'], sorted: true };
+    const draft = { url: 'https://z', represents: true, linkId: 'a', ownId: null, address: '12 Oak', order: ['1', '2'], sorted: true };
     expect(parseBoxDraft(JSON.stringify(draft))).toEqual(draft);
   });
 
@@ -12,9 +12,10 @@ describe('parseBoxDraft', () => {
     expect(parseBoxDraft('{"order":[1,"a"],"linkId":5}')).toEqual({ ...EMPTY_DRAFT, order: ['a'] });
   });
 
-  it('keeps an older draft confirmed only when it already holds a home', () => {
-    expect(parseBoxDraft('{"url":"https://z","linkId":"a"}').attested).toBe(true);
-    expect(parseBoxDraft('{"url":"https://z"}').attested).toBe(false);
+  it('starts checked, and only an answer of hers unchecks it', () => {
+    expect(EMPTY_DRAFT.represents).toBe(true);
+    expect(parseBoxDraft('{"url":"https://z","attested":false}').represents).toBe(true);
+    expect(parseBoxDraft('{"url":"https://z","represents":false}').represents).toBe(false);
   });
 });
 

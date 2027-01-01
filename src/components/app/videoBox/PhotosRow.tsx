@@ -50,15 +50,15 @@ export const PhotosRow = ({ box, disabled, onAdd, onRemove, onRetry, onMove, onA
           }}
         />
         {!empty && <PhotoStrip tiles={tiles} onRemove={onRemove} onRetry={onRetry} onMove={onMove} />}
-        <div className={`flex flex-wrap items-center gap-x-3 sm:gap-x-4 ${empty ? '' : 'justify-between'}`}>
+        <div className={`flex flex-wrap items-center gap-x-2 sm:gap-x-5 ${empty ? '' : 'justify-between'}`}>
           <button
             type="button"
             disabled={disabled}
             onClick={() => input.current?.click()}
-            className={`flex min-h-11 items-center rounded-xl text-left ${empty ? 'gap-2 text-[13px] sm:px-3 sm:text-[15px]' : 'gap-3 px-3 text-[15px]'} font-medium text-app-ink transition-colors duration-200 hover:bg-app-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-accent disabled:cursor-not-allowed disabled:opacity-50`}
+            className={`flex min-h-11 items-center rounded-xl text-left ${empty ? 'gap-1.5 text-[13px] sm:ml-3 sm:gap-2 sm:px-3 sm:text-[14px]' : 'gap-3 px-3 text-[15px]'} font-medium text-app-ink transition-colors duration-200 hover:bg-app-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-accent disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {empty ? <ImagePlus aria-hidden className="h-5 w-5 shrink-0 text-app-accent" /> : <Plus aria-hidden className="h-4 w-4 shrink-0 text-app-accent" />}
-            {empty ? 'Add your photo here' : 'Add more'}
+            {empty ? 'Add your photos here' : 'Add more'}
           </button>
           {empty && confirm}
           {!empty && <p role="status" className="px-3 text-[13px] text-app-muted">

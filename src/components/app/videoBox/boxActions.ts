@@ -8,7 +8,8 @@ import { parseZillowUrl } from '../../../lib/listingPhotos';
 import { landingLinkStore } from '../../../lib/localStore';
 import { maxProPhotos, type ProDuration, type ProRatio } from '../../../lib/proVideo';
 import type { ListingDto } from '../../../types/business/listings';
-import type { StartProVideoBody, SuggestedProSets } from '../../../types/business/proVideos';
+import type { SavedProSetsResponse, StartProVideoBody, SuggestedProSets } from '../../../types/business/proVideos';
+import { setsPrepared } from '../create/proVideos/useProDraft';
 import { BOX_MAX_PHOTOS, UNTITLED_HOME, arrange, moveTo, needsPick, photosForVideo, type BoxUpload } from './boxModel';
 import { clearBox, listChanged, patchDraft, photoIds, readBox, writeBox } from './boxStore';
 
@@ -34,9 +35,9 @@ export const linkSettled = (ws: string, listing: ListingDto): void => {
   if (listing.importStatus === 'ready') void joinHomes(ws);
 };
 
-/** Gets the home from Zillow, once they said they represent it: a link typed on the homepage waits for that too. */
+/** Gets the home from Zillow, unless they unchecked "I represent this property". */
 export const importLink = async (ws: string, url: string): Promise<void> => {
-  if (!readBox(ws).draft.attested || !parseZillowUrl(url) || readBox(ws).linking) return;
+  if (!readBox(ws).draft.represents || !parseZillowUrl(url) || readBox(ws).linking) return;
   writeBox(ws, { linking: true, linkError: null });
   try {
     const { listing } = await apiFetch<{ listing: ListingDto }>(`${HOMES}/import`, { method: 'POST', json: { url, attest: true } });
@@ -69,10 +70,9 @@ export const resumeLink = (ws: string): void => {
   if (draft.url && !draft.linkId && !link && !linkError) void importLink(ws, draft.url);
 };
 
-/** Takes the link out of the box. Photos she already moved onto that home go with it. An empty box asks again for the next home. */
+/** Takes the link out of the box. Photos she already moved onto that home go with it. */
 export const removeLink = (ws: string): void => {
-  const { draft, own, uploads } = readBox(ws);
-  writeBox(ws, { link: null, linking: false, linkError: null, draft: { ...draft, attested: draft.attested && (own !== null || uploads.length > 0), url: '', linkId: null, sorted: false } });
+  writeBox(ws, { link: null, linking: false, linkError: null, draft: { ...readBox(ws).draft, url: '', linkId: null, sorted: false } });
 };
 
 // ---------- Her photos ----------
@@ -219,8 +219,25 @@ const saveAddress = async (ws: string): Promise<void> => {
 
 export type VideoChoice = { duration: ProDuration; aspect: ProRatio; prompt: string };
 
+/** The photos the AI suggested as soon as the home came in. Null when there are none to use, so it has to look now. */
+const preparedPick = async (homeId: string, { duration, aspect }: VideoChoice): Promise<string[] | null> => {
+  await setsPrepared(homeId);
+  const reply = await apiFetch<SavedProSetsResponse>(`${HOMES}/${homeId}/pro-videos/suggest`).catch(() => null);
+  const saved = reply?.saved;
+  // Photos picked for a tall frame work in a wide one too, not the other way round.
+  if (!saved || saved.fromVideo || (saved.aspect !== aspect && saved.aspect !== '9:16')) return null;
+  const { checked, batches } = saved.sets[duration];
+  return checked ? batches[0]?.photoIds ?? null : null;
+};
+
+const pickNow = async (homeId: string, { duration, aspect }: VideoChoice): Promise<string[]> => {
+  const { sets } = await apiFetch<SuggestedProSets>(`${HOMES}/${homeId}/pro-videos/suggest`, { method: 'POST', json: { aspect, seen: [] } });
+  return sets[duration].batches[0]?.photoIds ?? [];
+};
+
 /** Picks the photos (the AI helps when there are too many), then starts the video. Answers the home's id. */
-export const startVideo = async (ws: string, { duration, aspect, prompt }: VideoChoice): Promise<string> => {
+export const startVideo = async (ws: string, choice: VideoChoice): Promise<string> => {
+  const { duration, aspect, prompt } = choice;
   const box = readBox(ws);
   const home = box.link ?? box.own;
   if (!home) throw new ApiError(400, 'no_home', 'Add a link or photos first.');
@@ -230,8 +247,9 @@ export const startVideo = async (ws: string, { duration, aspect, prompt }: Video
   const max = maxProPhotos(duration);
   let chosen = order.slice(0, max);
   if (needsPick(order.length, max, box.draft.sorted)) {
-    const { sets } = await apiFetch<SuggestedProSets>(`${HOMES}/${home.id}/pro-videos/suggest`, { method: 'POST', json: { aspect, seen: [] } });
-    chosen = photosForVideo(order, ids.own, sets[duration].batches[0]?.photoIds ?? [], max);
+    // The early suggestion may not have seen photos she added herself.
+    const early = ids.own.length === 0 ? await preparedPick(home.id, choice) : null;
+    chosen = photosForVideo(order, ids.own, early ?? await pickNow(home.id, choice), max);
   }
   const json: StartProVideoBody = { photoIds: chosen, duration, aspect, prompt };
   await apiFetch(`${HOMES}/${home.id}/pro-videos`, { method: 'POST', json });

@@ -11,6 +11,8 @@ type DialogProps = {
   onClose?: () => void;
   title?: string;
   description?: string;
+  /** Above the title, for example the progress of a wizard. */
+  top?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 };
@@ -20,6 +22,7 @@ export const Dialog = ({
   onClose,
   title,
   description,
+  top,
   className = '',
   children,
 }: DialogProps) => {
@@ -75,6 +78,7 @@ export const Dialog = ({
           className,
         ].join(' ')}
       >
+        {top && <div className="px-6 pt-6">{top}</div>}
         <div className="flex items-start justify-between p-6 pb-0">
           <div>
             {title && <h2 ref={titleRef} tabIndex={-1} className="text-[18px] font-semibold text-app-ink outline-none">{title}</h2>}

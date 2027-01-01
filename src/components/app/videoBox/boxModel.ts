@@ -8,8 +8,8 @@ export const UNTITLED_HOME = 'Untitled home';
 /** What a refresh must not lose. The photos themselves are already on the server. */
 export type BoxDraft = {
   url: string;
-  /** They checked "I represent this property" for the home in the box. Nothing is imported or uploaded before. */
-  attested: boolean;
+  /** "I represent this property": checked from the start. Unchecked, nothing is imported or uploaded. */
+  represents: boolean;
   /** The home behind the Zillow link. */
   linkId: string | null;
   /** The home that holds her own photos, until they move onto the Zillow one. */
@@ -25,7 +25,7 @@ export type BoxUpload = { key: string; file: File; preview: string; status: 'wai
 
 export type BoxTile = { id: string; url: string | null; label: string; status: 'ready' | BoxUpload['status']; error: string | null };
 
-export const EMPTY_DRAFT: BoxDraft = { url: '', attested: false, linkId: null, ownId: null, address: '', order: [], sorted: false };
+export const EMPTY_DRAFT: BoxDraft = { url: '', represents: true, linkId: null, ownId: null, address: '', order: [], sorted: false };
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -34,11 +34,9 @@ export const parseBoxDraft = (stored: string | null): BoxDraft => {
   if (!stored) return EMPTY_DRAFT;
   try {
     const raw = (JSON.parse(stored) ?? {}) as Partial<Record<keyof BoxDraft, unknown>>;
-    const linkId = text(raw.linkId) || null;
-    const ownId = text(raw.ownId) || null;
     return {
-      // A draft from before the box was asked each time: its home was already confirmed.
-      url: text(raw.url), attested: raw.attested === true || (raw.attested === undefined && (linkId ?? ownId) !== null), linkId, ownId, address: text(raw.address),
+      // Drafts of 2027-01-01 also hold `attested: false`. It was the default then, not an answer, so it is not read.
+      url: text(raw.url), represents: raw.represents !== false, linkId: text(raw.linkId) || null, ownId: text(raw.ownId) || null, address: text(raw.address),
       order: Array.isArray(raw.order) ? raw.order.filter((id): id is string => typeof id === 'string') : [],
       sorted: raw.sorted === true,
     };

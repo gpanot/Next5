@@ -69,12 +69,11 @@ export const restoreBox = (ws: string, listings: readonly ListingDto[]): void =>
   const failed = next.link?.importStatus === 'failed' ? next.link : null;
   // Its home was removed: the link goes too, or resumeLink would bring the home back.
   const gone = draft.linkId !== null && next.link === null;
-  const emptied = gone && next.own === null;
   writeBox(ws, {
     ...next,
     restored: true,
     ...(failed ? { link: null, linkError: failed.importError ?? 'We can’t read this link.' } : {}),
-    draft: { ...draft, url: gone ? '' : draft.url, attested: draft.attested && !emptied, linkId: failed ? null : (next.link?.id ?? null), ownId: next.own?.id ?? null },
+    draft: { ...draft, url: gone ? '' : draft.url, linkId: failed ? null : (next.link?.id ?? null), ownId: next.own?.id ?? null },
   });
 };
 

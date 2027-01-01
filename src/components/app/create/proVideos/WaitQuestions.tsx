@@ -7,7 +7,8 @@ import { waitQuestionsStore } from '../../../../lib/localStore';
 import type { RealtorQuestionId } from '../../../../types/business/me';
 import { ChipGroup } from '../../../ui/Chip';
 import { Dialog } from '../../../ui/Dialog';
-import { REALTOR_QUESTIONS, openQuestions, parseHandled } from '../../onboarding/realtorQuestions';
+import { StepBar } from '../../../ui/StepBar';
+import { REALTOR_QUESTIONS, WIZARD_SIZE, openQuestions, parseHandled, wizardSteps } from '../../onboarding/realtorQuestions';
 import { useWorkspace } from '../../shell/WorkspaceProvider';
 
 const mark = (key: string): void =>
@@ -29,7 +30,7 @@ const save = async (key: string, id: RealtorQuestionId, value: string | string[]
 type Props = {
   /** A home is being imported or a video is being made. */
   waiting: boolean;
-  /** She answered the last question. */
+  /** She answered the last question. Given only when the video options come next: they are the last step. */
   onDone?: () => void;
 };
 
@@ -58,8 +59,11 @@ export const WaitQuestions = ({ waiting, onDone }: Props) => {
     if (open.length === 1) onDone?.();
   };
 
+  const total = wizardSteps(onDone !== undefined);
+  // The email was step 1.
+  const current = REALTOR_QUESTIONS.length - open.length + 2;
   return (
-    <Dialog open title={question.label} description={`While you wait · ${REALTOR_QUESTIONS.length - open.length + 1} of ${REALTOR_QUESTIONS.length}`} className="max-h-[90dvh] overflow-y-auto">
+    <Dialog open top={<StepBar current={current} total={total} />} title={question.label} description={`Step ${current} of ${total}`} className={WIZARD_SIZE}>
       <ChipGroup key={question.id} options={question.options} value="" onChange={(v) => answer(String(v))} />
     </Dialog>
   );

@@ -16,7 +16,7 @@ import { PromptTabs } from './PromptTabs';
 import { ProSettings } from './ProSettings';
 import { ProVideoList } from './ProVideoList';
 import { SuggestButton } from './SuggestButton';
-import { useProDraft } from './useProDraft';
+import { prepareSets, useProDraft } from './useProDraft';
 import { useProPrompts } from './useProPrompts';
 import { useProVideos } from './useProVideos';
 import { WaitQuestions } from './WaitQuestions';
@@ -46,6 +46,7 @@ export const ProVideosPanel = ({ listing }: { listing: ListingDto }) => {
   const { aspect, duration } = sets;
   const suggested = sets.batches.length > 0;
   const prompts = useProPrompts();
+  useEffect(() => void prepareSets(listing), [listing]);
 
   const max = maxProPhotos(duration);
   // A photo she removed from the home since the suggestion no longer counts.

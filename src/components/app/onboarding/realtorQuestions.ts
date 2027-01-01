@@ -41,6 +41,11 @@ export const REALTOR_QUESTIONS: readonly RealtorQuestion[] = [
   },
 ];
 
+/** The pop-up as steps: the email (done at sign-up), the questions, then "Your video" when it opens next. */
+export const wizardSteps = (videoNext: boolean): number => 1 + REALTOR_QUESTIONS.length + (videoNext ? 1 : 0);
+/** Every step of the pop-up has this size, so it does not jump from one to the next. It fits the tallest: the last question on phones, "Your video" above. */
+export const WIZARD_SIZE = 'min-h-[536px] max-h-[90dvh] overflow-y-auto sm:min-h-[448px]';
+
 /** Reads the stored "workspaceId:questionId" list. Anything odd counts as empty. */
 export const parseHandled = (stored: string | null | undefined): string[] => {
   try {
