@@ -53,6 +53,9 @@ export const parseZillowUrl = (raw: string): ZillowLink | null => {
   return { zpid: match[2]!, url: `https://www.zillow.com${match[1]}/` };
 };
 
+/** A home link anywhere in a text: the Zillow app shares "Check out this home… https://…". Same rule as `parseZillowUrl`. */
+export const ZILLOW_HOME_IN_TEXT = /(?:^|[^\w.-])((?:[\w-]+\.)*zillow\.com(?:\/[^\s?#]*)?\/\d{4,}_zpid)/i;
+
 /** What to call a property. Some were named with their Zillow link: show the address inside it. */
 export const listingName = (label: string): string => {
   const slug = label.match(/zillow\.com\/homedetails\/([^/?#]+)/i)?.[1];

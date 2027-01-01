@@ -6,6 +6,7 @@
  * Audience copy is injected as JSON from copy.ts so server and client agree.
  */
 import { SPLIT_JS } from '../../../motion/SplitWords';
+import { ZILLOW_HOME_IN_TEXT } from '../../../../lib/listingPhotos';
 import { AUDIENCE_COPY } from './copy';
 
 const CORE_JS = String.raw`
@@ -80,20 +81,23 @@ const CORE_JS = String.raw`
     at(s.length*18+1700,dropDemoText);
   }
   qa("button[data-aud]").forEach(function(b){b.addEventListener("click",function(){setAud(b.dataset.aud)})});
-  function submitLink(val){
-    try{localStorage.setItem("next5-landing-link",val)}catch(x){}
-    location.href="/start/brand";
+  // Both link boxes: only a Zillow home link goes on, with or without https:// and with the text the Zillow app adds.
+  function linkForm(formSel,inputSel){
+    var inp=q(inputSel),err=q(formSel+" .v3linkerr");
+    function say(msg){err.textContent=msg;err.hidden=!msg;if(msg)inp.setAttribute("aria-invalid","true");else inp.removeAttribute("aria-invalid")}
+    inp.addEventListener("input",function(){say("")});
+    q(formSel).addEventListener("submit",function(e){
+      e.preventDefault();
+      if(inputSel===".js-input")dropDemoText();
+      var val=inp.value.trim(),link=val.match(zillowHome);
+      if(!link){say(val?"Paste the Zillow link of one home. It looks like zillow.com/homedetails/…":"Paste your Zillow link first.");inp.focus();return}
+      say("");
+      try{localStorage.setItem("next5-landing-link","https://"+link[1]+"/")}catch(x){}
+      location.href="/start/brand";
+    });
   }
-  q(".js-form").addEventListener("submit",function(e){
-    e.preventDefault();var val=q(".js-input").value.trim();
-    if(!val||demoText||val===copy[current].demo){q(".js-input").focus();return}
-    submitLink(val);
-  });
-  q(".js-form2").addEventListener("submit",function(e){
-    e.preventDefault();var val=q(".js-input2").value.trim();
-    if(!val){q(".js-input2").focus();return}
-    submitLink(val);
-  });
+  linkForm(".js-form",".js-input");
+  linkForm(".js-form2",".js-input2");
 `;
 
 const MOTION_JS = String.raw`
@@ -120,5 +124,5 @@ const MOTION_JS = String.raw`
 `;
 
 export function buildHomeScript(): string {
-  return `(function(){var copy=${JSON.stringify(AUDIENCE_COPY)};${SPLIT_JS}${CORE_JS}${MOTION_JS}})();`;
+  return `(function(){var copy=${JSON.stringify(AUDIENCE_COPY)},zillowHome=${String(ZILLOW_HOME_IN_TEXT)};${SPLIT_JS}${CORE_JS}${MOTION_JS}})();`;
 }

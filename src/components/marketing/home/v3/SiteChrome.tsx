@@ -11,7 +11,7 @@ export function SiteNav({ home = '' }: { home?: string }) {
         <nav className="v3nav-links" aria-label="Main">
           <a href={`${home}#pricing`}>Pricing</a>
           {/* Full page load: the homepage motion script must not outlive the homepage. */}
-          <a className="v3nav-always" href={MCP_GUIDE}>MCP Guide</a>
+          <a href={MCP_GUIDE}>MCP Guide</a>
           <a href={`${home}#faq`}>Questions</a>
         </nav>
         <div className="v3nav-right">

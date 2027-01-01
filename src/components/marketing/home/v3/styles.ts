@@ -15,7 +15,7 @@ export const BASE_CSS = String.raw`
   --line:#E3E8EE;
   --soft:#F6F9FC;
   --soft-2:#E9EFF5;
-  --signal:#635BFF;
+  --signal:#635BFF;--err:#B42318;
   --ready:#1E8049;
   --ready-bg:#E4F3EA;
   --making:#9A6212;
@@ -26,13 +26,13 @@ export const BASE_CSS = String.raw`
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --paper:#0A1A2F;--ink:#F4F7FB;--body:#C3CDDB;--mute:#A3ACBA;--line:#233654;
-    --soft:#12243D;--soft-2:#1B3050;--signal:#7A73FF;--ready:#6FD39A;--ready-bg:#16301F;
+    --soft:#12243D;--soft-2:#1B3050;--signal:#7A73FF;--err:#FDA29B;--ready:#6FD39A;--ready-bg:#16301F;
     --making:#F0B75E;--making-bg:#33260F;--btn-ink:#0A1A2F;
   }
 }
 :root[data-theme="dark"]{
   --paper:#0A1A2F;--ink:#F4F7FB;--body:#C3CDDB;--mute:#A3ACBA;--line:#233654;
-  --soft:#12243D;--soft-2:#1B3050;--signal:#7A73FF;--ready:#6FD39A;--ready-bg:#16301F;
+  --soft:#12243D;--soft-2:#1B3050;--signal:#7A73FF;--err:#FDA29B;--ready:#6FD39A;--ready-bg:#16301F;
   --making:#F0B75E;--making-bg:#33260F;--btn-ink:#0A1A2F;
 }
 #home-v3-root *,#home-v3-root *::before,#home-v3-root *::after{box-sizing:border-box}
@@ -72,10 +72,10 @@ export const BASE_CSS = String.raw`
 .v3nav-links a:hover{color:var(--ink)}
 .v3nav-right{display:flex;gap:10px;align-items:center}
 .v3nav-right .v3login{font-size:15px;text-decoration:none;padding:0 8px}
-@media (max-width:820px){.v3nav-links a:not(.v3nav-always),.v3nav-right .v3login{display:none}
-  .v3nav-links{margin-left:auto;margin-right:14px}.v3nav-links a{padding:12px 0;white-space:nowrap}}
-@media (max-width:360px){.v3nav-links{margin-right:10px;font-size:14px}.v3nav .v3btn-sm{padding:0 12px;font-size:13px}}
-@media (max-width:340px){.v3nav .v3logo{font-size:15px;letter-spacing:.06em}.v3nav-links{font-size:13px}.v3nav .v3btn-sm{padding:0 10px;font-size:12px}}
+@media (max-width:820px){.v3nav-links{display:none}
+  .v3nav-right .v3login{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;white-space:nowrap}}
+@media (max-width:360px){.v3nav .v3btn-sm{padding:0 12px;font-size:13px}}
+@media (max-width:340px){.v3nav .v3logo{font-size:15px;letter-spacing:.06em}.v3nav .v3btn-sm{padding:0 10px;font-size:12px}}
 @media (max-width:760px){.v3nav .v3wrap{height:58px}.v3btn-sm{height:44px}}
 
 /* placeholder media */
@@ -105,9 +105,16 @@ export const BASE_CSS = String.raw`
 .v3linkfield svg{flex:none}
 .v3linkbox input{flex:1;min-width:0;border:0;background:transparent;font:500 16px var(--font);color:var(--ink);padding:0 10px}
 .v3linkbox input:focus{outline:none}
+.v3linkbox{position:relative}
+.v3linkerr{position:absolute;top:calc(100% + 10px);left:20px;margin:0;font-size:15px;line-height:1.35;font-weight:600;color:var(--err)}
+.v3linkerr[hidden]{display:none}
+.v3linkbox:has(.v3linkerr:not([hidden])){margin-bottom:66px}
+.v3final-box .v3linkerr{color:var(--btn-ink)}
 @media (max-width:520px){
   .v3linkbox{flex-direction:column;border-radius:22px;padding:10px}
   .v3linkbox input{height:48px}
+  .v3linkerr,.v3final-box .v3linkerr{position:static;padding:0 10px 6px;color:var(--err)}
+  .v3linkbox:has(.v3linkerr:not([hidden])){margin-bottom:0}
   .v3linkbox .v3btn{width:100%;height:54px}
 }
 .v3fine{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:var(--mute)}

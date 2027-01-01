@@ -44,10 +44,10 @@ export function AutopilotSection() {
       <div className="v3wrap">
         <div className="v3section-head" {...reveal()}>
           <p className="v3eyebrow">Autopilots</p>
-          <h2 data-split=""><SplitWords text="Pick a moment. Autopilot posts for a week." /></h2>
+          <h2 data-split=""><SplitWords text="Pick a moment. Get a week of posts." /></h2>
           <p className="v3lede">
             New listing, open house, price drop, sale. Each moment has its own Autopilot. It plans the days,
-            makes the posts and writes the captions.
+            makes the posts and writes the captions. You post them from your phone.
           </p>
         </div>
         <ul className="v3ap-grid">

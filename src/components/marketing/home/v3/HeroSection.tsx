@@ -56,8 +56,9 @@ export function HeroSection({ audience }: { audience: Audience }) {
             <label htmlFor="link1">Your Zillow link</label>
             <span className="v3linkfield">
               <ZillowIcon />
-              <input id="link1" className="js-input" type="url" inputMode="url" enterKeyHint="go" placeholder={c.ph} />
+              <input id="link1" className="js-input" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="link1-error" enterKeyHint="go" placeholder={c.ph} />
             </span>
+            <p id="link1-error" className="v3linkerr" role="alert" hidden />
             <button className="v3btn v3btn-signal" type="submit">Make my free video</button>
           </form>
 
