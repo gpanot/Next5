@@ -33,6 +33,8 @@ export const SignInScreen = ({ notice, destination = 'app', title = 'Log in to N
     const error = await send();
     setPhase(error ? { name: 'error', error } : { name: 'sent', email: email.trim().toLowerCase() });
   };
+  /** Realtors may sign up with Gmail; the slideshow side needs a work email. */
+  const realtor = destination === 'app';
   const error = phase.name === 'error' ? phase.error : null;
 
   return (
@@ -57,8 +59,8 @@ export const SignInScreen = ({ notice, destination = 'app', title = 'Log in to N
                 <TextInput id="signin-name" type="text" autoComplete="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Smith" />
               </Field>
             )}
-            <Field label="Work email" htmlFor="signin-email" helper={WORK_EMAIL_HINT} error={error?.field ? error.message : undefined}>
-              <TextInput id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@business.com" />
+            <Field label={realtor ? 'Email' : 'Work email'} htmlFor="signin-email" helper={realtor ? undefined : WORK_EMAIL_HINT} error={error?.field ? error.message : undefined}>
+              <TextInput id="signin-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={realtor ? 'you@example.com' : 'you@business.com'} />
             </Field>
             {error && !error.field && <p role="alert" className="text-[14px] text-app-danger">{error.message}</p>}
             <AppButton type="submit" size="lg" fullWidth loading={phase.name === 'sending'}>Email me a link</AppButton>

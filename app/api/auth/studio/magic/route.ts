@@ -10,7 +10,7 @@ import { signMagicToken } from '../../../../../src/lib/studio-auth';
 import { sendEmail } from '../../../../../src/lib/maileroo';
 import { enforceRateLimit } from '../../../../../src/server/rateLimit';
 import { HttpError } from '../../../../../src/server/http';
-import { BUSINESS_EMAIL_ONLY } from '../../../../../src/lib/emailDomain';
+import { BUSINESS_EMAIL_ONLY, TEMPORARY_EMAIL } from '../../../../../src/lib/emailDomain';
 import { mayOpenAccount } from '../../../../../src/server/onboarding/emailRule';
 
 /** The pages a sign-in link may return to, with their query: Claude's connector consent screen, and a Prospect Pack's
@@ -40,9 +40,10 @@ export async function POST(req: NextRequest) {
       throw err;
     }
 
-    // Business emails only for new accounts. Accounts made before the rule (and admins on Gmail) still log in.
-    if (!mayOpenAccount(trimmed) && !(await prisma.user.findUnique({ where: { email: trimmed }, select: { id: true } }))) {
-      return NextResponse.json({ error: BUSINESS_EMAIL_ONLY }, { status: 400 });
+    // New accounts: realtors (/app) may use Gmail, everyone else needs a business email. Existing accounts always log in.
+    const door = destination === 'app' ? 'realtor' : 'business';
+    if (!mayOpenAccount(trimmed, door) && !(await prisma.user.findUnique({ where: { email: trimmed }, select: { id: true } }))) {
+      return NextResponse.json({ error: door === 'realtor' ? TEMPORARY_EMAIL : BUSINESS_EMAIL_ONLY }, { status: 400 });
     }
 
     // Ensure the user exists in the DB (creates a row the first time)

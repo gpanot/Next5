@@ -6,5 +6,11 @@ import { emailKind } from '../../lib/emailDomain';
 const signupExempt = (email: string): boolean =>
   (process.env.SIGNUP_EMAIL_ALLOWLIST ?? '').split(',').some((e) => e.trim().toLowerCase() === email);
 
-/** Business emails only for new accounts, whichever page they sign up on. `email` is trimmed and lower case. */
-export const mayOpenAccount = (email: string): boolean => emailKind(email) === 'business' || signupExempt(email);
+/**
+ * Who may open a new account. `email` is trimmed and lower case.
+ * Realtors: any real inbox, many solo agents work from Gmail. Everyone else: business emails only.
+ */
+export const mayOpenAccount = (email: string, door: 'realtor' | 'business'): boolean => {
+  const kind = emailKind(email);
+  return kind === 'business' || (door === 'realtor' && kind === 'personal') || signupExempt(email);
+};

@@ -6,7 +6,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SIGN_UP_CONSENTS, hasSignUpConsents, type ConsentType } from '../../../config/consents';
 import { track } from '../../../lib/analytics';
 import { ApiError, apiFetch } from '../../../lib/apiClient';
-import { WORK_EMAIL_HINT } from '../../../lib/emailDomain';
 import { onboardingDraftStore, sessionTokenStore } from '../../../lib/localStore';
 import type { ProductLineDto } from '../../../types/business/me';
 import { AppButton } from '../../ui/AppButton';
@@ -64,7 +63,7 @@ const trackDone = (product: ProductLineDto): void => {
 };
 
 /** Problems with the email itself: shown under the field, not above the button. */
-const FIELD_ERRORS = ['invalid_email', 'business_email_only'];
+const FIELD_ERRORS = ['invalid_email', 'temporary_email'];
 
 const messageOf = (err: unknown): string => (err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
 
@@ -172,7 +171,7 @@ export const AccountStep = ({ product, signedIn, linkFailed, hasOtherStudio, con
         )}
         <div className="flex flex-col gap-5">
           {!signedIn && (
-            <Field label={product === 'brand' ? 'Work email' : 'Email'} htmlFor="ob-email" required helper={product === 'brand' ? WORK_EMAIL_HINT : undefined} error={error && FIELD_ERRORS.includes(error.field ?? '') ? error.message : undefined}>
+            <Field label="Email" htmlFor="ob-email" required error={error && FIELD_ERRORS.includes(error.field ?? '') ? error.message : undefined}>
               <TextInput id="ob-email" type="email" autoComplete="email" required value={form.email} onChange={(e) => set('email')(e.target.value)} />
             </Field>
           )}

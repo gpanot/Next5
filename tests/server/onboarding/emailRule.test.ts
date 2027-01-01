@@ -1,22 +1,31 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/lib/db';
 import { parseAccountInput, startAccount } from '../../../src/server/onboarding/account';
+import { mayOpenAccount } from '../../../src/server/onboarding/emailRule';
 import { resetBusinessTables } from '../../helpers/db';
 
 beforeEach(resetBusinessTables);
 afterAll(() => prisma.$disconnect());
 
-const PERSONAL = 'sample@yahoo.com';
-const signUp = () => startAccount(parseAccountInput({ product: 'brand', email: PERSONAL, firstName: 'Sample' }));
+const signUp = (email: string) => startAccount(parseAccountInput({ product: 'brand', email, firstName: 'Sample' }));
 
-describe('business emails only, on the realtor sign-up too', () => {
-  it('refuses a new personal email and creates nothing', async () => {
-    await expect(signUp()).rejects.toMatchObject({ status: 400, code: 'business_email_only' });
-    expect(await prisma.user.count({ where: { email: PERSONAL } })).toBe(0);
+describe('who may open an account', () => {
+  it('lets realtors use a personal email, and nobody else', () => {
+    expect(mayOpenAccount('sample@gmail.com', 'realtor')).toBe(true);
+    expect(mayOpenAccount('sample@gmail.com', 'business')).toBe(false);
+    for (const door of ['realtor', 'business'] as const) {
+      expect(mayOpenAccount('sample@acme.com', door)).toBe(true);
+      expect(mayOpenAccount('sample@mailinator.com', door)).toBe(false);
+    }
   });
 
-  it('still lets in an account made before the rule', async () => {
-    await prisma.user.create({ data: { email: PERSONAL } });
-    expect(await signUp()).toMatchObject({ status: 'session' });
+  it('opens a new realtor account on Gmail', async () => {
+    expect(await signUp('sample@gmail.com')).toMatchObject({ status: 'session' });
+    expect(await prisma.user.count({ where: { email: 'sample@gmail.com' } })).toBe(1);
+  });
+
+  it('refuses a throwaway inbox and creates nothing', async () => {
+    await expect(signUp('sample@mailinator.com')).rejects.toMatchObject({ status: 400, code: 'temporary_email' });
+    expect(await prisma.user.count({ where: { email: 'sample@mailinator.com' } })).toBe(0);
   });
 });

@@ -1,4 +1,4 @@
-import { BUSINESS_EMAIL_ONLY, WORK_EMAIL_ONLY } from '../../../lib/emailDomain';
+import { BUSINESS_EMAIL_ONLY, TEMPORARY_EMAIL, WORK_EMAIL_ONLY } from '../../../lib/emailDomain';
 
 export type LinkRequest = { email: string; name?: string; destination: 'app' | 'slideshow'; returnTo?: string };
 
@@ -13,6 +13,7 @@ const OUR_SIDE = 'Something went wrong on our side. Your email is fine. Try agai
 export const linkErrorOf = (status: number | null, code?: string): LinkError => {
   if (status === null) return { field: false, message: OFFLINE };
   if (status === 429) return { field: false, message: TOO_MANY };
+  if (status === 400 && code === TEMPORARY_EMAIL) return { field: true, message: TEMPORARY_EMAIL };
   if (status === 400) return { field: true, message: code === BUSINESS_EMAIL_ONLY ? WORK_EMAIL_ONLY : 'Check this email address and try again.' };
   return { field: false, message: OUR_SIDE };
 };

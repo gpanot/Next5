@@ -1,5 +1,5 @@
-// Personal (free webmail) email providers. Next5 sells to businesses: a new sign-up from one of these is refused, and
-// older accounts on one are flagged in Admin → Users. Shared by the server and the admin page.
+// Personal (free webmail) email providers. A new sign-up from one of these is refused, except for realtors, and accounts
+// on one are flagged in Admin → Users. Shared by the server and the admin page.
 
 const FREE_EMAIL_DOMAINS = new Set([
   'gmail.com', 'googlemail.com',
@@ -24,6 +24,9 @@ export const BUSINESS_EMAIL_ONLY = 'Only business emails are allowed.';
 /** The same rule in words for the person signing up, and the hint shown before they type. */
 export const WORK_EMAIL_ONLY = 'Use your work email. Gmail, Yahoo and other personal emails don’t work here.';
 export const WORK_EMAIL_HINT = 'New here? Use your work email, not Gmail or Yahoo.';
+
+/** Realtors may use Gmail and the like, but not a throwaway inbox. */
+export const TEMPORARY_EMAIL = 'Temporary email addresses don’t work here. Use an inbox you check.';
 
 export type EmailKind = 'business' | 'personal' | 'disposable';
 
