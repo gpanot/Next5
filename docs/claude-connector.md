@@ -73,6 +73,9 @@ TikTok's Direct Post choices (privacy, music consent) are made by a person, as T
 
 ## Connect (users)
 
+Fastest: the "Connect to Claude" button on `/real-estate/mcp`. It opens Claude's add window with the name and address filled
+in (`CLAUDE_INSTALL_URL` in `src/lib/mcpInstall.ts`). Use the same link in emails and DMs. By hand:
+
 1. In Claude (web or desktop): **Settings → Connectors → Add custom connector**.
 2. URL: `https://next5.giinger.com/api/mcp`. Leave the advanced settings empty.
 3. Claude opens Next5's sign-in. Log in (the email link comes back to the same screen), pick the workspace, then tap **Allow**.

@@ -1,5 +1,6 @@
-/** The guide for using Next5 from Claude or ChatGPT (MCP). Same look as homepage v3. Setup steps checked 2026-12-30 on the official Claude and OpenAI help pages. */
+/** The guide for using Next5 from Claude or ChatGPT (MCP). Same look as homepage v3. Setup steps checked 2027-01-01 on the official Claude and OpenAI help pages. */
 import Link from 'next/link';
+import { CLAUDE_INSTALL_URL, MCP_URL } from '../../../lib/mcpInstall';
 import { PRO_MIN_PHOTOS, PRO_PRICE_LINE } from '../../../lib/proVideo';
 import { schibsted } from '../home/v3/font';
 import { SiteFooter, SiteNav } from '../home/v3/SiteChrome';
@@ -9,19 +10,19 @@ import { ChatExample } from './ChatExample';
 import { CopyLink } from './CopyLink';
 import { GuideSteps, type GuideStep } from './GuideSteps';
 
-/** Always the live address: Claude and ChatGPT cannot reach a local one. */
-const MCP_URL = 'https://next5.giinger.com/api/mcp';
-
 const LINK = 'font-semibold text-(--ink) underline underline-offset-4 transition-colors duration-200 hover:text-(--signal)';
 
 const CLAUDE_STEPS: readonly GuideStep[] = [
-  { title: 'Copy this link', body: <CopyLink url={MCP_URL} /> },
   {
-    title: 'Open Claude on your computer',
-    body: <p>Go to <a className={LINK} href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">your Claude connectors</a>. Click <b>Add</b>, then <b>Add custom connector</b>.</p>,
+    title: 'Add Next5 to Claude',
+    body: (
+      <>
+        <p>Claude opens with the name and link already filled in. Check them and click <b>Add</b>.</p>
+        <a className="v3btn v3btn-signal v3btn-lg w-full transition-opacity duration-200 hover:opacity-90 sm:w-fit" href={CLAUDE_INSTALL_URL} target="_blank" rel="noreferrer">Connect to Claude</a>
+      </>
+    ),
   },
-  { title: 'Paste the link', body: <p>If Claude asks for a name, type Next5. Keep the other settings as they are and click through to <b>Add</b>.</p> },
-  { title: 'Log in to Next5', body: <p>Click <b>Connect</b>. Log in with your Next5 email, pick your Real Estate workspace, and click <b>Allow</b>.</p> },
+  { title: 'Log in to Next5', body: <p>If Claude shows a <b>Connect</b> button, click it. Log in with your Next5 email, check the workspace, and click <b>Allow</b>.</p> },
 ];
 
 const FAQ = [
@@ -32,16 +33,25 @@ const FAQ = [
   { q: 'Can I use it on my phone?', a: 'Yes, with Claude. Connect it on your computer first. Then open the Claude app on your phone and log in to the same account.' },
 ] as const;
 
-function ChatGptHelp() {
+function OtherWays() {
   return (
     <div className="v3faq">
+      <details>
+        <summary>The button doesn’t work</summary>
+        <div className="flex flex-col gap-3 pb-6">
+          <p className="pb-0!">Copy this link. Then go to <a className={LINK} href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">your Claude connectors</a>, click <b>Add</b>, then <b>Add custom connector</b>, and paste it. Type Next5 as the name.</p>
+          <CopyLink url={MCP_URL} />
+          <p className="pb-0!">On a Team or Enterprise plan, an owner has to add Next5 first.</p>
+        </div>
+      </details>
       <details>
         <summary>I use ChatGPT</summary>
         <div className="flex flex-col gap-3 pb-6">
           <p className="pb-0!">You need ChatGPT Business, Enterprise or Edu, on a computer. Your admin may have to add it for you.</p>
+          <CopyLink url={MCP_URL} />
           <ol className="flex list-decimal flex-col gap-2 pl-5">
             <li>Go to <a className={LINK} href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer">ChatGPT plugins</a>. Click the plus button, then <b>Add custom MCP server</b>.</li>
-            <li>Type Next5 as the name. Paste the link from step 1 as the <b>Server URL</b>.</li>
+            <li>Type Next5 as the name. Paste the link above as the <b>Server URL</b>.</li>
             <li>Pick <b>OAuth</b>. Read the warning, check the box, and click <b>Create as a plugin</b>.</li>
             <li>Install it and log in to Next5. In a new chat, type @ and pick Next5.</li>
           </ol>
@@ -67,7 +77,7 @@ export function McpGuidePage() {
           <section aria-labelledby="connect" className="flex flex-col gap-8">
             <h2 id="connect" className="text-[clamp(26px,4.5vw,36px)]!">Connect Next5</h2>
             <GuideSteps steps={CLAUDE_STEPS} />
-            <ChatGptHelp />
+            <OtherWays />
           </section>
 
           <section aria-labelledby="first-video" className="flex flex-col gap-6">
