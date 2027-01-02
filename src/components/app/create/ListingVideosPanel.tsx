@@ -15,6 +15,7 @@ import { AppButton } from '../../ui/AppButton';
 import { WorksWellTag } from '../../ui/WorksWellTag';
 import { VIDEO_PRESETS, WORKS_WELL_PRESETS, announceVideosStarted, isVideoBusy, lengthLabel } from '../listingVideos/presets';
 import { PresetPreviewDialog } from '../listingVideos/PresetPreviewDialog';
+import { VideoCaptionButton } from '../postKit/VideoCaptionButton';
 import { DownloadLink, VideoFrame } from '../listingVideos/VideoFrame';
 
 const POLL_MS = 5_000;
@@ -51,6 +52,7 @@ const VideoCard = ({ name, line, idle, worksWell, video, starting, onMake, onPre
         </div>
         {video?.downloadUrl && <DownloadLink url={video.downloadUrl} name={name} />}
       </div>
+      {video?.status === 'ready' && <VideoCaptionButton video={video} />}
       {video?.status === 'ready' && <CalendarCta calendar={video.calendar} onClick={onCalendar} />}
       {(!video || failed) && !busy && (
         <AppButton variant="primary" loading={starting} onClick={onMake} iconLeft={video ? <RotateCcw className="h-4 w-4" /> : <Film className="h-4 w-4" />}>

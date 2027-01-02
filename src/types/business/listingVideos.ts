@@ -1,3 +1,4 @@
+import type { PostKitDto } from './batches';
 import type { ItemCalendarDto } from './calendar';
 import type { ProRatio } from '../../lib/proVideo';
 import type { RealtorPreset, VideoLength } from '../../server/realtorVideo/presets';
@@ -16,6 +17,8 @@ export type ListingVideoDto = {
   downloadUrl: string | null;
   /** First photo of the video, for tap-to-play thumbnails; null when unknown. */
   posterUrl: string | null;
+  /** Hook, caption and hashtags, once written (src/server/postKit/videoKit.ts). */
+  postKit: PostKitDto | null;
   createdAt: string;
   /** Its place on the calendar; only set by the listing page list. */
   calendar?: ItemCalendarDto | null;

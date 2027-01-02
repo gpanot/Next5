@@ -11,11 +11,11 @@ import { imageDataUrl } from '../ai/imageInput';
 import { getActivePlan } from '../generation/createBatch';
 import { HttpError } from '../http';
 
-type RawKit = { hook?: string; caption?: string; hashtags?: unknown; description?: string };
+export type RawKit = { hook?: string; caption?: string; hashtags?: unknown; description?: string };
 
 const clean = (s: unknown, max: number): string => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-const normalizeKit = (raw: RawKit | null, shop: boolean): PostKitDto | null => {
+export const normalizeKit = (raw: RawKit | null, shop: boolean): PostKitDto | null => {
   if (!raw?.hook || !raw.caption) return null;
   const tags = (Array.isArray(raw.hashtags) ? raw.hashtags : [])
     .map((t) => `#${String(t).replace(/^#+/, '').replace(/[^\p{L}\p{N}_]/gu, '')}`)

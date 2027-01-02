@@ -6,6 +6,7 @@ import { getPresignedUrl } from '../../lib/r2';
 import type { PlaybookSlide } from '../../types/business/campaigns';
 import type { SlotPlaybookDto } from '../../types/business/calendar';
 import { HOME_SLIDESHOW_INFO, isHomeSlideshowKind } from '../../types/business/listingSlideshows';
+import { kitText, videoKitOf } from '../postKit/videoKit';
 import { PRESET_META, type RealtorPreset } from '../realtorVideo/presets';
 import type { SlotWithItem } from './calendar';
 
@@ -21,17 +22,20 @@ const presetName = (preset: string): string =>
   preset === PRO_PRESET ? 'Pro Video' : (PRESET_META[preset as RealtorPreset]?.name ?? 'Listing video');
 
 /** A listing video she put on the day by hand: shown and posted like an Autopilot video. */
-const manualVideoOf = async (video: NonNullable<SlotWithItem['listingVideo']>, caption: string | null): Promise<SlotPlaybookDto> => ({
-  campaignId: null,
-  format: 'listing_video',
-  idea: `${presetName(video.preset)} · ${video.listing.label}`,
-  status: video.status === 'ready' ? 'ready' : video.status === 'failed' ? 'failed' : 'generating',
-  needsApproval: false,
-  caption,
-  coverUrl: null,
-  videoUrl: video.status === 'ready' && video.videoKey ? await getPresignedUrl(video.videoKey, SIGN_SECONDS) : null,
-  slideUrls: [],
-});
+const manualVideoOf = async (video: NonNullable<SlotWithItem['listingVideo']>, caption: string | null): Promise<SlotPlaybookDto> => {
+  const kit = videoKitOf(video);
+  return {
+    campaignId: null,
+    format: 'listing_video',
+    idea: `${presetName(video.preset)} · ${video.listing.label}`,
+    status: video.status === 'ready' ? 'ready' : video.status === 'failed' ? 'failed' : 'generating',
+    needsApproval: false,
+    caption: caption ?? (kit ? kitText(kit) : null),
+    coverUrl: null,
+    videoUrl: video.status === 'ready' && video.videoKey ? await getPresignedUrl(video.videoKey, SIGN_SECONDS) : null,
+    slideUrls: [],
+  };
+};
 
 const signSlides = async (raw: unknown): Promise<string[]> => {
   const slides = (Array.isArray(raw) ? raw : []) as PlaybookSlide[];

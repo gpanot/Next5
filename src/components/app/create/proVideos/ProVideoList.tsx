@@ -6,6 +6,7 @@ import type { ListingVideoDto } from '../../../../types/business/listingVideos';
 import type { ProAverages, ProVideoDto } from '../../../../types/business/proVideos';
 import { DownloadLink, VideoFrame } from '../../listingVideos/VideoFrame';
 import { isVideoBusy } from '../../listingVideos/presets';
+import { VideoCaptionButton } from '../../postKit/VideoCaptionButton';
 import { CalendarCta } from '../calendar/CalendarCta';
 import { ListingCalendarSheet, type CalendarTarget } from '../calendar/ListingCalendarSheet';
 import { StartError } from '../StartError';
@@ -59,6 +60,7 @@ export const ProVideoList = ({ videos, averageMs, failed, onRefresh }: Props) =>
                 onClick={() => failed.retry(video.id)}
               />
             )}
+            {video.status === 'ready' && <VideoCaptionButton video={video} />}
             {video.status === 'ready' && <CalendarCta calendar={video.calendar} onClick={() => setScheduling({ kind: 'video', id: video.id, calendar: video.calendar })} />}
           </li>
         ))}

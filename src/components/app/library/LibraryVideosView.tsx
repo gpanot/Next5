@@ -8,6 +8,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { ErrorState } from '../../ui/ErrorState';
 import { presetName, isVideoBusy } from '../listingVideos/presets';
 import { DownloadLink, VideoFrame } from '../listingVideos/VideoFrame';
+import { VideoCaptionButton } from '../postKit/VideoCaptionButton';
 import { AppLink, useAppRouter } from '../shell/AppLink';
 
 const POLL_MS = 5_000;
@@ -24,6 +25,7 @@ const VideoTile = ({ video }: { video: WorkspaceListingVideoDto }) => {
         </AppLink>
         {video.downloadUrl && <DownloadLink url={video.downloadUrl} name={`${name}, ${video.listingLabel}`} />}
       </div>
+      {video.status === 'ready' && <VideoCaptionButton video={video} />}
     </article>
   );
 };

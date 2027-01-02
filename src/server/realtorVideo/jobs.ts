@@ -11,6 +11,7 @@ import { createPaidItems, LISTING_VIDEO_REF } from '../credits/itemCharge';
 import type { Tx } from '../db/transaction';
 import { HttpError } from '../http';
 import { getListing, roomsFor, type ListingWithMaterials } from '../listings/listings';
+import { videoKitOf } from '../postKit/videoKit';
 import { presignObject } from '../storage/objectStore';
 import { wakeBlitzWorker } from '../labs/blitzWorkerWake';
 import { createMeter } from '../metaAds/cost';
@@ -190,6 +191,7 @@ export const toListingVideoDto = async (row: ListingVideo): Promise<ListingVideo
     videoUrl: ready ? await getCachedMediaUrl(row.videoKey!) : null,
     downloadUrl: ready ? await getCachedMediaUrl(row.videoKey!, `${row.preset}-listing-video.mp4`) : null,
     posterUrl: ready ? await posterOf(row.props) : null,
+    postKit: videoKitOf(row),
     createdAt: row.createdAt.toISOString(),
   };
 };
