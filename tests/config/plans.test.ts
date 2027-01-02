@@ -11,6 +11,7 @@ import {
   plansForProduct,
   priceSuffix,
   TERMS,
+  TOPUPS,
 } from '../../src/config/plans';
 import { packForCategory, shotsForProduct } from '../../src/config/shots';
 import { addMonths } from '../../src/lib/dates';
@@ -73,7 +74,7 @@ describe('Lifetime', () => {
   });
 
   it('includes 30 credits once, valid 12 months, and no monthly credits', () => {
-    expect(PLANS.brand_lifetime.oneTime).toEqual({ usdCents: 9_900, includedCredits: 30, validityMonths: 12 });
+    expect(PLANS.brand_lifetime.oneTime).toEqual({ usdCents: 9_900, includedCredits: 30, creditsWorthUsdCents: TOPUPS.topup_30.usdCents, validityMonths: 12 });
     expect(PLANS.brand_lifetime.monthlyCredits).toBe(0);
     expect(getPricePerVideoUsdCents('brand_lifetime')).toBe(330);
   });

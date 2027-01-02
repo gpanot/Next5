@@ -7,6 +7,8 @@
  * Pure data + pure functions: safe to import from client and server.
  */
 
+import { formatUsd } from '../lib/money';
+
 export type ProductLineId = 'brand' | 'shop';
 
 export type PlanId = 'brand_lifetime' | 'brand_starter' | 'brand_pro' | 'brand_agency' | 'shop_starter' | 'shop_pro' | 'shop_scale';
@@ -52,8 +54,8 @@ const COMING_SOON = {
 
 export const isComingSoon = (feature: string): boolean => (Object.values(COMING_SOON) as string[]).includes(feature);
 
-/** The Lifetime offer: one payment, credits added once. */
-export const LIFETIME = { usdCents: 9_900, includedCredits: 30, validityMonths: 12 } as const;
+/** The Lifetime offer: one payment, credits added once. `creditsWorthUsdCents` is what the same credits cost as a top-up (TOPUPS.topup_30). */
+export const LIFETIME = { usdCents: 9_900, includedCredits: 30, creditsWorthUsdCents: 4_500, validityMonths: 12 } as const;
 
 export const PLANS: Record<PlanId, Plan> = {
   brand_lifetime: {
@@ -74,10 +76,10 @@ export const PLANS: Record<PlanId, Plan> = {
     storeProducts: 0,
     drops: false,
     features: [
-      `${LIFETIME.includedCredits} credits, added once`,
+      `${LIFETIME.includedCredits} credits, added once. Worth ${formatUsd(LIFETIME.creditsWorthUsdCents)}.`,
       'A hook, caption and hashtags for every video',
-      'Big 2K photos',
-      'Your photos are made first',
+      'YouTube, Instagram, Facebook, TikTok resolutions',
+      'Feature updates for free. Worth $500/y',
       COMING_SOON.tiktokAutoPost,
       COMING_SOON.thumbnails,
     ],
