@@ -9,6 +9,7 @@ import { ensureWelcomeCredits, refundFailedItemsQuietly } from './credits/itemCh
 import { HttpError } from './http';
 import { givenConsents } from './onboarding/account';
 import { getActiveSubscription, getQueuedRenewal } from './subscriptions/subscriptions';
+import { canSeeVideosTab } from './videosTab';
 import { studioWhere, type StudioWorkspace } from './workspaces/workspaces';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -100,7 +101,7 @@ export const buildMe = async (userId: string, product?: 'brand' | 'shop', now = 
   if (!user) throw new HttpError(401, 'session_expired', 'Your session has expired. Sign in again.');
   const ws = workspaces.find((w) => w.product === product) ?? workspaces[0] ?? null;
   const emptyBalance = { total: 0, trial: 0, plan: 0, topup: 0, bonus: 0, nextExpiry: null };
-  const base = { user: { ...user, consents }, workspaces: workspaces.map((w) => ({ id: w.id, product: w.product, name: w.name })) };
+  const base = { user: { ...user, consents, videosTab: canSeeVideosTab(user.email) }, workspaces: workspaces.map((w) => ({ id: w.id, product: w.product, name: w.name })) };
   if (!ws) return { ...base, workspace: null, subscription: null, queuedRenewal: null, plan: null, balance: emptyBalance, banners: [] };
 
   // Realtor Autopilot: failed posts give their credit back before the pill reads the balance.

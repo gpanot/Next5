@@ -109,7 +109,11 @@ export type WorkspaceDto = {
 
 export type MeDto = {
   /** `consents`: consent types accepted at the current version. */
-  user: { id: string; email: string; displayName: string | null; consents: string[] };
+  user: {
+    id: string; email: string; displayName: string | null; consents: string[];
+    /** Sees the Videos tab on a property (src/server/videosTab.ts). Missing in an answer saved on the device before this existed. */
+    videosTab?: boolean;
+  };
   workspaces: { id: string; product: ProductLineDto; name: string }[];
   workspace: WorkspaceDto | null;
   subscription: SubscriptionDto | null;
