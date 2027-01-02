@@ -4,7 +4,6 @@ import { Clapperboard, Film, Images, UserRound } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { prefetchApi } from '../../../hooks/useApi';
 import type { ListingDto } from '../../../types/business/listings';
-import { useWorkspace } from '../shell/WorkspaceProvider';
 import { CreateSection } from './CreateSection';
 import type { FaceChoice } from './InfluencerPicker';
 import { ListingPhotosSection, PHOTOS_PATHS } from './ListingPhotosSection';
@@ -16,11 +15,8 @@ type TabId = 'video' | 'pro' | 'slideshows' | 'photos';
 
 type Tab = { id: TabId; label: string; icon: typeof Film };
 
-/**
- * Hidden for now (Dec 2026) to test with fewer choices; nothing is deleted. Remove an id here to bring its tab back.
- * Videos still shows for the accounts in src/server/videosTab.ts.
- */
-const HIDDEN_TABS: readonly TabId[] = ['video', 'slideshows'];
+/** Hidden for now (Dec 2026) to test with fewer choices; nothing is deleted. Remove an id here to bring its tab back. */
+const HIDDEN_TABS: readonly TabId[] = ['slideshows'];
 
 const ALL_TABS: Tab[] = [
   { id: 'video', label: 'Videos', icon: Film },
@@ -31,8 +27,8 @@ const ALL_TABS: Tab[] = [
 /** Uploaded homes have no slideshows or photos of her. */
 const UPLOAD_TAB_IDS: readonly TabId[] = ['video', 'pro'];
 
-const tabsFor = (zillow: boolean, videosTab: boolean): Tab[] =>
-  ALL_TABS.filter(({ id }) => (!HIDDEN_TABS.includes(id) || (id === 'video' && videosTab)) && (zillow || UPLOAD_TAB_IDS.includes(id)));
+const tabsFor = (zillow: boolean): Tab[] =>
+  ALL_TABS.filter(({ id }) => !HIDDEN_TABS.includes(id) && (zillow || UPLOAD_TAB_IDS.includes(id)));
 
 const KEY_STEP: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
 
@@ -119,8 +115,7 @@ type Props = { listing: ListingDto; initialFace: FaceChoice | null };
 export const ListingCreateTabs = ({ listing, initialFace }: Props) => {
   const baseId = useId();
   const zillow = listing.source === 'zillow';
-  const videosTab = useWorkspace().me?.user.videosTab ?? false;
-  const tabs = useMemo(() => tabsFor(zillow, videosTab), [zillow, videosTab]);
+  const tabs = useMemo(() => tabsFor(zillow), [zillow]);
   usePrefetchTabs(listing.id, tabs);
   // A link that carries a face comes to make photos with it.
   const [tab, setTab] = useState<TabId>(initialFace && zillow ? 'photos' : 'pro');
