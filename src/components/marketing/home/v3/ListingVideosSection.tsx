@@ -14,7 +14,7 @@ const VIDEOS = [
   { id: 'pov', name: 'POV: you live here', line: 'Told to the viewer, like they just moved in.' },
   { id: 'top3', name: '3 things I love', line: 'A numbered countdown of the best parts.' },
   { id: 'alert', name: 'New listing alert', line: 'Bright series look, photo cards and notes.' },
-  { id: 'luxe', name: 'Luxury showcase', line: 'Dark and slow, big titles. For high-end homes.' },
+  { id: 'luxe', name: 'Luxury showcase', line: 'Bright and smooth, big titles. For high-end homes.' },
 ];
 
 /** Total templates in the library; the 6 above are the ones rendered for this listing. */

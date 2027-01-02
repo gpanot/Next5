@@ -25,7 +25,7 @@ export const PRESET_META: Record<RealtorPreset, PresetMeta> = {
   day: { name: 'A day in this home', line: 'Morning to night, one room at a time.', composition: 'RealtorDayVoiced', voice: 'Sulafat', music: 'warm' },
   top3: { name: '3 things I love', line: 'A numbered countdown of the best parts.', composition: 'RealtorTop3Voiced', voice: 'Achird', music: 'pop' },
   alert: { name: 'New listing alert', line: 'Bright yellow series look, photo cards and notes.', composition: 'RealtorAlertVoiced', voice: 'Sulafat', music: 'pop' },
-  luxe: { name: 'Luxury showcase', line: 'Dark and slow, big glass titles. For high-end homes.', composition: 'RealtorLuxeVoiced', voice: 'Achird', music: 'warm' },
+  luxe: { name: 'Luxury showcase', line: 'Bright and smooth, big glass titles. For high-end homes.', composition: 'RealtorLuxeVoiced', voice: 'Achird', music: 'warm' },
 };
 
 /** What the length picker shows. Only short is open to workspaces that have never paid. */
