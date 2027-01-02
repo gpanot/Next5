@@ -15,12 +15,12 @@ const VIDEOS = [
   { id: 'alert', name: 'New listing alert', line: 'Bright series look, photo cards and notes.' },
 ];
 
-/** Total templates in the library; the 4 above are the ones rendered for this listing. */
-const TEMPLATE_TOTAL = '20+';
+/** Styles offered in the app (OFFERED_PRESETS in src/server/realtorVideo/presets.ts); Pro Videos come on top. */
+const STYLE_TOTAL = 5;
 
 const STEPS = ['Share your Zillow link.', 'Wait 2 minutes.', 'Post on TikTok, Instagram and Facebook.'];
 
-/** Last tile: a stack of template frames that says the 4 shown are only part of the library. */
+/** Last tile: a stack of style frames with the real total, plus Pro Videos. */
 function MoreTemplates() {
   return (
     <div className="v3lv-card v3lv-more" {...reveal(2)}>
@@ -30,11 +30,11 @@ function MoreTemplates() {
             <span key={id} style={{ backgroundImage: `url(/videos/listing/bell-${id}.webp)` }} />
           ))}
         </div>
-        <p><b>{TEMPLATE_TOTAL}</b><span>templates</span></p>
+        <p><b>{STYLE_TOTAL}</b><span>styles + Pro Videos</span></p>
       </div>
       <div className="v3lv-more-cap">
-        <b>And many more</b>
-        <span>A template for every kind of post: tours, ratings, alerts and more.</span>
+        <b>Plus Pro Videos</b>
+        <span>A short cinematic tour made from your listing photos.</span>
       </div>
     </div>
   );
@@ -49,7 +49,7 @@ export function ListingVideosSection() {
             <p className="v3eyebrow"><ZillowIcon size={18} />From your Zillow listing</p>
             <h2 data-split=""><SplitWords text="Your listing in. Your videos out." /></h2>
             <p className="v3lede">
-              One listing (2784 Bell Dr, Smyrna, 25 photos), {VIDEOS.length} of our {TEMPLATE_TOTAL} templates. Fully automated: no hand-picked
+              One listing (2784 Bell Dr, Smyrna, 25 photos), {VIDEOS.length} of our {STYLE_TOTAL} video styles. Fully automated: no hand-picked
               photos or hand-written copy. Voice, music and captions included.
             </p>
           </div>
@@ -78,7 +78,7 @@ export function ListingVideosSection() {
           <MoreTemplates />
         </div>
         <p className="v3lv-note" {...reveal()}>
-          {TEMPLATE_TOTAL} templates made for real estate. Use any of them on every listing, or let Autopilot rotate them across your week.
+          {STYLE_TOTAL} video styles made for real estate. Use any of them on every listing, or let Autopilot rotate them across your week. Pro Videos come on top.
         </p>
       </div>
     </section>
