@@ -4,7 +4,7 @@ export const LISTING_CSS = String.raw`
 .v3lv-top{display:grid;grid-template-columns:1.3fr 1fr;column-gap:56px;row-gap:8px;align-items:end}
 .v3lv-top .v3mini-steps{margin:0}
 .v3lv-note{margin-top:24px;padding:14px 18px;border-radius:16px;background:var(--soft);color:var(--ink);font-size:16px}
-.v3lv-videos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px;margin-top:40px}
+.v3lv-videos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px}
 .v3lv-card{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
 .v3lv-frame{position:relative;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:var(--soft);
   box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12)}
@@ -24,7 +24,7 @@ export const LISTING_CSS = String.raw`
 .v3lv-more-frame p span{font-size:15px;font-weight:600;margin-top:4px;color:rgba(255,255,255,.8)}
 .v3lv-more-cap{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4}
 .v3lv-more-cap b{color:var(--ink);font-size:15px}
-@media (max-width:1100px){.v3lv-videos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){.v3lv-videos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.v3lv-top{grid-template-columns:1fr;row-gap:28px}}
 @media (max-width:640px){
   .v3lv-videos{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;margin-top:32px}
