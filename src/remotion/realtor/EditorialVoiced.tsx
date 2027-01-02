@@ -1,10 +1,11 @@
 /**
  * Editorial v2, voiced (25 s). Nat codes: X16 H10 C7 C8 M4 M2 G1 P3 S3 S2.
- * No panning: slow push only. Cuts land on sentence starts, warm light-leak crossfades,
+ * One camera flies from room to room (FlyPhotos.tsx). Cuts land on sentence starts,
  * a small tracked subtitle line under the room title, the price counts up on the end beat.
  */
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from 'remotion';
-import { PanPhoto, SANS, SERIF, Scrim, WarmFinish, ease } from './shared';
+import { FlyPhotos, ShotText, UntilEnd } from './FlyPhotos';
+import { SANS, SERIF, Scrim, WarmFinish, ease } from './shared';
 import { Soundtrack, SpokenCaptions, VOICE_OFFSET_S, toFrame, wordAt, type VoicedBeat, type VoicedProps } from './voiced';
 import type { ListingFacts } from './types';
 
@@ -41,14 +42,6 @@ const RoomTitle = ({ beat }: { beat: VoicedBeat }) => {
   );
 };
 
-/** Warm light leak that peaks on each cut (M2 without the blur). */
-const LightLeak = () => {
-  const frame = useCurrentFrame();
-  const o = interpolate(frame, [0, FADE / 2, FADE + 6], [0, 0.55, 0], { extrapolateRight: 'clamp' });
-  const x = interpolate(frame, [0, FADE + 6], [-20, 120]);
-  return <AbsoluteFill style={{ background: `radial-gradient(circle at ${x}% 30%, rgba(255,170,80,0.9), rgba(255,120,40,0) 55%)`, opacity: o, mixBlendMode: 'screen' }} />;
-};
-
 const PriceEnd = ({ facts, ctaAtF }: { facts: ListingFacts; ctaAtF: number }) => {
   const frame = useCurrentFrame();
   const target = Number(facts.priceLabel.replace(/[^0-9]/g, ''));
@@ -82,29 +75,25 @@ export const EditorialVoiced = (props: VoicedProps) => {
   const ctaAtF = toFrame(wordAt(words, /^Comment/i, endStartS) + VOICE_OFFSET_S) - endF;
   return (
     <AbsoluteFill style={{ backgroundColor: '#111' }}>
+      <FlyPhotos beats={beats} endPhoto={endPhoto} starts={starts} endF={endF} total={total} filter="saturate(1.05) sepia(0.08)" />
+      <UntilEnd endF={endF} frames={FADE}><Scrim from="bottom" strength={0.65} size={48} /></UntilEnd>
+      <Sequence durationInFrames={starts[1] ?? endF}><ShotText frames={starts[1] ?? endF}><Scrim from="top" strength={0.55} size={40} /></ShotText></Sequence>
+      <WarmFinish />
       {beats.map((beat, i) => {
-        const from = i === 0 ? 0 : starts[i] - FADE;
-        const len = (starts[i + 1] ?? endF) - from;
+        const from = i === 0 ? 0 : starts[i];
+        // The last title clears before the end card fades in over it.
+        const frames = Math.max(1, (starts[i + 1] ?? endF - FADE) - from);
         return (
-          <Sequence key={beat.photo} from={from} durationInFrames={len + FADE}>
-            <Fade frames={i === 0 ? 0 : FADE}>
-              <PanPhoto src={beat.photo} frames={len + FADE} fromScale={1.0} toScale={1.05} style={{ filter: 'saturate(1.05) sepia(0.08)' }} />
-              <Scrim from="bottom" strength={0.65} size={48} />
-              {i === 0 ? <Scrim from="top" strength={0.55} size={40} /> : null}
-              <WarmFinish />
-              {i === 0 ? <Masthead facts={facts} frames={len} /> : <RoomTitle beat={beat} />}
-            </Fade>
-            {i === 0 ? null : <LightLeak />}
+          <Sequence key={`${beat.photo}${i}`} from={from} durationInFrames={frames}>
+            <ShotText frames={frames}>{i === 0 ? <Masthead facts={facts} frames={frames} /> : <RoomTitle beat={beat} />}</ShotText>
           </Sequence>
         );
       })}
       <Sequence from={endF - FADE} durationInFrames={total - endF + FADE}>
         <Fade frames={FADE}>
-          <PanPhoto src={endPhoto} frames={total - endF + FADE} fromScale={1.1} toScale={1.0} style={{ filter: 'brightness(0.7) saturate(1.05) sepia(0.08)' }} />
-          <WarmFinish />
+          <AbsoluteFill style={{ background: 'rgba(0,0,0,0.3)' }} />
           <PriceEnd facts={facts} ctaAtF={ctaAtF + FADE} />
         </Fade>
-        <LightLeak />
       </Sequence>
       <SpokenCaptions
         words={words}

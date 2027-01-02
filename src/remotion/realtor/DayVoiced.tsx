@@ -1,10 +1,11 @@
 /**
  * "A day in this home", voiced. Nat codes: G5 V14 C6 M4 S3 S2.
- * Warm sepia full-bleed photos, slow crossfades. A frosted clock widget steps through the day (7:00 AM → night),
+ * Warm sepia full-bleed photos, one camera flying from room to room (FlyPhotos.tsx). A frosted clock widget steps through the day (7:00 AM → night),
  * the light cools as the hours pass, and each moment gets a cream serif italic line.
  */
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from 'remotion';
-import { PanPhoto, SANS, SERIF, Scrim, WarmFinish, ease } from './shared';
+import { FlyPhotos, ShotText, UntilEnd } from './FlyPhotos';
+import { SANS, SERIF, Scrim, WarmFinish, ease } from './shared';
 import { PhraseCaptions, beatTiming, endCue } from './kit';
 import { Soundtrack, type VoicedBeat, type VoicedProps } from './voiced';
 import type { ListingFacts } from './types';
@@ -20,6 +21,13 @@ const hourOf = (label: string): number | null => {
   const h = (Number(m[1]) % 12) + (m[3].toUpperCase() === 'P' ? 12 : 0);
   return h + Number(m[2] ?? 0) / 60;
 };
+
+/** The end card sits in the blue of the evening. */
+const END_HOUR = 20.5;
+
+/** The hour at `frame`: each shot's own, turning into the next one's as the cut happens. */
+const hourAt = (hours: number[], starts: number[], frame: number): number =>
+  hours.slice(1).reduce((hour, next, i) => interpolate(frame, [starts[i + 1] - FADE / 2, starts[i + 1] + FADE / 2], [hour, next], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), hours[0]);
 
 /** Evening warms, night goes blue. */
 const Light = ({ hour }: { hour: number }) => {
@@ -85,30 +93,32 @@ const Fade = ({ children, frames }: { children: React.ReactNode; frames: number 
 
 export const DayVoiced = (props: VoicedProps) => {
   const { facts, beats, endPhoto, words, endStartS, durationS } = props;
-  const { starts, endF, total, lenOf } = beatTiming(props);
+  const frame = useCurrentFrame();
+  const { starts, endF, total } = beatTiming(props);
   const hours = beats.reduce<number[]>((acc, b) => [...acc, hourOf(b.kicker) ?? acc[acc.length - 1] ?? 7], []);
   return (
     <AbsoluteFill style={{ background: '#140d06' }}>
+      <FlyPhotos beats={beats} endPhoto={endPhoto} starts={starts} endF={endF} total={total} filter="saturate(1.05) sepia(0.14)" />
+      <Light hour={hourAt([...hours, END_HOUR], [...starts, endF], frame)} />
+      <UntilEnd endF={endF} frames={FADE}>
+        <Scrim from="top" strength={0.55} size={42} />
+        <Scrim from="bottom" strength={0.5} size={35} />
+        <WarmFinish />
+      </UntilEnd>
       {beats.map((beat, i) => {
-        const from = i === 0 ? 0 : starts[i] - FADE;
+        const from = i === 0 ? 0 : starts[i];
+        // The last title clears before the end card fades in over it.
+        const frames = Math.max(1, (starts[i + 1] ?? endF - FADE) - from);
         const timed = hourOf(beat.kicker) !== null;
         return (
-          <Sequence key={`${beat.photo}${i}`} from={from} durationInFrames={lenOf(i) + (i === 0 ? 0 : FADE)}>
-            <Fade frames={i === 0 ? 0 : FADE}>
-              <PanPhoto src={beat.photo} frames={lenOf(i) + FADE} fromScale={1} toScale={1.06} style={{ filter: 'saturate(1.05) sepia(0.14)' }} />
-              <Light hour={hours[i]} />
-              <Scrim from="top" strength={0.55} size={42} />
-              <Scrim from="bottom" strength={0.5} size={35} />
-              <WarmFinish />
-              {i === 0 ? <HookTitle facts={facts} /> : timed ? <Clock beat={beat} hour={hours[i]} /> : null}
-            </Fade>
+          <Sequence key={`${beat.photo}${i}`} from={from} durationInFrames={frames}>
+            <ShotText frames={frames}>{i === 0 ? <HookTitle facts={facts} /> : timed ? <Clock beat={beat} hour={hours[i]} /> : null}</ShotText>
           </Sequence>
         );
       })}
       <Sequence from={endF - FADE} durationInFrames={total - endF + FADE}>
         <Fade frames={FADE}>
-          <PanPhoto src={endPhoto} frames={total - endF + FADE} fromScale={1.08} toScale={1} style={{ filter: 'brightness(0.5) sepia(0.2)' }} />
-          <Light hour={20.5} />
+          <AbsoluteFill style={{ background: 'rgba(0,0,0,0.5)' }} />
           <EndCard facts={facts} ctaAtF={endCue(props, /^comment$/i, endF) + FADE} />
         </Fade>
       </Sequence>

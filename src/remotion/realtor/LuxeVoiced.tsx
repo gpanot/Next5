@@ -1,10 +1,11 @@
 /**
  * Luxury showcase, voiced. Nat codes: G6 X17 C8 M4 P3 S3.
- * Bright full-bleed photos, a faint teal tone, shade only behind text, slow pushes, long crossfades, a hairline frame
+ * Bright full-bleed photos, a faint teal tone, shade only behind text, one camera flying from room to room (FlyPhotos.tsx), a hairline frame
  * and a "N°02 / 06 — KITCHEN" index. One huge frosted-glass word per photo, in the bottom third, refracts the room. Small tracked-caps captions. The price counts up on the end card.
  */
 import { AbsoluteFill, Img, Sequence, interpolate, useCurrentFrame } from 'remotion';
-import { PanPhoto, SANS, SERIF, ease, photoSrc } from './shared';
+import { FlyPhotos, ShotText, UntilEnd } from './FlyPhotos';
+import { SANS, SERIF, ease, photoSrc } from './shared';
 import { PhraseCaptions, beatTiming, endCue } from './kit';
 import { Soundtrack, type VoicedProps } from './voiced';
 import type { ListingFacts } from './types';
@@ -36,7 +37,7 @@ const ROOM_LABEL: Record<string, string> = {
 };
 
 /** Thin ivory hairline frame: the "printed brochure" edge. */
-const Hairline = () => <AbsoluteFill style={{ inset: 44, border: '1.5px solid rgba(244,239,230,0.45)', borderRadius: 4 }} />;
+const Hairline = () => <AbsoluteFill style={{ inset: 44, width: 'auto', height: 'auto', border: '1.5px solid rgba(244,239,230,0.45)', borderRadius: 4 }} />;
 
 /** "N°02 / 06 — KITCHEN": tells the viewer where they are in the tour. */
 const Index = ({ n, of, room }: { n: number; of: number; room: string }) => {
@@ -104,37 +105,37 @@ const Fade = ({ children, frames }: { children: React.ReactNode; frames: number 
 
 export const LuxeVoiced = (props: VoicedProps) => {
   const { facts, beats, endPhoto, words, endStartS, durationS } = props;
-  const { starts, endF, total, lenOf } = beatTiming(props);
+  const { starts, endF, total } = beatTiming(props);
   return (
     <AbsoluteFill style={{ background: '#05090a' }}>
+      <FlyPhotos beats={beats} endPhoto={endPhoto} starts={starts} endF={endF} total={total} filter="brightness(1.02) contrast(1.04)" />
+      <UntilEnd endF={endF} frames={FADE}><Grade /></UntilEnd>
       {beats.map((beat, i) => {
-        const from = i === 0 ? 0 : starts[i] - FADE;
-        const frames = lenOf(i) + (i === 0 ? 0 : FADE);
+        const from = i === 0 ? 0 : starts[i];
+        // The last title clears before the end card fades in over it.
+        const frames = Math.max(1, (starts[i + 1] ?? endF - FADE) - from);
         const word = (i === 0 ? facts.city : beat.title || beat.room).toUpperCase();
         return (
           <Sequence key={`${beat.photo}${i}`} from={from} durationInFrames={frames}>
-            <Fade frames={i === 0 ? 0 : FADE}>
-              <PanPhoto src={beat.photo} frames={frames} fromScale={1} toScale={1.06} style={{ filter: 'brightness(1.02) saturate(1) contrast(1.04)' }} />
-              <Grade />
-              <Hairline />
+            <ShotText frames={frames}>
               <GlassWord word={word} photo={beat.photo} id={`glass-${i}`} />
               {i === 0 ? (
                 <div style={{ position: 'absolute', top: 260, left: 90, right: 90, textAlign: 'center', color: IVORY, fontFamily: SERIF, fontStyle: 'italic', fontSize: 68, lineHeight: 1.1, textShadow: '0 2px 18px rgba(0,0,0,0.5)' }}>{facts.hookBottom}</div>
               ) : (
                 <Index n={i} of={beats.length - 1} room={i === 1 && beat.room === 'exterior' ? 'Location' : (ROOM_LABEL[beat.room] ?? beat.room)} />
               )}
-            </Fade>
+            </ShotText>
           </Sequence>
         );
       })}
       <Sequence from={endF - FADE} durationInFrames={total - endF + FADE}>
         <Fade frames={FADE}>
-          <PanPhoto src={endPhoto} frames={total - endF + FADE} fromScale={1.08} toScale={1} style={{ filter: 'brightness(0.75) saturate(0.9)' }} />
+          <AbsoluteFill style={{ background: 'rgba(0,0,0,0.25)' }} />
           <Grade end />
-          <Hairline />
           <PriceEnd facts={facts} ctaAtF={endCue(props, /^comment$/i, endF) + FADE} />
         </Fade>
       </Sequence>
+      <Hairline />
       <PhraseCaptions
         words={words}
         maxWords={5}
