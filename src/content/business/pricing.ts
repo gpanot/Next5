@@ -59,8 +59,6 @@ export const PLAN_ROWS: readonly PlanRow[] = [
   { label: 'Buy more credits', free: true, lifetime: true },
   { label: 'Hook, caption and hashtags for every video', free: false, lifetime: true },
   { label: 'Market update posts for your area', free: false, lifetime: true },
-  { label: 'Big 2K photos', free: false, lifetime: true },
-  { label: 'Your photos are made first', free: false, lifetime: true },
   { label: 'Post on TikTok automatically', free: false, lifetime: SOON },
   { label: 'Thumbnails for your videos', free: false, lifetime: SOON },
 ];
