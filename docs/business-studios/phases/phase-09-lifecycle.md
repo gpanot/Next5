@@ -35,7 +35,6 @@ Each job is idempotent and logs a count; the route returns a JSON summary.
 | `renewal7d` / `renewal1d` | `endsAt` in 7 / 1 days, no queued renewal | `renewal-7d:{subId}` / `renewal-1d:{subId}` | Renew for $X |
 | `planEnded` | expired today | `ended:{subId}` | Renew — library kept 90 days |
 | `batchReady` | batch took > 3 min (P6) | `batch-ready:{batchId}` | View photos |
-| `brandNewTheme` | 1st of month 02:00, active Brand | `theme:{workspaceId}:{yyyy-mm}` | Create with {Theme} (cover image) |
 | `shopRestockNudge` | active Shop, no batch in 7 days, has products added in last 7 days unused | `restock:{workspaceId}:{isoWeek}` | Create photos for N new products |
 
 - [ ] Plain-text alternative for every template; unit tests render each template with sample data (snapshot).
