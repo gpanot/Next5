@@ -3,6 +3,7 @@
 import type { PromiseClaim } from '@prisma/client';
 import { PLANS, isPlanId } from '../../config/plans';
 import { PROMISE, type PromiseMetric, type PromisePlatform } from '../../config/promise';
+import { addMonths } from '../../lib/dates';
 import { prisma } from '../../lib/db';
 import { grant } from '../credits/ledger';
 import { withSerializable } from '../db/transaction';
@@ -64,7 +65,7 @@ export const parseClaim = (body: Record<string, unknown>): ClaimInput => {
   return { platform, metric, beforeAverage, afterAverage, postsCounted, links, note: body.note ? String(body.note).slice(0, 1000) : null, sharePermission: body.sharePermission === true };
 };
 
-/** Records a claim. Next5 posts that did better are a win (and a testimonial lead); otherwise a free month is owed. */
+/** Records a claim. Next5 posts that did better are a win (and a testimonial lead); otherwise free credits are owed. */
 export const submitClaim = async (userId: string, workspaceId: string, input: ClaimInput, now = new Date()): Promise<PromiseClaim> => {
   const status = await promiseStatus(workspaceId, now);
   if (!status.eligible) throw new HttpError(409, `promise_${status.reason}`, status.reason === 'no_plan' ? 'The promise starts with a paid plan.' : 'You can claim after your first 30 days.');
@@ -74,16 +75,23 @@ export const submitClaim = async (userId: string, workspaceId: string, input: Cl
   });
 };
 
-/** Admin: grant the free month (plan's monthly photos as bonus credits for 30 days) or decline with a note. */
+/** What a miss is worth: a monthly plan gets one more month of its credits, Lifetime gets a fixed amount that lasts as long as a top-up. */
+const missReward = (planId: string | undefined, now: Date): { amount: number; expiresAt: Date; note: string } => {
+  const monthly = planId && isPlanId(planId) ? PLANS[planId].monthlyCredits : 0;
+  return monthly > 0
+    ? { amount: monthly, expiresAt: new Date(now.getTime() + PROMISE.windowDays * DAY), note: 'Beat-your-feed promise: free month' }
+    : { amount: PROMISE.freeCredits, expiresAt: addMonths(now, PROMISE.freeCreditsMonths), note: 'Beat-your-feed promise: free credits' };
+};
+
+/** Admin: grant what the promise owes as bonus credits, or decline with a note. */
 export const decideClaim = async (claimId: string, decision: 'grant' | 'decline', adminNote: string | null, now = new Date()): Promise<PromiseClaim> =>
   withSerializable(async (tx) => {
     const claim = await tx.promiseClaim.findUnique({ where: { id: claimId } });
     if (!claim) throw new HttpError(404, 'claim_not_found', 'Claim not found.');
     if (claim.status !== 'pending') throw new HttpError(409, 'claim_decided', 'This claim was already decided.');
     if (decision === 'grant') {
-      const sub = await tx.subscription.findFirst({ where: { workspaceId: claim.workspaceId, startsAt: { not: null } }, orderBy: { startsAt: 'desc' } });
-      const credits = sub && isPlanId(sub.planId) ? PLANS[sub.planId].monthlyCredits : 30;
-      await grant(tx, { workspaceId: claim.workspaceId, bucket: 'bonus', amount: credits, reason: 'admin_adjust', refType: 'promise', refId: claim.id, expiresAt: new Date(now.getTime() + PROMISE.windowDays * DAY), note: 'Beat-your-feed promise: free month' });
+      const sub = await tx.subscription.findFirst({ where: { workspaceId: claim.workspaceId, startsAt: { lte: now } }, orderBy: { startsAt: 'desc' } });
+      await grant(tx, { workspaceId: claim.workspaceId, bucket: 'bonus', reason: 'admin_adjust', refType: 'promise', refId: claim.id, ...missReward(sub?.planId, now) });
     }
     return tx.promiseClaim.update({ where: { id: claim.id }, data: { status: decision === 'grant' ? 'granted' : 'declined', adminNote, decidedAt: now } });
   });

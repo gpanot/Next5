@@ -35,7 +35,7 @@ await page.getByRole('button', { name: 'Create my free photos' }).click();
 await page.waitForFunction(() => document.querySelectorAll('img[alt="Your free photo"]').length === 3, null, { timeout: 60000 });
 await page.screenshot({ path: `${OUT}/shop-trial.png` });
 await page.getByRole('button', { name: 'Continue' }).click();
-await page.getByText('Keep creating every month').waitFor();
+await page.getByText('Keep creating').waitFor();
 await page.getByRole('button', { name: /Not now/ }).click();
 await page.waitForURL(/\/app\/shop/, { timeout: 20000 });
 await page.getByText('Recent batches').waitFor({ timeout: 20000 });

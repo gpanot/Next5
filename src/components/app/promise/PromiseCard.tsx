@@ -34,7 +34,7 @@ export const PromiseCard = ({ product }: { product: 'brand' | 'shop' }) => {
           <div>
             <p className="text-[16px] font-semibold text-app-ink">Beat-your-feed promise</p>
             <p className="mt-1 max-w-xl text-[14px] text-app-muted">
-              Post {PROMISE.postsRequired} Next5 photos in {PROMISE.windowDays} days. If they don’t beat your last {PROMISE.postsRequired} posts, your next month is free.
+              Post {PROMISE.postsRequired} Next5 photos in {PROMISE.windowDays} days. If they don’t beat your last {PROMISE.postsRequired} posts, we give you free credits.
             </p>
             <p className="mt-2 text-[13px] text-app-ink">{message ?? statusLine(status.data)}</p>
             {status.data.counted > 0 && (
@@ -53,7 +53,7 @@ export const PromiseCard = ({ product }: { product: 'brand' | 'shop' }) => {
           links={status.data.links}
           onDone={(result) => {
             setOpen(false);
-            setMessage(result.outcome === 'won' ? 'Your Next5 posts did better. Nice work! Keep going.' : 'Your free month is on its way. We will check and add it within 2 days.');
+            setMessage(result.outcome === 'won' ? 'Your Next5 posts did better. Nice work! Keep going.' : 'Your free credits are on the way. We will check and add them within 2 days.');
             status.refresh();
           }}
         />

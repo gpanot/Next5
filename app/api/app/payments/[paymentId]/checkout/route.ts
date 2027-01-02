@@ -4,6 +4,7 @@ import { readJsonObject } from '../../../../../../src/server/http';
 import { getPaymentForUser } from '../../../../../../src/server/payments/payments';
 import { appReturnPathOf, openPaymentCheckout } from '../../../../../../src/server/payments/stripeCheckout';
 import { enforceRateLimit } from '../../../../../../src/server/rateLimit';
+import { assertCanBuyPlan } from '../../../../../../src/server/subscriptions/subscriptions';
 
 type Ctx = RouteContext<'/api/app/payments/[paymentId]/checkout'>;
 
@@ -13,5 +14,6 @@ export const POST = authedRoute<Ctx>(async (req, session, ctx) => {
   const { paymentId } = await ctx.params;
   const body = await readJsonObject(req);
   const payment = await getPaymentForUser(paymentId, session.userId);
+  if (payment.purpose === 'subscription' && payment.workspaceId) await assertCanBuyPlan(payment.workspaceId, payment.itemId.split(':')[0] ?? '');
   return NextResponse.json({ url: await openPaymentCheckout(payment, session.email, appReturnPathOf(body.returnPath)) });
 });

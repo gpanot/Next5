@@ -3,6 +3,7 @@
 // in the video and a few of its photos. Kept in listing_videos.props.postKit. Only for plans with the Post Kit.
 
 import type { Listing, ListingVideo, Workspace } from '@prisma/client';
+import { lockedFeatureText } from '../../config/plans';
 import { prisma } from '../../lib/db';
 import { factsLine, statusLabel } from '../../lib/listingPhotos';
 import { disclosureLine, withDisclosure } from '../../lib/playbookMoment';
@@ -132,7 +133,7 @@ export const getVideoPostKit = async (ws: Workspace, videoId: string, options: {
   const kept = videoKitOf(row);
   if (kept && !options.rewrite) return kept;
   const plan = await getActivePlan(ws.id);
-  if (!plan?.postKit) throw new HttpError(403, 'plan_required', 'Captions for your videos are included in Growth.');
+  if (!plan?.postKit) throw new HttpError(403, 'plan_required', lockedFeatureText('Captions for your videos', ws.product));
   if (row.status !== 'ready') throw new HttpError(409, 'video_not_ready', 'This video is not ready yet.');
 
   const kit = await writeVideoKit(row, row.listing);

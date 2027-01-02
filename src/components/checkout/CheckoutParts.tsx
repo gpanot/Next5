@@ -5,7 +5,7 @@ import { formatUsd } from '../../lib/money';
 import { formatCountdown, useCountdown } from '../../hooks/useCountdown';
 import type { PaymentDto } from '../../types/business/payments';
 
-export const CheckoutSummary = ({ payment, savingsCents }: { payment: PaymentDto; savingsCents: number }) => (
+export const CheckoutSummary = ({ payment }: { payment: PaymentDto }) => (
   <div className="rounded-xl bg-app-sunken p-4">
     <p className="text-[13px] text-app-muted">{payment.itemLabel}</p>
     <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
@@ -14,7 +14,6 @@ export const CheckoutSummary = ({ payment, savingsCents }: { payment: PaymentDto
           {formatUsd(payment.amountUsdCents, { showCents: true })}
         </span>
       )}
-      {savingsCents > 0 && <span className="text-[13px] font-medium text-app-success">You save {formatUsd(savingsCents)}</span>}
     </div>
     <p className="mt-1 text-[13px] text-app-muted">
       {payment.isRequest ? 'Paid when your plan is activated.' : 'One-time card payment in USD.'} Nothing renews automatically.

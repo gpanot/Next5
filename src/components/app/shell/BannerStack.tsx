@@ -11,13 +11,13 @@ const content = (banner: BannerDto): { tone: 'warning' | 'danger' | 'accent'; te
     case 'payment_underpaid':
       return { tone: 'danger', text: 'We received less than the amount due for your last payment.', cta: 'View payment' };
     case 'plan_ended':
-      return { tone: 'warning', text: `Your plan ended on ${formatShortDate(banner.endedAt)}. Your library stays available for 90 days.`, cta: 'Renew' };
+      return { tone: 'warning', text: `Your plan ended on ${formatShortDate(banner.endedAt)}. Your library stays available for 90 days.`, cta: 'Open Billing' };
     case 'renewal_due':
-      return { tone: 'warning', text: `Your plan ends on ${formatShortDate(banner.endsAt)}. Renew now to keep your monthly photos.`, cta: 'Renew' };
+      return { tone: 'warning', text: `Your plan ends on ${formatShortDate(banner.endsAt)}. Credits you bought stay yours.`, cta: 'Open Billing' };
     case 'low_credits':
-      return { tone: 'warning', text: `You have ${banner.remaining} photos left this month.`, cta: 'Top up' };
+      return { tone: 'warning', text: `You have ${banner.remaining} credit${banner.remaining === 1 ? '' : 's'} left.`, cta: 'Top up' };
     case 'trial_no_plan':
-      return { tone: 'accent', text: 'Your free photos are ready. Like them? Pick a plan to keep going.', cta: 'See plans' };
+      return { tone: 'accent', text: 'Your free videos are ready. Want more?', cta: 'Open Billing' };
   }
 };
 

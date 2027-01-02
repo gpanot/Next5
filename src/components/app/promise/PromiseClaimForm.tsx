@@ -15,7 +15,7 @@ type Result = { outcome: 'won' | 'missed'; status: string };
 
 const PLATFORM_LABEL: Record<PromisePlatform, string> = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', other: 'Other' };
 
-/** Self-reported before/after averages. Wins become testimonial leads; misses become a free month for admin review. */
+/** Self-reported before/after averages. Wins become testimonial leads; misses become free credits after admin review. */
 export const PromiseClaimForm = ({ product, onDone, counted = 0, links: countedLinks = [] }: { product: 'brand' | 'shop'; onDone: (result: Result) => void; counted?: number; links?: string[] }) => {
   const [platform, setPlatform] = useState<PromisePlatform>('instagram');
   const [metric, setMetric] = useState<PromiseMetric>('likes');

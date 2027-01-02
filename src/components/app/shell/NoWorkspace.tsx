@@ -16,7 +16,7 @@ export const NoWorkspace = ({ email }: NoWorkspaceProps) => (
     <div className="w-full max-w-sm">
       <Link href="/start/brand" className="block rounded-2xl border border-app-line bg-app-panel p-5 text-left shadow-sm transition-colors duration-200 hover:border-app-accent">
         <p className="text-[16px] font-semibold text-app-ink">Brand Studio</p>
-        <p className="mt-1 text-[14px] text-app-muted">Monthly on-brand photos of you.</p>
+        <p className="mt-1 text-[14px] text-app-muted">On-brand photos and videos of you.</p>
       </Link>
     </div>
     <div className="flex flex-col gap-2 text-[14px]">

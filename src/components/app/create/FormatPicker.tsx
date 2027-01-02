@@ -9,9 +9,11 @@ type FormatPickerProps = {
   highRes: boolean;
   onHighRes: (on: boolean) => void;
   highResAllowed: boolean;
+  /** Why 2K is off, when the plan does not include it. */
+  highResNote?: string;
 };
 
-export const FormatPicker = ({ value, onChange, highRes, onHighRes, highResAllowed }: FormatPickerProps) => (
+export const FormatPicker = ({ value, onChange, highRes, onHighRes, highResAllowed, highResNote = '' }: FormatPickerProps) => (
   <div className="flex flex-col gap-4">
     <div role="group" aria-label="Formats" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {FORMAT_IDS.map((id) => {
@@ -38,7 +40,7 @@ export const FormatPicker = ({ value, onChange, highRes, onHighRes, highResAllow
       checked={highRes && highResAllowed}
       disabled={!highResAllowed}
       onChange={onHighRes}
-      label={<span className="text-[14px] text-app-ink">High-res 2K <span className="text-app-muted">— 2 photos each{highResAllowed ? '' : ' · included in Growth'}</span></span>}
+      label={<span className="text-[14px] text-app-ink">High-res 2K <span className="text-app-muted">— 2 photos each{highResAllowed || !highResNote ? '' : ` · ${highResNote}`}</span></span>}
     />
   </div>
 );

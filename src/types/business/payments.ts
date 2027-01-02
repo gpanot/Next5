@@ -18,10 +18,12 @@ export type PaymentDto = {
   isCard: boolean;
   /** True while payments are simulated (decision D7) — the sheet shows "Simulate payment". */
   canSimulate: boolean;
+  /** False when it pays for a plan no longer sold: it can't be paid any more. */
+  onSale: boolean;
 };
 
 export type CreatePaymentBody =
-  | { purpose: 'subscription'; planId: string; termMonths: number; returnPath?: string }
+  | { purpose: 'subscription'; planId: string; returnPath?: string }
   | { purpose: 'topup'; topupId: string; product: 'brand' | 'shop'; returnPath?: string };
 
 /** POST /api/app/payments → the payment, plus the Stripe Checkout URL for card payments. */

@@ -66,6 +66,6 @@ export type CalendarDto = {
   slots: SlotDto[];
   /** Posts marked done in the rolling 30 days, and the number the promise asks for. */
   progress: { posted: number; planned: number; required: number };
-  /** Growth writes the caption; Starter sees the photo and the tip. */
+  /** Plans with the Post Kit get the caption; Free sees the photo and the tip. */
   postKitAllowed: boolean;
 };

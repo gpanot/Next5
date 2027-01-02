@@ -35,7 +35,7 @@ export function SiteFooter() {
           <a href={MCP_GUIDE}>MCP guide</a>
           <a href="/legal/terms">Terms</a>
           <a href="/legal/privacy">Privacy</a>
-          <a href="mailto:hello@next5.ai">Contact</a>
+          <a href="mailto:hello@next5.studio">Contact</a>
         </nav>
       </div>
     </footer>

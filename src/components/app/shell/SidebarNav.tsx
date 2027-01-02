@@ -46,9 +46,9 @@ export const SidebarNav = () => {
         {items.filter((i) => i.bottom).map((item) => <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} />)}
       </nav>
       <div className="rounded-xl bg-app-sunken p-3 text-[13px]">
-        <p className="font-medium text-app-ink">{sub ? sub.planName : 'No plan yet'}</p>
-        <p className="mt-0.5 text-app-muted">{sub?.endsAt ? `Ends ${formatShortDate(sub.endsAt)}` : 'Pick a plan to keep creating'}</p>
-        <Link href={href('/billing')} className="mt-2 inline-block font-medium text-app-accent hover:text-app-ink">{sub ? 'Manage' : 'See plans'}</Link>
+        <p className="font-medium text-app-ink">{sub ? sub.planName : 'Free'}</p>
+        <p className="mt-0.5 text-app-muted">{!sub ? 'Need more credits?' : sub.endsAt ? `Ends ${formatShortDate(sub.endsAt)}` : 'Never ends'}</p>
+        <Link href={href('/billing')} className="mt-2 inline-block font-medium text-app-accent hover:text-app-ink">{sub ? 'Open Billing' : 'Upgrade or top up'}</Link>
       </div>
     </aside>
   );

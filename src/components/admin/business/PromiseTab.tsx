@@ -5,7 +5,7 @@ import { adminFetch, useAdminApi } from './useAdminApi';
 
 type Claim = { id: string; workspace: string; product: string; email: string; platform: string; metric: string; beforeAverage: number; afterAverage: number; postsCounted: number; links: string[]; note: string | null; sharePermission: boolean; status: string; outcome: string; adminNote: string | null; createdAt: string };
 
-/** Beat-your-feed claims: wins (testimonial leads) and misses (free month to grant or decline). */
+/** Beat-your-feed claims: wins (testimonial leads) and misses (free credits to grant or decline). */
 export const PromiseTab = ({ token }: { token: string }) => {
   const { data, error, loading, refresh } = useAdminApi<{ claims: Claim[] }>(token, '/api/admin/business/promise');
   const [message, setMessage] = useState<string | null>(null);
@@ -14,7 +14,7 @@ export const PromiseTab = ({ token }: { token: string }) => {
     const note = window.prompt(decision === 'grant' ? 'Note (optional)' : 'Why decline?') ?? undefined;
     try {
       await adminFetch(token, `/api/admin/business/promise/${claim.id}`, { method: 'POST', body: JSON.stringify({ decision, note }), headers: { 'Content-Type': 'application/json' } });
-      setMessage(`${claim.email}: ${decision === 'grant' ? 'free month granted' : 'declined'}`);
+      setMessage(`${claim.email}: ${decision === 'grant' ? 'free credits granted' : 'declined'}`);
       refresh();
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Failed');
@@ -38,14 +38,14 @@ export const PromiseTab = ({ token }: { token: string }) => {
             </div>
             <p className="mt-1 text-ink">
               {c.platform} {c.metric}: <span className="tabular-nums">{c.beforeAverage}</span> → <span className="font-semibold tabular-nums">{c.afterAverage}</span> over {c.postsCounted} posts ·{' '}
-              <span className={c.outcome === 'won' ? 'text-emerald-700' : 'text-accent-strong'}>{c.outcome === 'won' ? 'beat their feed' : 'missed — free month owed'}</span>
+              <span className={c.outcome === 'won' ? 'text-emerald-700' : 'text-accent-strong'}>{c.outcome === 'won' ? 'beat their feed' : 'missed, free credits owed'}</span>
               {c.sharePermission && <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">OK to share</span>}
             </p>
             {c.links.length > 0 && <ul className="mt-1 flex flex-wrap gap-2">{c.links.map((l) => <li key={l}><a href={l} target="_blank" rel="noreferrer" className="text-accent-strong underline">{new URL(l).hostname}</a></li>)}</ul>}
             {c.note && <p className="mt-1 text-muted">{c.note}</p>}
             {c.status === 'pending' && (
               <div className="mt-2 flex gap-2">
-                <button type="button" onClick={() => void decide(c, 'grant')} className="rounded-lg bg-ink px-3 py-1 text-white">Grant free month</button>
+                <button type="button" onClick={() => void decide(c, 'grant')} className="rounded-lg bg-ink px-3 py-1 text-white">Grant free credits</button>
                 <button type="button" onClick={() => void decide(c, 'decline')} className="rounded-lg px-3 py-1 text-accent-strong hover:bg-surface-alt">Decline</button>
               </div>
             )}

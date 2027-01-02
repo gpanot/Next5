@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isPlanId, isTermMonths, isTopupId, PLANS } from '../../../../src/config/plans';
+import { isTopupId } from '../../../../src/config/plans';
 import { authedRoute } from '../../../../src/server/api';
 import { enforceRateLimit } from '../../../../src/server/rateLimit';
 import { HttpError, readJsonObject } from '../../../../src/server/http';
@@ -9,10 +9,11 @@ import { appReturnPathOf, openPaymentCheckout } from '../../../../src/server/pay
 import type { Payment } from '@prisma/client';
 import type { Session } from '../../../../src/server/auth/session';
 import {
-  createSubscriptionPayment,
+  createLifetimePayment,
   createTopupPayment,
   listPaymentsForWorkspace,
 } from '../../../../src/server/payments/payments';
+import { assertCanBuyPlan } from '../../../../src/server/subscriptions/subscriptions';
 import { isProductLine, requireWorkspace } from '../../../../src/server/workspaces/workspaces';
 
 /** The created payment, plus a Stripe Checkout URL when it is paid by card. */
@@ -22,19 +23,15 @@ const created = async (payment: Payment, session: Session, returnPath: unknown) 
   return NextResponse.json({ payment: toPaymentDto(payment), checkoutUrl }, { status: 201 });
 };
 
-/** POST /api/app/payments — create a subscription or top-up payment: Stripe card checkout (simulated payment locally without Stripe, early-access request as last fallback). */
+/** POST /api/app/payments — create a Lifetime or top-up payment: Stripe card checkout (simulated payment locally without Stripe, early-access request as last fallback). */
 export const POST = authedRoute(async (req, session) => {
   await enforceRateLimit(`payment:${session.userId}`, 10, 3600);
   const body = await readJsonObject(req);
 
   if (body.purpose === 'subscription') {
-    const planId = String(body.planId ?? '');
-    const termMonths = Number(body.termMonths);
-    if (!isPlanId(planId) || !isTermMonths(termMonths)) {
-      throw new HttpError(400, 'invalid_plan', 'Choose a plan, billed monthly or yearly.');
-    }
-    const workspace = await requireWorkspace(session.userId, PLANS[planId].product);
-    const payment = await createSubscriptionPayment({ userId: session.userId, workspaceId: workspace.id }, { planId, termMonths });
+    const workspace = await requireWorkspace(session.userId, 'brand');
+    await assertCanBuyPlan(workspace.id, String(body.planId ?? ''));
+    const payment = await createLifetimePayment({ userId: session.userId, workspaceId: workspace.id });
     return created(payment, session, body.returnPath);
   }
 

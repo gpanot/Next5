@@ -27,10 +27,10 @@ export const ProgressHeader = ({ progress }: { progress: CalendarDto['progress']
         {done ? (
           <>
             <PartyPopper aria-hidden className="h-4 w-4 text-emerald-600" />
-            You hit {required} posts. Your promise is unlocked in Billing.
+            You hit {required} posts this month. Nice work!
           </>
         ) : (
-          <>{required - posted} more to unlock your Beat-your-feed promise.</>
+          <>{required - posted} more to reach {required} posts this month.</>
         )}
       </p>
     </div>

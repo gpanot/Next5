@@ -33,10 +33,7 @@ export const CreditSummaryBar = ({ breakdown, estimate, error, hint, loading, su
           )}
         </div>
         {short ? (
-          <div className="flex gap-2">
-            <Link href="/app/billing" className="inline-flex h-10 items-center rounded-xl border border-app-line px-4 text-[14px] font-medium text-app-ink hover:bg-app-sunken">Top up</Link>
-            <Link href="/app/billing" className="inline-flex h-10 items-center rounded-xl bg-app-cta px-4 text-[14px] font-medium text-app-cta-ink hover:opacity-90">Upgrade</Link>
-          </div>
+          <Link href="/app/billing" className="inline-flex h-10 items-center rounded-xl bg-app-cta px-4 text-[14px] font-medium text-app-cta-ink transition-opacity duration-200 hover:opacity-90">Get more credits</Link>
         ) : (
           <AppButton size="lg" loading={submitting} disabled={disabled || loading || Boolean(error) || !estimate} onClick={onSubmit}>
             {estimate ? `Generate ${estimate.credits} photos` : 'Generate'}

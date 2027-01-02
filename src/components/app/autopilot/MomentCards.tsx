@@ -43,10 +43,10 @@ export const MomentCards = ({ value, onChange, locked = [], onLocked }: Props) =
           >
             <span className={`flex w-full items-center justify-between ${active ? 'text-app-accent' : 'text-app-muted'}`}>
               {m.icon}
-              {isLocked && <Lock aria-label="Paid plans" className="h-4 w-4" />}
+              {isLocked && <Lock aria-label="Comes with Lifetime" className="h-4 w-4" />}
             </span>
             <span className="text-[14px] font-semibold text-app-ink">{m.label}</span>
-            <span className="text-[12px] leading-snug text-app-muted">{!m.ready ? 'Soon' : isLocked ? 'On paid plans' : m.sub}</span>
+            <span className="text-[12px] leading-snug text-app-muted">{!m.ready ? 'Soon' : isLocked ? 'With Lifetime' : m.sub}</span>
           </button>
         </li>
       );

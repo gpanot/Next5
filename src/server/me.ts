@@ -1,7 +1,7 @@
 // server-only — never import from a 'use client' file.
 
 import type { Subscription } from '@prisma/client';
-import { PLANS, isPlanId, type Plan } from '../config/plans';
+import { LOW_CREDITS, PLANS, isPlanId } from '../config/plans';
 import { prisma } from '../lib/db';
 import { REALTOR_QUESTION_IDS, type BannerDto, type BrandExtractData, type MeDto, type RealtorQuestionId, type SubscriptionDto, type WorkspaceDto } from '../types/business/me';
 import { getBalance, refundFailedPostsQuietly, type Balance } from './credits/ledger';
@@ -19,7 +19,7 @@ const toSubscriptionDto = (sub: Subscription | null): SubscriptionDto | null => 
   return {
     id: sub.id,
     planId: sub.planId,
-    planName: `${plan.product === 'brand' ? 'Brand' : 'Shop'} ${plan.name}`,
+    planName: plan.oneTime ? plan.name : `${plan.product === 'brand' ? 'Brand' : 'Shop'} ${plan.name}`,
     termMonths: sub.termMonths,
     status: sub.status,
     startsAt: sub.startsAt?.toISOString() ?? null,
@@ -71,9 +71,9 @@ const toWorkspaceDto = async (ws: StudioWorkspace): Promise<WorkspaceDto> => {
   };
 };
 
-type BannerInput = { ws: StudioWorkspace; active: Subscription | null; queued: Subscription | null; plan: Plan | null; balance: Balance; now: Date };
+type BannerInput = { ws: StudioWorkspace; active: Subscription | null; queued: Subscription | null; balance: Balance; now: Date };
 
-const computeBanners = async ({ ws, active, queued, plan, balance, now }: BannerInput): Promise<BannerDto[]> => {
+const computeBanners = async ({ ws, active, queued, balance, now }: BannerInput): Promise<BannerDto[]> => {
   const underpaid = await prisma.payment.findFirst({ where: { workspaceId: ws.id, state: 'underpaid' }, orderBy: { createdAt: 'desc' } });
   if (underpaid) return [{ type: 'payment_underpaid', paymentId: underpaid.id }];
 
@@ -84,7 +84,8 @@ const computeBanners = async ({ ws, active, queued, plan, balance, now }: Banner
   }
   const daysLeft = active.endsAt ? Math.ceil((active.endsAt.getTime() - now.getTime()) / DAY_MS) : 99;
   if (daysLeft <= 7 && !queued && active.endsAt) return [{ type: 'renewal_due', endsAt: active.endsAt.toISOString(), daysLeft }];
-  if (plan && balance.total < plan.monthlyCredits * 0.2) return [{ type: 'low_credits', remaining: balance.total }];
+  const left = balance.total + balance.trial;
+  if (left <= LOW_CREDITS) return [{ type: 'low_credits', remaining: left }];
   return [];
 };
 
@@ -122,8 +123,8 @@ export const buildMe = async (userId: string, product?: 'brand' | 'shop', now = 
     queuedRenewal: toSubscriptionDto(queued),
     plan: plan
       ? { id: plan.id, name: plan.name, highRes: plan.highRes, postKit: plan.postKit, allStudioModels: plan.allStudioModels }
-      : { id: 'none', name: 'No plan', highRes: false, postKit: false, allStudioModels: false },
+      : { id: 'none', name: 'Free', highRes: false, postKit: false, allStudioModels: false },
     balance: { ...balance.byBucket, total: balance.total, nextExpiry: balance.nextExpiry ? { at: balance.nextExpiry.at.toISOString(), credits: balance.nextExpiry.credits } : null },
-    banners: await computeBanners({ ws, active, queued, plan, balance, now }),
+    banners: await computeBanners({ ws, active, queued, balance, now }),
   };
 };

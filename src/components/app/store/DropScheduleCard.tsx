@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarClock, Lock } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FORMATS, type FormatId } from '../../../config/formats';
 import { PACKS, type PackId } from '../../../config/shots';
@@ -14,7 +14,7 @@ import { Checkbox } from '../../ui/Checkbox';
 import { Field } from '../../ui/Field';
 import { Select } from '../../ui/Select';
 import { Switch } from '../../ui/Switch';
-import { AppLink, useAppRouter } from '../shell/AppLink';
+import { AppLink } from '../shell/AppLink';
 
 type Schedule = { active: boolean; cadence: 'weekly' | 'biweekly'; weekday: number; productsPerDrop: number; setId: string | null; packId: string; formats: string[]; nextRunAt: string | null; lastRunAt: string | null };
 type DropsResponse = { allowed: boolean; pendingProductIds: string[]; schedule: Schedule | null };
@@ -22,9 +22,8 @@ type DropsResponse = { allowed: boolean; pendingProductIds: string[]; schedule: 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DEFAULTS: Schedule = { active: true, cadence: 'weekly', weekday: 1, productsPerDrop: 10, setId: null, packId: 'listing', formats: ['square_1_1', 'story_9_16'], nextRunAt: null, lastRunAt: null };
 
-/** Weekly drops: we pick the products that need photos and email a drop to review. Growth and up. */
+/** Weekly drops: we pick the products that need photos and email a drop to review. Older Shop Growth and Scale plans. */
 export const DropScheduleCard = () => {
-  const router = useAppRouter();
   const { data, refresh } = useApi<DropsResponse>('/api/app/shop/drops');
   const sets = useApi<{ sets: StudioSetDto[] }>(data?.allowed ? '/api/app/sets?product=shop' : null);
   const [form, setForm] = useState<Schedule | null>(null);
@@ -38,17 +37,8 @@ export const DropScheduleCard = () => {
     }
   }, [data, form]);
 
-  if (!data) return null;
-  if (!data.allowed) {
-    return (
-      <Card>
-        <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-start gap-3 text-[14px] text-app-muted"><Lock aria-hidden className="mt-0.5 h-4 w-4 shrink-0" /><span><span className="font-medium text-app-ink">Weekly drops</span> — every week we pick the new products that need photos and send you a drop to review. Included in Growth.</span></p>
-          <AppButton variant="secondary" size="sm" onClick={() => router.push('/app/billing')}>See Growth</AppButton>
-        </CardBody>
-      </Card>
-    );
-  }
+  // No plan on sale includes drops, so a shop without them has nothing to buy here.
+  if (!data?.allowed) return null;
   if (!form) return null;
 
   const set = <K extends keyof Schedule>(key: K, value: Schedule[K]) => setForm((f) => (f ? { ...f, [key]: value } : f));

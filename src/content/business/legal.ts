@@ -2,7 +2,7 @@
 
 import type { LegalSection } from '../../components/marketing/legal/LegalPage';
 
-export const LEGAL_UPDATED = 'Oct 8, 2026';
+export const LEGAL_UPDATED = 'Jan 2, 2027';
 
 export const TERMS: readonly LegalSection[] = [
   { heading: 'The service', body: ['Next5 Brand and Next5 Shop create AI-generated photos from reference photos you provide (your selfies, or photos of your products) or from Next5 Studio models. Photos are delivered in your online workspace.', 'Next5 can also turn the public text of your website into photo slideshows for TikTok, with AI-generated background photos, and post them to your connected TikTok account.'] },
@@ -13,7 +13,7 @@ export const TERMS: readonly LegalSection[] = [
       'When you post through Next5 you must follow the platform’s own rules, including TikTok’s Terms of Service, the YouTube Terms of Service (https://www.youtube.com/t/terms), Community Guidelines, Music Usage Confirmation and, for paid partnerships, Branded Content Policy. You are responsible for the content you approve and for disclosing commercial content. The platform may delay, limit or reject posts; Next5 does not control that.',
     ],
   },
-  { heading: 'Plans and video credits', body: ['Plans are prepaid monthly or yearly and add a monthly allowance of video credits on the same date each month. One credit creates one video.', 'Monthly plan credits expire at the end of each monthly cycle. Top-up credits expire 12 months after purchase. Nothing renews automatically — you choose whether to renew.'] },
+  { heading: 'Plans and video credits', body: ['Lifetime is a single payment for a plan with no end date. It adds 30 credits once. One credit creates one video, unless the app shows a different cost before you create it.', 'Credits included with Lifetime and top-up credits expire 12 months after they are added. Nothing renews automatically.', 'Monthly and yearly plans are no longer sold. If you already paid for one, it keeps its monthly credits until its end date. Those credits expire at the end of each monthly cycle.'] },
   { heading: 'Redos and refunds', body: ['Every photo can be redone for free twice. Credits for photos we fail to create are returned automatically.', 'Payments are not refundable once credits have been added, except for payment errors such as a duplicate or incorrect transfer, which we correct on request.'] },
   { heading: 'Acceptable use', body: ['Only upload photos of yourself, or of people who have given you their written permission. Do not use Next5 to impersonate anyone, to create misleading claims (for example awards, sales or qualifications you don’t have), or to misrepresent products you sell.', 'You are responsible for labelling AI-generated images where platforms or laws require it.'] },
   { heading: 'Ownership', body: ['You own the photos you create with Next5 and may use them commercially, subject to these terms and the terms of our image-generation providers. Studio model likenesses may only be used to present your own products.'] },

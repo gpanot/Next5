@@ -75,7 +75,7 @@ const TrialResults = ({ batchId, product }: { batchId: string; product: 'brand' 
       {best && (
         <div className="flex flex-col gap-2">
           <p className="text-[14px] font-medium text-app-ink">{product === 'shop' ? 'Your listing, ready to post' : 'Your best photo, ready to post'}</p>
-          <p className="text-[13px] text-app-muted">A free taste of Growth: the score, a tip, and the words to post with it.</p>
+          <p className="text-[13px] text-app-muted">Free to try: the score, a tip, and the words to post with it.</p>
           <div className="rounded-2xl ring-1 ring-app-line">
             {product === 'shop' && best.productId ? (
               // Shop: one Post Kit for the whole photo series of the product.

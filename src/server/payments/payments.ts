@@ -2,11 +2,11 @@
 // Spec: docs/business-studios/02-architecture.md §7 (mock provider — decision D7).
 
 import { Prisma, type Payment } from '@prisma/client';
-import { PLANS, TOPUPS, getTermPriceUsdCents, termLabel, type PlanId, type TermMonths, type TopupId } from '../../config/plans';
+import { LIFETIME, PLANS, TOPUPS, getTermPriceUsdCents, termLabel, type PlanId, type TermMonths, type TopupId } from '../../config/plans';
 import { prisma } from '../../lib/db';
 import { withSerializable } from '../db/transaction';
 import { HttpError } from '../http';
-import { createPendingSubscription } from '../subscriptions/subscriptions';
+import { LIFETIME_TERM, createPendingSubscription } from '../subscriptions/subscriptions';
 import { CARD_TTL_MS, currentPaymentProvider, REQUEST_TTL_MS } from './mockProvider';
 import { createReference } from './reference';
 
@@ -30,18 +30,26 @@ const createPaymentRow = async (
   throw new Error('Could not allocate a unique payment reference');
 };
 
+/** A monthly or yearly plan. No longer sold: kept for subscriptions already paid and their tests. */
 export const createSubscriptionPayment = async (
   owner: Owner,
   input: { planId: PlanId; termMonths: TermMonths },
-): Promise<Payment> =>
+): Promise<Payment> => createPlanPayment(owner, { ...input, itemId: `${input.planId}:${input.termMonths}`, amountUsdCents: getTermPriceUsdCents(input.planId, input.termMonths) });
+
+/** Lifetime: one payment, no term. */
+export const createLifetimePayment = async (owner: Owner): Promise<Payment> =>
+  createPlanPayment(owner, { planId: 'brand_lifetime', termMonths: LIFETIME_TERM, itemId: 'brand_lifetime', amountUsdCents: LIFETIME.usdCents });
+
+type PlanPaymentInput = { planId: PlanId; termMonths: TermMonths | typeof LIFETIME_TERM; itemId: string; amountUsdCents: number };
+
+const createPlanPayment = async (owner: Owner, { planId, termMonths, itemId, amountUsdCents }: PlanPaymentInput): Promise<Payment> =>
   withSerializable(async (tx) => {
-    const amountUsdCents = getTermPriceUsdCents(input.planId, input.termMonths);
-    const sub = await createPendingSubscription(tx, { workspaceId: owner.workspaceId, ...input });
+    const sub = await createPendingSubscription(tx, { workspaceId: owner.workspaceId, planId, termMonths });
     const payment = await createPaymentRow(tx, {
       userId: owner.userId,
       workspaceId: owner.workspaceId,
       purpose: 'subscription',
-      itemId: `${input.planId}:${input.termMonths}`,
+      itemId,
       amountUsdCents,
     });
     await tx.subscription.update({ where: { id: sub.id }, data: { paymentId: payment.id } });
@@ -72,14 +80,15 @@ export const getPaymentForUser = async (paymentId: string, userId: string, now =
 export const listPaymentsForWorkspace = async (workspaceId: string, take = 50): Promise<Payment[]> =>
   prisma.payment.findMany({ where: { workspaceId }, orderBy: { createdAt: 'desc' }, take });
 
-/** Human label for a payment line item, e.g. "Brand Growth · Yearly" or "60 photos top-up". */
+/** Human label for a payment line item, e.g. "Lifetime", "Brand Growth · Yearly" or "30 credits top-up". */
 export const describePaymentItem = (payment: Pick<Payment, 'purpose' | 'itemId'>): string => {
   if (payment.purpose === 'topup' && payment.itemId in TOPUPS) {
-    return `${TOPUPS[payment.itemId as TopupId].credits} videos top-up`;
+    return `${TOPUPS[payment.itemId as TopupId].credits} credits top-up`;
   }
   const [planId, term] = payment.itemId.split(':');
   if (planId && planId in PLANS) {
     const plan = PLANS[planId as PlanId];
+    if (plan.oneTime) return plan.name;
     const product = plan.product === 'brand' ? 'Brand' : 'Shop';
     return `${product} ${plan.name}${plan.perSeat ? ' · 1 seat' : ''} · ${termLabel(Number(term))}`;
   }

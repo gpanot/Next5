@@ -41,14 +41,14 @@ export const ModelGrid = ({ value, onChange }: { value: string; onChange: (slug:
         </button>
       ))}
     </div>
-    {locked && <p className="text-[13px] text-app-muted">Your plan includes one Studio model. Upgrade to Growth to use them all.</p>}
+    {locked && <p className="text-[13px] text-app-muted">Your plan includes one Studio model.</p>}
     <div role="radiogroup" aria-label="Studio models" className="grid grid-cols-3 gap-3">
       {shown.map((m) => (
         <button key={m.slug} type="button" role="radio" aria-checked={value === m.slug} disabled={!m.available} onClick={() => onChange(m.slug)} className="flex flex-col gap-1.5 text-left focus-visible:outline-none disabled:cursor-not-allowed">
           <div className={`relative aspect-square overflow-hidden rounded-xl ring-2 transition-colors duration-200 ${value === m.slug ? 'ring-app-accent' : 'ring-transparent'}`}>
             {hasManifestImage(m.faceImage) && <Image src={m.faceImage} alt={`Studio model ${m.name}`} fill sizes="160px" className={`object-cover ${m.available ? '' : 'opacity-50 grayscale'}`} />}
             {value === m.slug && <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-app-cta text-app-cta-ink"><Check aria-hidden className="h-4 w-4" /></span>}
-            {!m.available && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm"><Lock aria-hidden className="h-3 w-3" /> Growth</span>}
+            {!m.available && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm"><Lock aria-hidden className="h-3 w-3" /> Locked</span>}
           </div>
           <span className="text-[13px] font-semibold text-app-ink">{m.name}, {m.age}</span>
           <span className="text-[12px] text-app-muted">{m.description}</span>

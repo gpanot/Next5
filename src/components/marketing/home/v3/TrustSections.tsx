@@ -1,3 +1,4 @@
+import { PROMISE } from '../../../../config/promise';
 import { SplitWords } from '../../../motion/SplitWords';
 import { AUDIENCE_COPY, type Audience } from './copy';
 import { CheckIcon, XIcon } from './icons';
@@ -5,7 +6,7 @@ import { reveal } from './reveal';
 
 const GUARANTEE_POINTS = [
   { title: 'Remake guarantee.', body: 'Any video looks off, we remake it free.' },
-  { title: 'Cancel in 2 clicks.', body: 'No contract, no call.' },
+  { title: 'No subscription.', body: 'You pay once and nothing renews.' },
   { title: 'Keep everything.', body: 'Every video you made is yours.' },
 ];
 
@@ -20,8 +21,9 @@ export function GuaranteeSection() {
           <div>
             <h2 data-split=""><SplitWords text="The Beat Your Feed Guarantee." /></h2>
             <p className="v3lede">
-              Post 12 Next5 videos in 30 days. If they don&rsquo;t get more views than your last 12 posts,
-              your next month is free. You check it in your own stats. No forms, no arguing.
+              Get Lifetime and post {PROMISE.postsRequired} Next5 videos in {PROMISE.windowDays} days. If they don&rsquo;t get
+              more views than your last {PROMISE.postsRequired} posts, we give you {PROMISE.freeCredits} free credits. You check it in your
+              own stats and email us at <a className="underline underline-offset-4" href={`mailto:${PROMISE.email}`}>{PROMISE.email}</a>.
             </p>
             <div className="v3g-mini">
               {GUARANTEE_POINTS.map((point) => (

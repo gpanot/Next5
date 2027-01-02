@@ -3,6 +3,7 @@
 import { prisma } from '../../lib/db';
 
 import type { BusinessMetrics } from '../../types/business/admin';
+import { notEndedAt } from '../subscriptions/subscriptions';
 import { shopAccuracy } from './accuracy';
 
 export type { BusinessMetrics };
@@ -22,7 +23,7 @@ export const businessMetrics = async (days: number, now = new Date()): Promise<B
     prisma.workspace.count({ where: { onboardingCompletedAt: { gte: from } } }),
     prisma.workspace.count({ where: { trialUsedAt: { gte: from } } }),
     prisma.payment.aggregate({ where: { state: 'paid', paidAt: { gte: from } }, _count: true, _sum: { amountUsdCents: true } }),
-    prisma.subscription.groupBy({ by: ['planId'], where: { status: 'active', endsAt: { gt: now } }, _count: { _all: true } }),
+    prisma.subscription.groupBy({ by: ['planId'], where: { status: 'active', ...notEndedAt(now) }, _count: { _all: true } }),
   ]);
   const [batches, ready, failed, redos, cost, paidWorkspaces] = await Promise.all([
     prisma.batch.count({ where: { createdAt: { gte: from }, kind: { not: 'trial' } } }),

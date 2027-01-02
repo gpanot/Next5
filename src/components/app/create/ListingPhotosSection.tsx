@@ -159,7 +159,7 @@ export const ListingPhotosSection = ({ listing, step, initialFace }: Props) => {
             </div>
           </CreateSection>
           <CreateSection step={step + 3} title="Formats" sub="Each format is created at its own shape and counts as a photo.">
-            <FormatPicker value={formats} onChange={setFormats} highRes={highRes} onHighRes={setHighRes} highResAllowed={Boolean(me.plan?.highRes)} />
+            <FormatPicker value={formats} onChange={setFormats} highRes={highRes} onHighRes={setHighRes} highResAllowed={Boolean(me.plan?.highRes)} highResNote="comes with Lifetime" />
           </CreateSection>
           <CreditSummaryBar
             breakdown={`${picked} photo${picked === 1 ? '' : 's'} × ${formats.length} format${formats.length > 1 ? 's' : ''}${highRes ? ' × 2 (high-res)' : ''}`}

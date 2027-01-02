@@ -1,5 +1,6 @@
 // server-only — never import from a 'use client' file.
 
+import { LIFETIME, TOPUPS } from '../../config/plans';
 import { formatShortDate } from '../../lib/dates';
 import { formatUsd } from '../../lib/money';
 import { appUrl, type EmailContent } from './layout';
@@ -11,12 +12,24 @@ export const welcomeEmail = (firstName: string | null, product: 'brand' | 'shop'
   cta: { label: 'Continue setup', url: appUrl(`/start/${product}`) },
 });
 
-export const trialNudgeEmail = (product: 'brand' | 'shop'): EmailContent => ({
-  subject: 'Liked your free photos?',
-  heading: 'Keep creating every month',
-  body: [product === 'brand' ? 'Your free photos are waiting. With Growth you get new photos every month, plus the hook, caption and hashtags for each one.' : 'Your free product photos are waiting. With Growth every new product gets photos, a product description and hashtags.', 'Plans start at $29 a month. You pay first. Nothing renews on its own.'],
-  cta: { label: 'Pick a plan', url: appUrl('/app/billing') },
-});
+/** Shop has no plan on sale: its customers buy credits. */
+export const trialNudgeEmail = (product: 'brand' | 'shop'): EmailContent =>
+  product === 'brand'
+    ? {
+        subject: 'Want more videos?',
+        heading: 'Keep going with Lifetime',
+        body: [
+          `You tried Next5 for free. Lifetime is ${formatUsd(LIFETIME.usdCents)}, and you pay once. It adds ${LIFETIME.includedCredits} credits, plus a hook, caption and hashtags for every video.`,
+          `The credits last ${LIFETIME.validityMonths} months. There is no subscription.`,
+        ],
+        cta: { label: 'Get Lifetime', url: appUrl('/app/billing') },
+      }
+    : {
+        subject: 'Liked your free photos?',
+        heading: 'Make more product photos',
+        body: [`Your free product photos are waiting. To make more, buy ${TOPUPS.topup_10.credits} credits for ${formatUsd(TOPUPS.topup_10.usdCents)}. They last ${TOPUPS.topup_10.validityMonths} months and nothing renews on its own.`],
+        cta: { label: 'Buy credits', url: appUrl('/app/billing') },
+      };
 
 export const paymentReceiptEmail = (item: string, usdCents: number | null, reference: string): EmailContent => ({
   subject: `Receipt: ${item}`,
@@ -53,18 +66,19 @@ export const creditsGrantedEmail = (credits: number, nextDate: Date | null): Ema
   cta: { label: 'Create this month’s photos', url: appUrl('/app/create') },
 });
 
+/** Monthly plans are no longer sold, so this says what happens next and asks for nothing. */
 export const renewalEmail = (planName: string, endsAt: Date, daysLeft: number): EmailContent => ({
   subject: daysLeft <= 1 ? 'Your Next5 plan ends tomorrow' : `Your Next5 plan ends on ${formatShortDate(endsAt)}`,
   heading: daysLeft <= 1 ? 'Your plan ends tomorrow' : `${daysLeft} days left on your plan`,
-  body: [`${planName} ends on ${formatShortDate(endsAt)}. Renew now to keep your monthly photos — your renewal starts when the current plan ends.`],
-  cta: { label: 'Renew my plan', url: appUrl('/app/billing') },
+  body: [`${planName} ends on ${formatShortDate(endsAt)}. It does not renew and we will not charge you. Use this month’s credits before that day. Credits you bought on top stay in your account.`],
+  cta: { label: 'Use my credits', url: appUrl('/app') },
 });
 
 export const planEndedEmail = (planName: string): EmailContent => ({
   subject: 'Your Next5 plan has ended',
   heading: 'Your plan has ended',
-  body: [`${planName} ended today. Your library stays available to download for 90 days.`],
-  cta: { label: 'Renew', url: appUrl('/app/billing') },
+  body: [`${planName} ended today. You can download your library for 90 days. Credits you bought on top still work.`],
+  cta: { label: 'Open Billing', url: appUrl('/app/billing') },
 });
 
 export const restockNudgeEmail = (newProducts: number): EmailContent => ({

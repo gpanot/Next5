@@ -2,7 +2,7 @@
 
 import { track } from '../../lib/analytics';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getTermSavingsUsdCents, isPlanId, isTermMonths, TOPUPS, isTopupId } from '../../config/plans';
+import { TOPUPS, isTopupId } from '../../config/plans';
 import { useCheckoutReturn } from '../../hooks/useCheckoutReturn';
 import { usePaymentStatus } from '../../hooks/usePaymentStatus';
 import { ApiError, apiFetch } from '../../lib/apiClient';
@@ -29,14 +29,9 @@ type CheckoutSheetProps = {
 const titleFor = (request: CheckoutRequest | null, payment: PaymentDto | null): string => {
   if (payment?.isRequest) return payment.purpose === 'topup' ? 'Request a top-up' : `Request ${payment.itemLabel}`;
   if (payment) return `Pay for ${payment.itemLabel}`;
-  if (request?.purpose === 'topup' && isTopupId(request.topupId)) return `Top up ${TOPUPS[request.topupId].credits} videos`;
+  if (request?.purpose === 'topup' && isTopupId(request.topupId)) return `Top up ${TOPUPS[request.topupId].credits} credits`;
   return 'Checkout';
 };
-
-const savingsFor = (request: CheckoutRequest | null): number =>
-  request?.purpose === 'subscription' && isPlanId(request.planId) && isTermMonths(request.termMonths)
-    ? getTermSavingsUsdCents(request.planId, request.termMonths)
-    : 0;
 
 type CreateResult = { key: string; payment: PaymentDto | null; error: string | null };
 
@@ -106,7 +101,6 @@ export const CheckoutSheet = ({ request, existingPayment = null, onClose, onPaid
           payment={payment}
           createError={createError}
           statusError={statusError}
-          savingsCents={savingsFor(request)}
           onRetry={retry}
           onSimulate={simulate}
           simulating={simulating}
@@ -121,21 +115,20 @@ type BodyProps = {
   payment: PaymentDto | null;
   createError: string | null;
   statusError: string | null;
-  savingsCents: number;
   simulating: boolean;
   onRetry: () => void;
   onSimulate: () => void;
   onDone: () => void;
 };
 
-const CheckoutBody = ({ payment, createError, statusError, savingsCents, simulating, onRetry, onSimulate, onDone }: BodyProps) => {
+const CheckoutBody = ({ payment, createError, statusError, simulating, onRetry, onSimulate, onDone }: BodyProps) => {
   if (createError) return <ErrorState message={createError} onRetry={onRetry} />;
   if (!payment) return <SkeletonText lines={6} />;
 
   if (payment.state === 'paid') {
     return (
       <>
-        <PaidStatus title={payment.isRequest ? 'Plan activated' : 'Payment received'} body={`${payment.itemLabel} is active. Your videos are ready to use. A receipt is on its way to your inbox.`} />
+        <PaidStatus title={payment.isRequest ? 'Plan activated' : 'Payment received'} body={`${payment.itemLabel} is paid. Your credits are ready to use. A receipt is on its way to your inbox.`} />
         <AppButton fullWidth size="lg" onClick={onDone}>Continue</AppButton>
       </>
     );
@@ -146,7 +139,7 @@ const CheckoutBody = ({ payment, createError, statusError, savingsCents, simulat
   if (payment.isCard && payment.state === 'pending') {
     return (
       <>
-        <CheckoutSummary payment={payment} savingsCents={savingsCents} />
+        <CheckoutSummary payment={payment} />
         <CardCheckout payment={payment} />
       </>
     );
@@ -154,7 +147,7 @@ const CheckoutBody = ({ payment, createError, statusError, savingsCents, simulat
   if (payment.isRequest && payment.state === 'pending') {
     return (
       <>
-        <CheckoutSummary payment={payment} savingsCents={savingsCents} />
+        <CheckoutSummary payment={payment} />
         <RequestReceived payment={payment} />
         <AppButton fullWidth size="lg" onClick={onDone}>Continue</AppButton>
       </>
@@ -172,7 +165,7 @@ const CheckoutBody = ({ payment, createError, statusError, savingsCents, simulat
 
   return (
     <>
-      <CheckoutSummary payment={payment} savingsCents={savingsCents} />
+      <CheckoutSummary payment={payment} />
       <WaitingStatus payment={payment} />
       {statusError && <p className="text-[13px] text-app-danger">{statusError}</p>}
       {payment.canSimulate && (

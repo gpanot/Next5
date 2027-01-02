@@ -5,6 +5,7 @@ import { prisma } from '../../lib/db';
 import { studioWhere, type StudioProduct } from '../workspaces/workspaces';
 import { renewalEmail, restockNudgeEmail, trialNudgeEmail } from '../email/templates';
 import { sendOnce } from '../email/send';
+import { notEndedAt } from '../subscriptions/subscriptions';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -57,7 +58,7 @@ export const sendRestockNudges = async (now: Date): Promise<number> => {
   const workspaces = await prisma.workspace.findMany({
     where: {
       product: 'shop',
-      subscriptions: { some: { status: 'active', endsAt: { gt: now } } },
+      subscriptions: { some: { status: 'active', ...notEndedAt(now) } },
       batches: { none: { createdAt: { gte: since } } },
       products: { some: { createdAt: { gte: since }, lastUsedAt: null, archivedAt: null } },
     },

@@ -124,7 +124,7 @@ export const PostSheet = ({ slot, postKitAllowed, onClose, onChanged, onToast }:
             ) : (
               !postKitAllowed && (
                 <p className="rounded-xl border border-app-line px-3 py-2 text-[13px] text-app-muted">
-                  Growth writes the hook, caption and hashtags for every photo.
+                  Lifetime adds a hook, caption and hashtags to every photo.
                 </p>
               )
             )}

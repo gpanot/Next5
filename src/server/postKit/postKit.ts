@@ -1,6 +1,7 @@
 // server-only — never import from a 'use client' file.
 
 import { Prisma, type Listing } from '@prisma/client';
+import { lockedFeatureText } from '../../config/plans';
 import { INDUSTRIES } from '../../content/business/catalog/types';
 import { occasionLabel } from '../../lib/listingOccasions';
 import { factsLine, statusLabel } from '../../lib/listingPhotos';
@@ -74,7 +75,7 @@ const LISTING_KIT_PHOTOS = 3;
 
 /**
  * Shop Post Kit for a whole listing: one hook, caption, hashtags and description for all photos of a product
- * (cached on the product; `rewrite` writes a new one). Growth plans, or products from the free trial.
+ * (cached on the product; `rewrite` writes a new one). Plans with the Post Kit, or products from the free trial.
  */
 export const getProductPostKit = async (userId: string, productId: string, options: { rewrite?: boolean } = {}): Promise<PostKitDto> => {
   const product = await prisma.product.findFirst({
@@ -103,7 +104,7 @@ export const getProductPostKit = async (userId: string, productId: string, optio
   if (items.length === 0) throw new HttpError(409, 'no_photos', 'Create photos of this product first.');
   const trial = items.some((i) => i.batch.kind === 'trial');
   const plan = await getActivePlan(product.workspaceId);
-  if (!trial && !plan?.postKit) throw new HttpError(403, 'plan_required', 'Post Kits are included in Growth.');
+  if (!trial && !plan?.postKit) throw new HttpError(403, 'plan_required', lockedFeatureText('Post Kits', product.workspace.product));
 
   const seen = new Set<string | null>();
   const series = items.filter((i) => (seen.has(i.shot) ? false : (seen.add(i.shot), true))).slice(0, LISTING_KIT_PHOTOS);
@@ -135,7 +136,7 @@ const propertyFacts = (listing: Listing | null, occasion: string | null): string
   return [moment, factsLine(listing), place].filter(Boolean).join(' · ') || null;
 };
 
-/** Post Kit for one photo (cached on the item). Growth/Agency plans, and free-trial photos as a taste. */
+/** Post Kit for one photo (cached on the item). Plans with the Post Kit, and free-trial photos as a taste. */
 export const getPostKit = async (userId: string, itemId: string): Promise<PostKitDto> => {
   const item = await prisma.batchItem.findFirst({
     where: { id: itemId, status: 'ready', batch: { workspace: { ownerUserId: userId } } },
@@ -147,7 +148,7 @@ export const getPostKit = async (userId: string, itemId: string): Promise<PostKi
 
   const isTrial = item.batch.kind === 'trial';
   const plan = await getActivePlan(item.batch.workspaceId);
-  if (!isTrial && !plan?.postKit) throw new HttpError(403, 'plan_required', 'Post Kits are included in Growth.');
+  if (!isTrial && !plan?.postKit) throw new HttpError(403, 'plan_required', lockedFeatureText('Post Kits', item.batch.workspace.product));
 
   const ws = item.batch.workspace;
   const context: KitContext = {

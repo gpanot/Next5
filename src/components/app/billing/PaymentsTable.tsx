@@ -14,7 +14,17 @@ const labelFor = (p: PaymentDto): string => {
   return LABEL[p.state];
 };
 
-export const PaymentsTable = ({ payments, onResume }: { payments: PaymentDto[]; onResume: (p: PaymentDto) => void }) => (
+type PaymentsTableProps = {
+  payments: PaymentDto[];
+  /** False when a plan is already active or paid: an unpaid plan payment can't be resumed then. */
+  canBuyPlan: boolean;
+  onResume: (p: PaymentDto) => void;
+};
+
+const canResume = (p: PaymentDto, canBuyPlan: boolean): boolean =>
+  p.state === 'pending' && !p.isRequest && p.onSale && (p.purpose !== 'subscription' || canBuyPlan);
+
+export const PaymentsTable = ({ payments, canBuyPlan, onResume }: PaymentsTableProps) => (
   <ul className="divide-y divide-app-line rounded-2xl border border-app-line bg-app-panel">
     {payments.map((p) => (
       <li key={p.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 p-4 sm:grid-cols-[110px_1fr_110px_100px_auto]">
@@ -25,7 +35,7 @@ export const PaymentsTable = ({ payments, onResume }: { payments: PaymentDto[]; 
           <span className="block text-[11px] text-app-muted">{p.isCard ? `Card · ${p.reference}` : p.reference}</span>
         </span>
         <span><Badge tone={TONE[p.state]}>{labelFor(p)}</Badge></span>
-        <span className="text-right">{p.state === 'pending' && !p.isRequest && <AppButton size="sm" variant="secondary" onClick={() => onResume(p)}>{p.isCard ? 'Pay' : 'Resume'}</AppButton>}</span>
+        <span className="text-right">{canResume(p, canBuyPlan) && <AppButton size="sm" variant="secondary" onClick={() => onResume(p)}>{p.isCard ? 'Pay' : 'Resume'}</AppButton>}</span>
       </li>
     ))}
   </ul>

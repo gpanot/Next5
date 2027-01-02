@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Batch, Workspace } from '@prisma/client';
 import { MAX_BATCH_ITEMS } from '../../config/business';
-import { PLANS, isPlanId, type Plan } from '../../config/plans';
+import { PLANS, isPlanId, lockedFeatureText, type Plan } from '../../config/plans';
 import { reserveForBatch } from '../credits/ledger';
 import { withSerializable } from '../db/transaction';
 import { HttpError } from '../http';
@@ -18,19 +18,19 @@ export const getActivePlan = async (workspaceId: string, now = new Date()): Prom
 
 export type BatchEstimate = { items: number; credits: number };
 
-const validate = (expanded: ExpandedBatch, plan: Plan | null): BatchEstimate => {
+const validate = (expanded: ExpandedBatch, plan: Plan | null, product: string): BatchEstimate => {
   if (expanded.items.length === 0) throw new HttpError(400, 'empty_batch', 'Nothing to generate with these choices.');
   if (expanded.items.length > MAX_BATCH_ITEMS) {
     throw new HttpError(400, 'batch_too_large', `A batch can have up to ${MAX_BATCH_ITEMS} photos. Choose fewer products or formats.`);
   }
-  if (expanded.highRes && !plan?.highRes) throw new HttpError(403, 'plan_required', 'Big 2K photos are included in Growth.');
+  if (expanded.highRes && !plan?.highRes) throw new HttpError(403, 'plan_required', lockedFeatureText('Big 2K photos', product));
   return { items: expanded.items.length, credits: expanded.items.length * creditsPerItem(expanded.highRes) };
 };
 
 /** Expands and validates a draft without writing anything — powers the live credit summary. */
 export const estimateBatch = async (workspace: Workspace, draft: AnyDraft, now = new Date()): Promise<BatchEstimate> => {
   const expanded = await expandDraft(workspace, draft, now);
-  return validate(expanded, await getActivePlan(workspace.id, now));
+  return validate(expanded, await getActivePlan(workspace.id, now), workspace.product);
 };
 
 const priorityFor = (expanded: ExpandedBatch, plan: Plan | null): number => {
@@ -42,7 +42,7 @@ const priorityFor = (expanded: ExpandedBatch, plan: Plan | null): number => {
 export const createBatch = async (workspace: Workspace, draft: AnyDraft, now = new Date()): Promise<Batch> => {
   const expanded = await expandDraft(workspace, draft, now);
   const plan = await getActivePlan(workspace.id, now);
-  const estimate = validate(expanded, plan);
+  const estimate = validate(expanded, plan, workspace.product);
 
   return withSerializable(async (tx) => {
     const batch = await tx.batch.create({

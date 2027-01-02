@@ -48,7 +48,7 @@ const validateSet = async (workspace: Workspace, input: Partial<SetInput>): Prom
     const plan = await getActivePlan(workspace.id);
     if (!plan?.allStudioModels) {
       const other = await prisma.studioSet.findFirst({ where: { workspaceId: workspace.id, status: { not: 'archived' }, modelRef: { notIn: ['me', input.modelRef] } } });
-      if (other) throw new HttpError(403, 'model_limit', 'Your plan includes one Studio model. Upgrade to Growth to use them all.');
+      if (other) throw new HttpError(403, 'model_limit', 'Your plan includes one Studio model.');
     }
   }
 };

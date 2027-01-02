@@ -5,11 +5,10 @@ import { PostPhoneMock } from '../../../src/components/marketing/offer/PostPhone
 import { PromiseBlock } from '../../../src/components/marketing/offer/PromiseBlock';
 import { Testimonials } from '../../../src/components/marketing/offer/Testimonials';
 import { UgcOffer } from '../../../src/components/marketing/offer/UgcOffer';
-import { ValueStack } from '../../../src/components/marketing/offer/ValueStack';
 import { WhatYouGet } from '../../../src/components/marketing/offer/WhatYouGet';
 import { FaqAccordion } from '../../../src/components/marketing/shared/FaqAccordion';
 import { FinalCtaBand } from '../../../src/components/marketing/shared/FinalCtaBand';
-import { PricingPreview } from '../../../src/components/marketing/shared/PricingPreview';
+import { TopupsRow } from '../../../src/components/marketing/pricing/TopupsRow';
 import { Section } from '../../../src/components/marketing/shared/Section';
 import { StepsGrid } from '../../../src/components/marketing/shared/StepsGrid';
 import { StickyMobileCta } from '../../../src/components/marketing/shared/StickyMobileCta';
@@ -30,7 +29,6 @@ export const metadata: Metadata = {
 export default function ShopPage() {
   const offer = OFFER.shop;
   const start = { href: '/start/shop', label: offer.hero.cta };
-  const growth = { href: '/start/shop?plan=shop_pro&term=12', label: 'Start free, then Growth' };
   return (
     <>
       <OfferHero {...offer.hero} cta={start} secondary={{ href: '#pricing', label: 'See pricing' }} platforms={offer.platforms} sources={offer.sources} visual={<PostPhoneMock post={offer.example} handle="your.shop" priority />} />
@@ -44,10 +42,9 @@ export default function ShopPage() {
       <Section eyebrow="Your brand" title="One look for your whole shop." sub="Pick a look that fits your shop. Every product comes out in the same light and place."><LooksGallery /></Section>
       <Section tone="sunken" eyebrow="Models" title="Wear it yourself, or pick one of our models."><ModelChoice /></Section>
       <Section eyebrow="Every size" title="Made for the places you sell."><MarketplaceFrames /></Section>
-      <Section tone="sunken" eyebrow="The offer" title={offer.stack.title} align="center"><ValueStack {...offer.stack} cta={growth} /></Section>
       <Section eyebrow="Our promise" title="You can’t lose."><PromiseBlock matchPromise={offer.promiseMatch} /></Section>
       <Testimonials items={offer.testimonials} tone="sunken" />
-      <Section id="pricing" eyebrow="Pricing" title="Pick your plan. Try it free first." sub="Growth is built for shops with 100 to 500 products and new stock every week. Every plan comes with UGC videos."><PricingPreview product="shop" /></Section>
+      <Section id="pricing" eyebrow="Pricing" title="Try it free first." sub="Your first 3 photos are free. Then buy credits when you need them."><TopupsRow /></Section>
       <Section tone="sunken" eyebrow="FAQ" title="Your questions, answered." align="center"><FaqAccordion items={SHOP.faq} /></Section>
       <div className="pt-16 sm:pt-24" />
       <FinalCtaBand title="Your next drop, listing-ready." body="Paste your shop link. We photograph your best seller for free." href={start.href} cta={start.label} />

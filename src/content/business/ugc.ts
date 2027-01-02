@@ -1,15 +1,9 @@
 /**
  * UGC video offer for the marketing pages (US English, ~3rd-grade reading level).
- * UGC videos are made by the Next5 team and sent each month; they are not a studio feature,
- * so this data lives here and not in src/config/plans.ts (the studio reads `plan.features`).
  * Image paths must exist in public/images/manifest.json.
  */
 
-import { PLANS } from '../../config/plans';
-
 const IMG = '/images/business';
-
-const videoCount = (count: number): string => `${count} UGC video${count === 1 ? '' : 's'}`;
 
 export type UgcVideoExample = {
   poster: string;
@@ -28,7 +22,7 @@ export type UgcOffer = {
 };
 
 const SHARED_POINTS = [
-  'Made by our team and sent to you every month.',
+  'Made for you. You only post them.',
   'Tall 9:16 for TikTok, Reels and Shorts.',
   'Captions on screen, so it works with the sound off.',
 ];
@@ -37,8 +31,8 @@ export const UGC: { brand: UgcOffer; shop: UgcOffer } = {
   brand: {
     eyebrow: 'Videos too',
     title: 'Short videos for Reels and TikTok. Made for you.',
-    sub: 'Short videos are how new buyers and sellers find you. Each month our team makes UGC videos for your page: a strong hook, a short script and captions on screen.',
-    points: [`${videoCount(PLANS.brand_pro.monthlyCredits)} a month on Growth. ${PLANS.brand_starter.monthlyCredits} on Starter.`, 'Hooks taken from real estate videos that already do well.', ...SHARED_POINTS],
+    sub: 'Short videos are how new buyers and sellers find you. We make UGC videos for your page: a strong hook, a short script and captions on screen.',
+    points: ['Hooks taken from real estate videos that already do well.', ...SHARED_POINTS],
     video: {
       poster: `${IMG}/us/realtor-video.png`,
       handle: 'your.name',
@@ -49,8 +43,8 @@ export const UGC: { brand: UgcOffer; shop: UgcOffer } = {
   shop: {
     eyebrow: 'Videos too',
     title: 'UGC videos that sell your products.',
-    sub: 'On TikTok Shop, people find products in videos. Each month our team makes UGC videos for your best sellers: a strong hook, a short script and captions on screen.',
-    points: [`${videoCount(PLANS.shop_pro.monthlyCredits)} a month on Growth. ${PLANS.shop_starter.monthlyCredits} on Starter.`, 'Hooks taken from TikTok Shop videos that already sell.', ...SHARED_POINTS],
+    sub: 'On TikTok Shop, people find products in videos. We make UGC videos for your best sellers: a strong hook, a short script and captions on screen.',
+    points: ['Hooks taken from TikTok Shop videos that already sell.', ...SHARED_POINTS],
     video: {
       poster: `${IMG}/us/shop-video.png`,
       handle: 'your.shop',
@@ -65,7 +59,6 @@ export const UGC_HOME = {
   title: 'Plus UGC videos, made by our team.',
   sub: 'Short videos are how new people find you on TikTok and Reels. We make them for you.',
   points: [
-    `${videoCount(PLANS.brand_pro.monthlyCredits)} a month on Growth. ${PLANS.brand_starter.monthlyCredits} on Starter.`,
     'Realtors get videos for their page. Sellers get videos of their products.',
     SHARED_POINTS[0]!,
   ],

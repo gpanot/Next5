@@ -38,7 +38,7 @@ const CopyBlock = ({ label, text, onCopy }: { label: string; text: string; onCop
   </div>
 );
 
-/** Writes, shows and copies a Post Kit. A locked kit says what Growth adds. */
+/** Writes, shows and copies a Post Kit. A locked kit says what Lifetime adds. */
 export const PostKitBody = ({ initialKit, endpoint, product, allowed, onCopied, autoGenerate = false, onGenerated, allowRewrite = false, subject = 'this photo' }: PostKitBodyProps) => {
   const [kit, setKit] = useState<PostKitDto | null>(initialKit);
   const [busy, setBusy] = useState(false);
@@ -81,7 +81,9 @@ export const PostKitBody = ({ initialKit, endpoint, product, allowed, onCopied, 
       {!allowed && !kit && (
         <p className="flex items-start gap-2 rounded-lg bg-app-sunken px-3 py-2 text-[13px] text-app-ink">
           <Lock aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>With Growth, we write the {parts} for {subject}. <Link href="/app/billing" className="font-medium text-app-accent underline">See Growth</Link></span>
+          {product === 'brand'
+            ? <span>With Lifetime, we write the {parts} for {subject}. <Link href="/app/billing" className="font-medium text-app-accent underline">See Lifetime</Link></span>
+            : <span>Your plan does not include the {parts}.</span>}
         </p>
       )}
       {allowed && busy && (

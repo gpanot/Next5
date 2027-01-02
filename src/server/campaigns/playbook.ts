@@ -60,7 +60,7 @@ const requireDisclosure = (ws: Workspace) => {
 
 /** What the plan is made from: a Zillow listing (photos + address), her market area, or nothing (Evergreen). */
 const sourceOf = async (ws: Workspace, playbook: Playbook, listingId: string | null): Promise<Source> => {
-  if (playbook.paidOnly && !(await getActivePlan(ws.id))) throw new HttpError(402, 'plan_required', `${playbook.name} is on paid plans.`);
+  if (playbook.paidOnly && !(await getActivePlan(ws.id))) throw new HttpError(402, 'plan_required', `${playbook.name} comes with Lifetime.`);
   const area = parseMarketArea(ws.marketArea);
   if (playbook.needsArea) {
     const places = parseMarketPlaces(ws.marketArea);

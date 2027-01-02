@@ -1,5 +1,6 @@
 /**
  * Plans, prepaid terms and top-ups for Next5 Brand + Next5 Shop.
+ * On sale: Lifetime (one payment) and top-ups. The monthly plans stay here for the subscriptions already paid.
  * Spec: docs/business-studios/01-product-spec.md §4.
  *
  * Launch defaults — change prices here and every page, checkout and email follows.
@@ -8,7 +9,7 @@
 
 export type ProductLineId = 'brand' | 'shop';
 
-export type PlanId = 'brand_starter' | 'brand_pro' | 'brand_agency' | 'shop_starter' | 'shop_pro' | 'shop_scale';
+export type PlanId = 'brand_lifetime' | 'brand_starter' | 'brand_pro' | 'brand_agency' | 'shop_starter' | 'shop_pro' | 'shop_scale';
 
 /** Monthly or yearly, both prepaid. Older 3- and 6-month subscriptions stay valid in the database (term_months is an int). */
 export type TermMonths = 1 | 12;
@@ -21,6 +22,10 @@ export type Plan = {
   tagline: string;
   /** Who it is for, shown on plan cards. */
   audience: string;
+  /** On sale today. false = kept only for the subscriptions already paid. */
+  sold: boolean;
+  /** Lifetime: one payment, no end date. Replaces the monthly price and the monthly credits, which are both 0. */
+  oneTime?: { usdCents: number; includedCredits: number; validityMonths: number };
   monthlyUsdCents: number;
   /** The price is for one seat. Checkout sells one seat until team members ship. */
   perSeat?: boolean;
@@ -47,13 +52,43 @@ const COMING_SOON = {
 
 export const isComingSoon = (feature: string): boolean => (Object.values(COMING_SOON) as string[]).includes(feature);
 
+/** The Lifetime offer: one payment, credits added once. */
+export const LIFETIME = { usdCents: 9_900, includedCredits: 30, validityMonths: 12 } as const;
+
 export const PLANS: Record<PlanId, Plan> = {
+  brand_lifetime: {
+    id: 'brand_lifetime',
+    product: 'brand',
+    name: 'Lifetime',
+    tagline: 'Pay once. Keep it for life.',
+    audience: 'For realtors who post every week',
+    sold: true,
+    oneTime: LIFETIME,
+    monthlyUsdCents: 0,
+    monthlyCredits: 0,
+    highRes: true,
+    postKit: true,
+    allStudioModels: false,
+    priority: true,
+    mostPopular: true,
+    storeProducts: 0,
+    drops: false,
+    features: [
+      `${LIFETIME.includedCredits} credits, added once`,
+      'A hook, caption and hashtags for every video',
+      'Big 2K photos',
+      'Your photos are made first',
+      COMING_SOON.tiktokAutoPost,
+      COMING_SOON.thumbnails,
+    ],
+  },
   brand_starter: {
     id: 'brand_starter',
     product: 'brand',
     name: 'Starter',
     tagline: 'New videos of you for your weekly posts.',
     audience: 'To get started',
+    sold: false,
     monthlyUsdCents: 2_900,
     monthlyCredits: 30,
     highRes: false,
@@ -71,6 +106,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Growth',
     tagline: 'Your whole month of posts, done.',
     audience: 'For solo pros who want to grow',
+    sold: false,
     monthlyUsdCents: 9_900,
     monthlyCredits: 120,
     highRes: true,
@@ -96,6 +132,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Pro',
     tagline: 'Videos and posts for your whole team.',
     audience: 'For brokerages and teams',
+    sold: false,
     monthlyUsdCents: 24_900,
     perSeat: true,
     monthlyCredits: 300,
@@ -120,6 +157,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Starter',
     tagline: 'Videos for your new stock.',
     audience: 'For small shops',
+    sold: false,
     monthlyUsdCents: 4_900,
     monthlyCredits: 50,
     highRes: false,
@@ -137,6 +175,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Growth',
     tagline: 'Your new drops, made every week.',
     audience: 'For shops with 100–500 products',
+    sold: false,
     monthlyUsdCents: 19_900,
     monthlyCredits: 240,
     highRes: true,
@@ -160,6 +199,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Scale',
     tagline: 'For big catalogs and fast restocks.',
     audience: 'For shops with 500+ products',
+    sold: false,
     monthlyUsdCents: 39_900,
     monthlyCredits: 600,
     highRes: true,
@@ -177,6 +217,9 @@ export const PLANS: Record<PlanId, Plan> = {
     ],
   },
 };
+
+/** Credits left at which the app shows the low-credit notice, on every plan. */
+export const LOW_CREDITS = 3;
 
 export const TERMS: readonly TermMonths[] = [1, 12];
 
@@ -206,28 +249,37 @@ export const isTopupId = (value: string): value is TopupId => value in TOPUPS;
 export const isTermMonths = (value: number): value is TermMonths =>
   (TERMS as readonly number[]).includes(value);
 
-/** Text after a monthly price: "/mo", or "/mo per seat" on plans sold by the seat. */
-export const priceSuffix = (plan: Plan): string => (plan.perSeat ? '/mo per seat' : '/mo');
+/** Text after a price: " once" for Lifetime, "/mo", or "/mo per seat" on plans sold by the seat. */
+export const priceSuffix = (plan: Plan): string => (plan.oneTime ? ' once' : plan.perSeat ? '/mo per seat' : '/mo');
 
-/** Full price for a prepaid term, in cents. Yearly = the discounted monthly price, rounded to a whole dollar, × 12. */
+/** Full price for a prepaid term, in cents. Yearly = the discounted monthly price, rounded to a whole dollar, × 12. Lifetime costs the same whatever the term. */
 export const getTermPriceUsdCents = (planId: PlanId, term: TermMonths): number => {
+  const { oneTime } = PLANS[planId];
+  if (oneTime) return oneTime.usdCents;
   const monthlyDollars = Math.round((PLANS[planId].monthlyUsdCents / 100) * (1 - TERM_DISCOUNT[term]));
   return monthlyDollars * term * 100;
 };
 
-/** What the customer saves versus paying month by month, in cents. */
+/** What the customer saves versus paying month by month, in cents. Nothing to compare for Lifetime: 0. */
 export const getTermSavingsUsdCents = (planId: PlanId, term: TermMonths): number =>
-  PLANS[planId].monthlyUsdCents * term - getTermPriceUsdCents(planId, term);
+  PLANS[planId].oneTime ? 0 : PLANS[planId].monthlyUsdCents * term - getTermPriceUsdCents(planId, term);
 
-/** Effective monthly price for a term, in cents (rounded to the cent). */
+/** Effective monthly price for a term, in cents (rounded to the cent). Lifetime has no monthly price: its one payment. */
 export const getEffectiveMonthlyUsdCents = (planId: PlanId, term: TermMonths): number =>
-  Math.round(getTermPriceUsdCents(planId, term) / term);
+  PLANS[planId].oneTime?.usdCents ?? Math.round(getTermPriceUsdCents(planId, term) / term);
 
-/** Price per video at the monthly rate, in cents (rounded to the cent). */
-export const getPricePerVideoUsdCents = (planId: PlanId): number =>
-  Math.round(PLANS[planId].monthlyUsdCents / PLANS[planId].monthlyCredits);
+/** Price per credit, in cents (rounded to the cent): at the monthly rate, or the one payment over the included credits. */
+export const getPricePerVideoUsdCents = (planId: PlanId): number => {
+  const { oneTime, monthlyUsdCents, monthlyCredits } = PLANS[planId];
+  return Math.round(oneTime ? oneTime.usdCents / oneTime.includedCredits : monthlyUsdCents / monthlyCredits);
+};
 
+/** What to say when a feature is not in the customer's plan. Shop has no plan on sale, so there is nothing to offer. */
+export const lockedFeatureText = (feature: string, product: string): string =>
+  product === 'brand' ? `${feature} come with ${PLANS.brand_lifetime.name}.` : `${feature} are not in your plan.`;
+
+/** The plans on sale for a product. Plans no longer sold stay readable through PLANS. */
 export const plansForProduct = (product: ProductLineId): readonly Plan[] =>
-  Object.values(PLANS).filter((plan) => plan.product === product);
+  Object.values(PLANS).filter((plan) => plan.sold && plan.product === product);
 
 export const topupList = (): readonly Topup[] => Object.values(TOPUPS);

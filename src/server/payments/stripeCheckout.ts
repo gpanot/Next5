@@ -1,6 +1,6 @@
 // server-only — never import from a 'use client' file.
-// Card payments for plans and video top-ups through Stripe Checkout. One-time charge per payment row: a plan term
-// (monthly or yearly, prepaid like before) or a top-up pack. The webhook fulfils it; the return page confirms it too in
+// Card payments for plans and video top-ups through Stripe Checkout. One-time charge per payment row: Lifetime
+// or a top-up pack. The webhook fulfils it; the return page confirms it too in
 // case the webhook is late. Fulfilment is idempotent (markPaidAndFulfil returns 'duplicate' the second time).
 
 import type { Payment } from '@prisma/client';
@@ -26,16 +26,27 @@ const returnUrl = (payment: Payment, returnPath: string, state: 'paid' | 'cancel
   return state === 'paid' ? `${url.toString()}&session_id={CHECKOUT_SESSION_ID}` : url.toString();
 };
 
+/**
+ * Closes the customer's other open plan checkout pages, so Lifetime can't be paid twice from two tabs. Pages opened
+ * before `purpose` was stored count as plan pages: an old monthly plan must not be paid any more.
+ */
+const closeOpenPlanCheckouts = async (customer: string): Promise<void> => {
+  const open = await stripe().checkout.sessions.list({ customer, status: 'open', limit: 100 });
+  const plans = open.data.filter((s) => isAppPaymentSession(s) && s.metadata?.purpose !== 'topup');
+  await Promise.all(plans.map((s) => stripe().checkout.sessions.expire(s.id)));
+};
+
 /** Opens a Stripe Checkout page for a pending card payment and returns its URL. */
 export const openPaymentCheckout = async (payment: Payment, email: string, returnPath: string): Promise<string> => {
   if (payment.provider !== 'stripe' || payment.state !== 'pending' || payment.amountUsdCents === null) {
     throw new HttpError(409, 'payment_not_open', 'This payment can no longer be paid by card.');
   }
   const customer = await ensureCustomer(payment.userId, email);
-  const metadata = { kind: APP_PAYMENT_KIND, paymentId: payment.id, userId: payment.userId };
+  const metadata = { kind: APP_PAYMENT_KIND, paymentId: payment.id, userId: payment.userId, purpose: payment.purpose };
   // Stripe requires expires_at at least 30 min ahead; the row's own window is longer, so clamp to Stripe's 24 h max.
   const expiresAt = Math.floor(Math.min(payment.expiresAt.getTime(), Date.now() + 23.5 * 3600_000) / 1000);
   try {
+    if (payment.purpose === 'subscription') await closeOpenPlanCheckouts(customer);
     const session = await stripe().checkout.sessions.create({
       managed_payments: { enabled: false },
       mode: 'payment',

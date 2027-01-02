@@ -1,55 +1,43 @@
 import { Check } from 'lucide-react';
-import {
-  getEffectiveMonthlyUsdCents,
-  getTermPriceUsdCents,
-  getTermSavingsUsdCents,
-  priceSuffix,
-  type Plan,
-  type TermMonths,
-} from '../../../config/plans';
-import { formatUsd } from '../../../lib/money';
 import { CtaLink } from './CtaLink';
 import { PlanFeatureLabel } from './PlanFeatureLabel';
 
-type PlanCardProps = { plan: Plan; term: TermMonths };
-
-export const PlanCard = ({ plan, term }: PlanCardProps) => {
-  const monthly = getEffectiveMonthlyUsdCents(plan.id, term);
-  const total = getTermPriceUsdCents(plan.id, term);
-  const savings = getTermSavingsUsdCents(plan.id, term);
-  const productLabel = plan.product === 'brand' ? 'Realtor' : 'Shop';
-  const features = plan.features;
-
-  return (
-    <article
-      className={`relative flex flex-col gap-6 rounded-2xl border bg-app-panel p-6 shadow-sm sm:p-8 ${plan.mostPopular ? 'border-app-accent ring-1 ring-app-accent' : 'border-app-line'}`}
-    >
-      {plan.mostPopular && (
-        <span className="label-caps absolute -top-3 left-6 rounded-full bg-app-cta px-3 py-1 text-[10px] font-semibold text-app-cta-ink">Most popular</span>
-      )}
-      <header>
-        <p className="text-[14px] font-medium text-app-muted">{productLabel} {plan.name} · <span className="text-app-accent">{plan.audience}</span></p>
-        <p className="mt-2 flex items-baseline gap-1">
-          <span className="text-[44px] font-semibold leading-none tabular-nums text-app-ink">{formatUsd(monthly)}</span>
-          <span className="text-[15px] text-app-muted">{priceSuffix(plan)}</span>
-        </p>
-        <p className="mt-2 min-h-5 text-[13px] text-app-muted">
-          {term === 1 ? 'Billed monthly, prepaid' : `Billed ${formatUsd(total)} once a year`}
-          {savings > 0 && <span className="ml-1 font-medium text-app-success">· Save {formatUsd(savings)}</span>}
-        </p>
-        <p className="mt-3 text-[15px] text-app-ink">{plan.tagline}</p>
-      </header>
-      <ul className="flex flex-1 flex-col gap-2.5">
-        {features.map((feature) => (
-          <li key={feature} className="flex gap-2.5 text-[14px] text-app-ink">
-            <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-app-accent" />
-            <PlanFeatureLabel feature={feature} />
-          </li>
-        ))}
-      </ul>
-      <CtaLink href={`/start/${plan.product}?plan=${plan.id}&term=${term}`} variant={plan.mostPopular ? 'primary' : 'secondary'} className="w-full">
-        Start free
-      </CtaLink>
-    </article>
-  );
+export type PlanCardProps = {
+  name: string;
+  audience: string;
+  price: string;
+  /** Small text after the price, such as "one payment". */
+  priceNote: string;
+  tagline: string;
+  features: readonly string[];
+  cta: { href: string; label: string };
+  /** Under the button: what happens next. */
+  ctaNote: string;
+  highlight?: boolean;
 };
+
+export const PlanCard = ({ name, audience, price, priceNote, tagline, features, cta, ctaNote, highlight = false }: PlanCardProps) => (
+  <article className={`flex flex-col gap-6 rounded-2xl border bg-app-panel p-6 shadow-sm sm:p-8 ${highlight ? 'border-app-accent ring-1 ring-app-accent' : 'border-app-line'}`}>
+    <header>
+      <h3 className="text-[18px] font-semibold text-app-ink">{name}</h3>
+      <p className="mt-0.5 text-[14px] text-app-muted">{audience}</p>
+      <p className="mt-4 flex items-baseline gap-2">
+        <span className="text-[44px] font-semibold leading-none tabular-nums text-app-ink">{price}</span>
+        <span className="text-[15px] text-app-muted">{priceNote}</span>
+      </p>
+      <p className="mt-3 text-[15px] text-app-ink">{tagline}</p>
+    </header>
+    <ul className="flex flex-1 flex-col gap-2.5">
+      {features.map((feature) => (
+        <li key={feature} className="flex gap-2.5 text-[14px] text-app-ink">
+          <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-app-accent" />
+          <PlanFeatureLabel feature={feature} />
+        </li>
+      ))}
+    </ul>
+    <div className="flex flex-col gap-2">
+      <CtaLink href={cta.href} variant={highlight ? 'primary' : 'secondary'} className="w-full">{cta.label}</CtaLink>
+      <p className="text-center text-[13px] text-app-muted">{ctaNote}</p>
+    </div>
+  </article>
+);

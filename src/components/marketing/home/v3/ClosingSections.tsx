@@ -1,4 +1,4 @@
-import { PRICING } from '../../../../content/business/marketing';
+import { PRICING } from '../../../../content/business/pricing';
 import { SplitWords } from '../../../motion/SplitWords';
 import { AUDIENCE_COPY, type Audience } from './copy';
 import { ZillowIcon } from './icons';
@@ -7,9 +7,9 @@ import { reveal } from './reveal';
 const FAQS = [
   { q: 'What if the videos aren’t good?', a: 'Swipe left and we make another. If a video gets your business wrong, we remake it free. And your first one costs nothing, so you’ll know before you pay.' },
   { q: 'Will people know it’s AI?', a: 'Yes. The videos are made with AI from your real photos. TikTok and Instagram ask you to turn on their AI label when you post.' },
-  { q: 'Do you post for me?', a: 'Not yet. Today you post from your phone with the caption ready to copy. Posting to TikTok for you is coming next, on Growth and Pro.' },
+  { q: 'Do you post for me?', a: 'Not yet. Today you post from your phone. With Lifetime, the caption is ready to copy. Posting to TikTok for you is coming next, and it will be part of Lifetime.' },
   { q: 'What do I need to start?', a: 'One link: your Zillow listing. That’s it.' },
-  { q: 'Can I cancel?', a: 'Anytime, in 2 clicks. No contract, no call. Every video you made stays yours.' },
+  { q: 'Is there a subscription?', a: 'No. You start free and Lifetime is one payment. Nothing renews, so there is nothing to cancel. Every video you made stays yours.' },
   ...PRICING.faq,
 ];
 

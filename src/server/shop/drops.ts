@@ -1,8 +1,9 @@
 // server-only — never import from a 'use client' file.
-// Weekly/biweekly drops (Shop Growth, Scale, Agency): pick products that need photos and email a drop to review.
+// Weekly/biweekly drops (older Shop Growth and Scale plans): pick products that need photos and email a drop to review.
 
 import type { DropSchedule, Workspace } from '@prisma/client';
 import { isFormatId } from '../../config/formats';
+import { lockedFeatureText } from '../../config/plans';
 import { isPackId } from '../../config/shots';
 import { prisma } from '../../lib/db';
 import { sendOnce } from '../email/send';
@@ -64,7 +65,7 @@ export const getDropSchedule = async (ws: Workspace) => {
 export const saveDropSchedule = async (ws: Workspace, input: DropInput, now = new Date()): Promise<DropSchedule> => {
   if (ws.product !== 'shop') throw new HttpError(400, 'wrong_product', 'Drops are part of Shop Studio.');
   const plan = await getActivePlan(ws.id, now);
-  if (!plan?.drops) throw new HttpError(403, 'plan_required', 'Weekly drops are included in Growth.');
+  if (!plan?.drops) throw new HttpError(403, 'plan_required', lockedFeatureText('Weekly drops', 'shop'));
   if (input.setId && !(await prisma.studioSet.findFirst({ where: { id: input.setId, workspaceId: ws.id } }))) throw new HttpError(400, 'invalid_set', 'Pick one of your models and scenes.');
   const data = { ...input, nextRunAt: input.active ? nextRunAfter(now, input.weekday) : null };
   return prisma.dropSchedule.upsert({ where: { workspaceId: ws.id }, update: data, create: { workspaceId: ws.id, ...data } });

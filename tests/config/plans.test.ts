@@ -4,6 +4,8 @@ import {
   getPricePerVideoUsdCents,
   getTermPriceUsdCents,
   getTermSavingsUsdCents,
+  isPlanId,
+  lockedFeatureText,
   isTermMonths,
   PLANS,
   plansForProduct,
@@ -49,9 +51,31 @@ describe('term pricing', () => {
     expect(isTermMonths(6)).toBe(false);
   });
 
-  it('lists three plans per product', () => {
-    expect(plansForProduct('brand').map((p) => p.id)).toEqual(['brand_starter', 'brand_pro', 'brand_agency']);
-    expect(plansForProduct('shop').map((p) => p.id)).toEqual(['shop_starter', 'shop_pro', 'shop_scale']);
+  it('sells only Lifetime', () => {
+    expect(plansForProduct('brand').map((p) => p.id)).toEqual(['brand_lifetime']);
+    expect(plansForProduct('shop')).toEqual([]);
+  });
+
+  it('keeps the old plans readable for subscriptions already paid', () => {
+    expect(isPlanId('brand_pro') && PLANS.brand_pro.monthlyCredits).toBe(120);
+    expect(isPlanId('shop_pro') && PLANS.shop_pro.monthlyCredits).toBe(240);
+  });
+});
+
+describe('Lifetime', () => {
+  it('costs $99 once whatever the term, with no monthly price or savings', () => {
+    for (const term of TERMS) {
+      expect(getTermPriceUsdCents('brand_lifetime', term)).toBe(9_900);
+      expect(getEffectiveMonthlyUsdCents('brand_lifetime', term)).toBe(9_900);
+      expect(getTermSavingsUsdCents('brand_lifetime', term)).toBe(0);
+    }
+    expect(priceSuffix(PLANS.brand_lifetime)).toBe(' once');
+  });
+
+  it('includes 30 credits once, valid 12 months, and no monthly credits', () => {
+    expect(PLANS.brand_lifetime.oneTime).toEqual({ usdCents: 9_900, includedCredits: 30, validityMonths: 12 });
+    expect(PLANS.brand_lifetime.monthlyCredits).toBe(0);
+    expect(getPricePerVideoUsdCents('brand_lifetime')).toBe(330);
   });
 });
 
@@ -72,5 +96,10 @@ describe('addMonths', () => {
     expect(addMonths(new Date('2026-01-31T10:30:00Z'), 1).toISOString()).toBe('2026-02-28T10:30:00.000Z');
     expect(addMonths(new Date('2026-09-14T00:00:00Z'), 3).toISOString()).toBe('2026-12-14T00:00:00.000Z');
     expect(addMonths(new Date('2026-11-30T00:00:00Z'), 3).toISOString()).toBe('2027-02-28T00:00:00.000Z');
+  });
+
+  it('points realtors to Lifetime for a locked feature, and shops to nothing', () => {
+    expect(lockedFeatureText('Post Kits', 'brand')).toBe('Post Kits come with Lifetime.');
+    expect(lockedFeatureText('Post Kits', 'shop')).toBe('Post Kits are not in your plan.');
   });
 });

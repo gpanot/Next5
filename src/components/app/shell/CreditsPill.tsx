@@ -2,18 +2,19 @@
 
 import { AppLink as Link } from './AppLink';
 import { useEffect, useRef, useState } from 'react';
+import { LOW_CREDITS } from '../../../config/plans';
 import { formatShortDate } from '../../../lib/dates';
 import { ProgressMeter } from '../../ui/ProgressMeter';
 import { useWorkspace } from './WorkspaceProvider';
 
-/** What is left to spend, as text, and whether this month's plan is nearly used up. */
+/** What is left to spend, as text, and whether the low-credit limit is reached. */
 const useCreditsLeft = () => {
-  const { me, product } = useWorkspace();
+  const { me } = useWorkspace();
   if (!me) return null;
   const { balance, subscription } = me;
-  const monthly = subscription?.monthlyCredits ?? 0;
-  const label = balance.trial > 0 && balance.total === 0 ? `${balance.trial} free` : `${balance.total} ${product === 'brand' ? 'videos' : 'photos'}`;
-  return { label, dotClass: monthly && balance.plan < monthly * 0.2 ? 'bg-app-warning' : 'bg-app-success' };
+  const left = balance.total + balance.trial;
+  const label = balance.trial > 0 && balance.total === 0 ? `${balance.trial} free` : `${left} credit${left === 1 ? '' : 's'}`;
+  return { label, dotClass: subscription && left <= LOW_CREDITS ? 'bg-app-warning' : 'bg-app-success' };
 };
 
 /** The count beside Billing in the desktop sidebar. */
@@ -66,12 +67,12 @@ export const CreditsPill = () => {
         <div className="absolute right-0 top-11 z-40 w-72 rounded-2xl border border-app-line bg-app-panel p-4 shadow-lg animate-fade-in">
           {monthly > 0 && <ProgressMeter used={Math.max(0, monthly - balance.plan)} total={monthly} label="This month" />}
           <dl className="mt-3 space-y-1.5 text-[13px]">
-            <div className="flex justify-between"><dt className="text-app-muted">Plan photos</dt><dd className="tabular-nums">{balance.plan}</dd></div>
-            <div className="flex justify-between"><dt className="text-app-muted">Top-up photos</dt><dd className="tabular-nums">{balance.topup + balance.bonus}</dd></div>
-            {balance.trial > 0 && <div className="flex justify-between"><dt className="text-app-muted">Free trial</dt><dd className="tabular-nums">{balance.trial}</dd></div>}
+            <div className="flex justify-between"><dt className="text-app-muted">Plan credits</dt><dd className="tabular-nums">{balance.plan}</dd></div>
+            <div className="flex justify-between"><dt className="text-app-muted">Top-up credits</dt><dd className="tabular-nums">{balance.topup + balance.bonus}</dd></div>
+            {balance.trial > 0 && <div className="flex justify-between"><dt className="text-app-muted">Free credits</dt><dd className="tabular-nums">{balance.trial}</dd></div>}
           </dl>
           {balance.nextExpiry && <p className="mt-3 text-[12px] text-app-muted">{balance.nextExpiry.credits} expire on {formatShortDate(balance.nextExpiry.at)}</p>}
-          <Link href="/app/billing" onClick={() => setOpen(false)} className="mt-3 flex h-9 items-center justify-center rounded-xl bg-app-cta text-[13px] font-medium text-app-cta-ink hover:opacity-90">Top up photos</Link>
+          <Link href="/app/billing" onClick={() => setOpen(false)} className="mt-3 flex h-9 items-center justify-center rounded-xl bg-app-cta text-[13px] font-medium text-app-cta-ink hover:opacity-90">Top up</Link>
         </div>
       )}
     </div>

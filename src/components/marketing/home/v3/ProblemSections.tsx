@@ -33,7 +33,7 @@ export function PainSection({ audience }: { audience: Audience }) {
 const WAYS = [
   { title: 'Hire an agency', price: '$1,000+', unit: '/month', points: ['Weeks to get started', 'Calls, briefs, revisions', 'Locked into a contract'] },
   { title: 'Do it yourself', price: '6+ hrs', unit: '/week', points: ['Film, edit, write, repeat', 'Learn CapCut and trends', 'Quit by week 3'] },
-  { title: 'Paste a link', price: '3 min', unit: '/week', points: ['First video in 2 minutes', 'Swipe to pick your posts', 'Cancel in 2 clicks'], win: true },
+  { title: 'Paste a link', price: '3 min', unit: '/week', points: ['First video in 2 minutes', 'Swipe to pick your posts', 'Pay once, no contract'], win: true },
 ];
 
 export function WaysSection() {

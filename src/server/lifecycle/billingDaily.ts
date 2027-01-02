@@ -6,7 +6,7 @@ import { expireDue } from '../credits/ledger';
 import { withSerializable } from '../db/transaction';
 import { creditsGrantedEmail, planEndedEmail } from '../email/templates';
 import { sendOnce } from '../email/send';
-import { expireEnded, issueDueGrants } from '../subscriptions/subscriptions';
+import { expireEnded, issueDueGrants, notEndedAt } from '../subscriptions/subscriptions';
 import { LATE_PAYMENT_WINDOW_MS } from '../payments/fulfill';
 import { pruneRateLimits } from '../rateLimit';
 import { sendRenewalReminders, sendRestockNudges, sendTrialNudges } from './reminders';
@@ -45,7 +45,7 @@ const runExpiries = async (now: Date): Promise<number> => {
   const ending = await prisma.subscription.findMany({ where: { status: 'active', endsAt: { lte: now } }, include: { workspace: { select: { ownerUserId: true } } } });
   const count = await withSerializable((tx) => expireEnded(tx, now));
   for (const sub of ending) {
-    const renewed = await prisma.subscription.count({ where: { workspaceId: sub.workspaceId, status: 'active', endsAt: { gt: now } } });
+    const renewed = await prisma.subscription.count({ where: { workspaceId: sub.workspaceId, status: 'active', ...notEndedAt(now) } });
     if (renewed > 0 || !isPlanId(sub.planId)) continue;
     const plan = PLANS[sub.planId];
     await sendOnce({ userId: sub.workspace.ownerUserId, workspaceId: sub.workspaceId, template: 'plan_ended', dedupeKey: `ended:${sub.id}`, content: planEndedEmail(`${plan.product === 'brand' ? 'Brand' : 'Shop'} ${plan.name}`) });
