@@ -9,7 +9,7 @@ import { sendOnce } from '../email/send';
 import { expireEnded, issueDueGrants } from '../subscriptions/subscriptions';
 import { LATE_PAYMENT_WINDOW_MS } from '../payments/fulfill';
 import { pruneRateLimits } from '../rateLimit';
-import { sendRenewalReminders, sendRestockNudges, sendThemeDrops, sendTrialNudges } from './reminders';
+import { sendRenewalReminders, sendRestockNudges, sendTrialNudges } from './reminders';
 
 export type BillingDailySummary = {
   grants: number;
@@ -19,7 +19,6 @@ export type BillingDailySummary = {
   expiredPayments: number;
   renewalReminders: number;
   trialNudges: number;
-  themeDrops: number;
   restockNudges: number;
 };
 
@@ -68,7 +67,6 @@ export const runBillingDaily = async (now = new Date()): Promise<BillingDailySum
     grants, grantEmails: emails, expiredSubscriptions, expiredCredits, expiredPayments,
     renewalReminders: await sendRenewalReminders(now),
     trialNudges: await sendTrialNudges(now),
-    themeDrops: await sendThemeDrops(now),
     restockNudges: await sendRestockNudges(now),
   };
 };

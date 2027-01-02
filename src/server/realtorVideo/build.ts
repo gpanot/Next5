@@ -98,9 +98,8 @@ const sfxFor = (preset: AnyPreset, beats: VoicedBeat[], endStartS: number, words
       cue(at(comment), 'sparkle', 0.3),
     ];
   }
+  // The camera flies from photo to photo in silence: no whoosh on the moves.
   return [
-    ...beats.slice(1).map((b) => cue(at(b.startS) - 0.25, 'whoosh-short', 0.4)),
-    cue(at(endStartS) - 0.3, 'whoosh-cinematic', 0.2),
     cue(at(endStartS) + 1.2, 'sparkle', 0.25),
     cue(at(comment), 'chime', 0.2),
   ];

@@ -4,6 +4,11 @@
 export const REALTOR_PRESETS = ['editorial', 'rate', 'pov', 'day', 'top3', 'alert', 'luxe'] as const;
 export type RealtorPreset = (typeof REALTOR_PRESETS)[number];
 
+/** No longer offered (2027-01-02). Kept above so videos already made still show their name and play. */
+const RETIRED_PRESETS: readonly RealtorPreset[] = ['top3', 'luxe'];
+/** The styles a new video can use, in the order the Videos tab shows them. */
+export const OFFERED_PRESETS: readonly RealtorPreset[] = REALTOR_PRESETS.filter((p) => !RETIRED_PRESETS.includes(p));
+
 /** short = 15 s (free plan), standard = 25 s, auto = the full story, 15 to 45 s. */
 export const VIDEO_LENGTHS = ['short', 'standard', 'auto'] as const;
 export type VideoLength = (typeof VIDEO_LENGTHS)[number];

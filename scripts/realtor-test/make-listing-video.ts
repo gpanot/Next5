@@ -51,7 +51,7 @@ const toFacts = (f: StoredFacts): RealtorFacts => {
 
 const render = async (composition: string, propsFile: string, out: string) => {
   const raw = out.replace(/\.mp4$/, '.raw.mp4');
-  await run('npx', ['-y', '-p', '@remotion/cli@4.0.526', 'remotion', 'render', 'src/remotion/realtor/index.tsx', composition, raw, `--props=${propsFile}`, '--log=error'], { maxBuffer: 1 << 26 });
+  await run('npx', ['-y', '-p', '@remotion/cli@4.0.526', 'remotion', 'render', 'src/remotion/realtor/index.tsx', composition, raw, `--props=${propsFile}`, '--gl=angle', '--log=error'], { maxBuffer: 1 << 26 });
   await run('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', out]);
   await run('rm', [raw]);
 };

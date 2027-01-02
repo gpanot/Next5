@@ -63,7 +63,7 @@ export const PLANS: Record<PlanId, Plan> = {
     mostPopular: false,
     storeProducts: 0,
     drops: false,
-    features: ['30 videos every month', 'Your posting calendar, planned for you', 'All social sizes'],
+    features: ['30 days of content (1 post per day)', 'Your posting calendar, planned for you', 'All social sizes'],
   },
   brand_pro: {
     id: 'brand_pro',
@@ -81,7 +81,7 @@ export const PLANS: Record<PlanId, Plan> = {
     storeProducts: 0,
     drops: false,
     features: [
-      '120 videos every month',
+      '+120 videos every month',
       'Your posting calendar, planned and made for you',
       'Post Kit: a hook, caption and hashtags for every video',
       'Scroll-Stop Score and tips on every video',
@@ -107,7 +107,7 @@ export const PLANS: Record<PlanId, Plan> = {
     storeProducts: 0,
     drops: false,
     features: [
-      '300 videos every month',
+      '+300 videos every month',
       COMING_SOON.members,
       'Everything in Growth',
       'Setup call with our team',

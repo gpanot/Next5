@@ -101,7 +101,7 @@ Mix:
 
 | Composition | Voice | Music | Cuts | Effects |
 |---|---|---|---|---|
-| RealtorEditorialVoiced | Sulafat (warm woman) | acoustic guitar + felt piano, 92 BPM | on the sentence that names each room (8 beats + end) | warm light-leak crossfade, whoosh on each cut, small tracked-caps subtitles synced to each word, price counts up with a sparkle, chime on the CTA |
+| RealtorEditorialVoiced | Sulafat (warm woman) | acoustic guitar + felt piano, 92 BPM | on the sentence that names each room (8 beats + end) | warm light-leak crossfade, no sound on the cuts, small tracked-caps subtitles synced to each word, price counts up with a sparkle, chime on the CTA |
 | RealtorRateVoiced | Achird (friendly man) | bright pop, 112 BPM | on each sentence | each spoken "Check" ticks the row, with a ping, a green ✓ stamp and a photo punch-in; big captions with the active word in yellow; 1–10 bubbles pop on "number" |
 
 Beats are found from word timings (`wordAt`). The voice script and the beat list must name the same rooms in the same order.

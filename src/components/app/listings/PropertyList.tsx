@@ -7,6 +7,7 @@ import { listingName } from '../../../lib/listingPhotos';
 import type { ListingDto } from '../../../types/business/listings';
 import { PropertyCover } from './PropertyCover';
 import { PropertySearch } from './PropertySearch';
+import { PropertyViewSwitch } from './PropertyViewSwitch';
 import { SEARCH_FROM, detailLine, searchProperties } from './propertyText';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
   onToggle: () => void;
   onPick: (listingId: string) => void;
   onNew: () => void;
+  onShowThumbnails: () => void;
 };
 
 const ICON_BUTTON = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-app-muted transition-colors duration-200 hover:bg-app-sunken hover:text-app-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-accent';
@@ -47,7 +49,7 @@ const Row = ({ listing, on, collapsed, onPick }: { listing: ListingDto; on: bool
 };
 
 /** Desktop only, beside an open property: every property she manages, newest first. Folds to thumbnails. */
-export const PropertyList = ({ listings, value, collapsed, onToggle, onPick, onNew }: Props) => {
+export const PropertyList = ({ listings, value, collapsed, onToggle, onPick, onNew, onShowThumbnails }: Props) => {
   const [query, setQuery] = useState('');
   const shown = collapsed ? listings : searchProperties(listings, query);
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
@@ -60,10 +62,11 @@ export const PropertyList = ({ listings, value, collapsed, onToggle, onPick, onN
           onClick={onNew}
           aria-label="New property"
           title={collapsed ? 'New property' : undefined}
-          className={collapsed ? ICON_BUTTON : 'flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 text-[14px] font-medium text-app-ink transition-colors duration-200 hover:bg-app-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-accent'}
+          className={collapsed ? ICON_BUTTON : 'flex h-11 min-w-0 flex-1 items-center gap-2 whitespace-nowrap rounded-xl px-2 text-[14px] font-medium text-app-ink transition-colors duration-200 hover:bg-app-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-accent'}
         >
           <Plus aria-hidden className="h-4 w-4 shrink-0" /> {!collapsed && 'New property'}
         </button>
+        {!collapsed && <PropertyViewSwitch value="list" onChange={onShowThumbnails} />}
         <button type="button" onClick={onToggle} aria-expanded={!collapsed} aria-label={toggleLabel} title={toggleLabel} className={ICON_BUTTON}>
           <ToggleIcon aria-hidden className="h-4.5 w-4.5" />
         </button>

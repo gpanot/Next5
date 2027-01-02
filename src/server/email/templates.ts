@@ -67,13 +67,6 @@ export const planEndedEmail = (planName: string): EmailContent => ({
   cta: { label: 'Renew', url: appUrl('/app/billing') },
 });
 
-export const newThemeEmail = (themeTitle: string, themeId: string): EmailContent => ({
-  subject: `This month’s theme: ${themeTitle}`,
-  heading: `New this month: ${themeTitle}`,
-  body: ['A fresh theme for your posts is ready in your Brand Studio.'],
-  cta: { label: `Create with ${themeTitle}`, url: appUrl(`/app/create?theme=${themeId}`) },
-});
-
 export const restockNudgeEmail = (newProducts: number): EmailContent => ({
   subject: `${newProducts} new product${newProducts === 1 ? '' : 's'} waiting for photos`,
   heading: 'New stock, no photos yet',

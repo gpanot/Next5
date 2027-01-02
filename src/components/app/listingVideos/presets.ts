@@ -1,8 +1,8 @@
-import { LENGTH_META, PRESET_META, REALTOR_PRESETS, type RealtorPreset, type VideoLength } from '../../../server/realtorVideo/presets';
+import { LENGTH_META, OFFERED_PRESETS, PRESET_META, type RealtorPreset, type VideoLength } from '../../../server/realtorVideo/presets';
 import type { ListingVideoDto } from '../../../types/business/listingVideos';
 
-/** Every template, in the order the picker shows them (presets.ts is pure data, safe on the client). */
-export const VIDEO_PRESETS: { id: RealtorPreset; name: string; line: string }[] = REALTOR_PRESETS.map((id) => ({
+/** Every style on offer, in the order the picker shows them (presets.ts is pure data, safe on the client). */
+export const VIDEO_PRESETS: { id: RealtorPreset; name: string; line: string }[] = OFFERED_PRESETS.map((id) => ({
   id, name: PRESET_META[id].name, line: PRESET_META[id].line,
 }));
 
@@ -12,7 +12,7 @@ export const WORKS_WELL_PRESETS: readonly ListingVideoDto['preset'][] = ['editor
 export const lengthLabel = (length: VideoLength, durationS: number | null): string =>
   durationS ? `${Math.round(durationS)} s` : LENGTH_META[length].label;
 
-export const presetName = (id: ListingVideoDto['preset']): string => id === 'pro' ? 'Pro Video' : (VIDEO_PRESETS.find((p) => p.id === id)?.name ?? 'Video');
+export const presetName = (id: ListingVideoDto['preset']): string => id === 'pro' ? 'Pro Video' : (PRESET_META[id]?.name ?? 'Video');
 
 export const STEP_LABEL: Record<ListingVideoDto['status'], string> = {
   preparing: 'Writing the script and voice…',

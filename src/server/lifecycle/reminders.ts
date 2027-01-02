@@ -3,7 +3,7 @@
 import { PLANS, isPlanId } from '../../config/plans';
 import { prisma } from '../../lib/db';
 import { studioWhere, type StudioProduct } from '../workspaces/workspaces';
-import { newThemeEmail, renewalEmail, restockNudgeEmail, trialNudgeEmail } from '../email/templates';
+import { renewalEmail, restockNudgeEmail, trialNudgeEmail } from '../email/templates';
 import { sendOnce } from '../email/send';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -39,27 +39,6 @@ export const sendTrialNudges = async (now: Date): Promise<number> => {
   let sent = 0;
   for (const ws of workspaces) {
     if (await sendOnce({ userId: ws.ownerUserId, workspaceId: ws.id, template: 'trial_nudge', dedupeKey: `trial-nudge:${ws.id}`, content: trialNudgeEmail(ws.product as StudioProduct) })) sent += 1;
-  }
-  return sent;
-};
-
-const monthKey = (date: Date): string => {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit' }).formatToParts(date);
-  return `${parts.find((p) => p.type === 'year')?.value}-${parts.find((p) => p.type === 'month')?.value}`;
-};
-
-/** Brand: this month's featured theme, once per workspace per month (active plans only). */
-export const sendThemeDrops = async (now: Date): Promise<number> => {
-  const month = monthKey(now);
-  const theme = await prisma.theme.findFirst({ where: { isActive: true, featuredMonth: month } });
-  if (!theme) return 0;
-  const subs = await prisma.subscription.findMany({
-    where: { status: 'active', startsAt: { lte: now }, endsAt: { gt: now }, workspace: { product: 'brand' } },
-    select: { workspaceId: true, workspace: { select: { ownerUserId: true } } },
-  });
-  let sent = 0;
-  for (const sub of subs) {
-    if (await sendOnce({ userId: sub.workspace.ownerUserId, workspaceId: sub.workspaceId, template: 'brand_new_theme', dedupeKey: `theme:${sub.workspaceId}:${month}`, content: newThemeEmail(theme.title, theme.id) })) sent += 1;
   }
   return sent;
 };

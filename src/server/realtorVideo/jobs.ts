@@ -16,7 +16,7 @@ import { wakeBlitzWorker } from '../labs/blitzWorkerWake';
 import { createMeter } from '../metaAds/cost';
 import { R2_ASSETS, buildPresetProps, buildVoicedProps } from './build';
 import { cleanPresetVoice, cleanVoice, planAndWrite, planAndWritePreset, type GalleryInput } from './pipeline';
-import { REALTOR_PRESETS, isVideoLength, type RealtorPreset, type VideoLength } from './presets';
+import { OFFERED_PRESETS, REALTOR_PRESETS, isVideoLength, type RealtorPreset, type VideoLength } from './presets';
 import type { RealtorFacts, ScriptPack } from './script';
 import type { ShotPlan } from './shotPlan';
 import type { ListingVideoDto } from '../../types/business/listingVideos';
@@ -132,10 +132,10 @@ export const prepareListingVideos = async (listing: ListingWithMaterials, rows: 
   }
 };
 
-/** Picks the asked presets, defaulting to both; unknown names are dropped. */
+/** Picks the asked presets, defaulting to both; unknown and retired names are dropped. */
 export const parsePresets = (value: unknown): RealtorPreset[] => {
   if (!Array.isArray(value)) return LISTING_VIDEO_PRESETS;
-  const picked = REALTOR_PRESETS.filter((p) => value.includes(p));
+  const picked = OFFERED_PRESETS.filter((p) => value.includes(p));
   if (picked.length === 0) throw new HttpError(400, 'no_preset', 'Pick at least one video.');
   return picked;
 };
